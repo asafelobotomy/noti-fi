@@ -198,6 +198,36 @@
       ]
     },
     {
+      "key": "theme.density",
+      "type": "text",
+      "default": "comfortable",
+      "value": "comfortable",
+      "set": false,
+      "choices": [
+        "comfortable",
+        "compact"
+      ]
+    },
+    {
+      "key": "theme.bodyLines",
+      "type": "number",
+      "default": 4,
+      "value": 4,
+      "set": false
+    },
+    {
+      "key": "theme.motion",
+      "type": "text",
+      "default": "slide",
+      "value": "slide",
+      "set": false,
+      "choices": [
+        "slide",
+        "fade",
+        "none"
+      ]
+    },
+    {
       "key": "theme.radius",
       "type": "number",
       "default": 12,
@@ -238,8 +268,7 @@
         "middle-right",
         "bottom-left",
         "bottom-center",
-        "bottom-right",
-        "free"
+        "bottom-right"
       ]
     },
     {
@@ -248,6 +277,46 @@
       "default": 50,
       "value": 50,
       "set": false
+    },
+    {
+      "key": "zones.personal.anchor",
+      "type": "text",
+      "default": "top-right",
+      "value": "top-right",
+      "set": true,
+      "choices": [
+        "top-left",
+        "top-center",
+        "top-right",
+        "middle-left",
+        "center",
+        "middle-right",
+        "bottom-left",
+        "bottom-center",
+        "bottom-right",
+        "free"
+      ],
+      "label": "personal"
+    },
+    {
+      "key": "zones.system.anchor",
+      "type": "text",
+      "default": "bottom-right",
+      "value": "bottom-right",
+      "set": false,
+      "choices": [
+        "top-left",
+        "top-center",
+        "top-right",
+        "middle-left",
+        "center",
+        "middle-right",
+        "bottom-left",
+        "bottom-center",
+        "bottom-right",
+        "free"
+      ],
+      "label": "System"
     }
   ]
 }

@@ -165,6 +165,22 @@
           "enum": ["hover", "click"],
           "description": "What opens a pill into its full card: hover (resting the pointer on it; a click closes the notification) or click (a click opens it; its close button closes it)."
         },
+        "density": {
+          "type": "string",
+          "enum": ["comfortable", "compact"],
+          "description": "How roomy a popup is: comfortable, or compact (a smaller icon and tighter spacing)."
+        },
+        "bodyLines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How many lines of a notification's text a popup shows (0 = the title only)."
+        },
+        "motion": {
+          "type": "string",
+          "enum": ["slide", "fade", "none"],
+          "description": "How a popup arrives: slide (in from its edge), fade, or none."
+        },
         "timerStyle": {
           "type": "string",
           "pattern": "^(none|((line|circle|frame)(,(line|circle|frame))*))$",

@@ -19,6 +19,7 @@ Scope {
         theme: { card: "#1d1f27", border: "#2c2f3a", text: "#f2f3f7", subtext: "#b9bccb",
                  button: "#272a36", buttonHover: "#323646", opacity: 1, fontFamily: "", fontSize: 12, timerStyle: "none",
                  popupStyle: "card", pillExpand: "hover",      // a full card, or a slim pill that opens into it (see Pill.qml)
+                 density: "comfortable", bodyLines: 4, motion: "slide",   // roomy or compact; lines of text shown; how a popup arrives
                  radius: 12, tokens: "auto" },      // tokens: a desktop's design tokens as the base (see Tokens.qml)
         // Focus modes (like Apple's): while one is on, only notifications at or above `minPriority`, or matching an `allow` entry, are shown.
         focus: { modes: { urgent: { label: "Urgent only", minPriority: "urgent" } } },
@@ -67,9 +68,12 @@ Scope {
         const s = config.shell
         const r = check(text)
         if (r.error) { reject(r.error); return }
-        s.cfg = r.cfg
-        s.compiled = compile(r.cfg)
+        const comp = compile(r.cfg)
+        // a preview of a draft is on show: the file's configuration takes over when the preview ends (it must not bring an older one back)
+        if (s.preview && s.preview.saved) s.preview.saved = { cfg: r.cfg, compiled: comp }
+        else { s.cfg = r.cfg; s.compiled = comp; if (s.layout) s.layout.restyle(r.cfg, comp) }
         s.cfgError = ""
+        s.saveSoon()          // history.persist may have changed: the saved state gains or loses the history now, not at the next notification
         s.touch()
         s.emit("config", { ok: true, error: "", rules: s.cfg.rules.length, zones: Object.keys(s.cfg.zones) })
         console.log("notifd: loaded", r.cfg.rules.length, "rules,", Object.keys(r.cfg.zones).length, "zones")

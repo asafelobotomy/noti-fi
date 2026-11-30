@@ -69,9 +69,14 @@ label = "Updates"
 keywords = ["upgrade", "new version", "update noti-fi", "release"]
 
 [[setting]]
+id = "place"
+label = "Where popups show"
+keywords = ["position", "corner", "place", "top right", "bottom", "screen", "monitor", "margin", "gap", "spacing", "edge"]
+
+[[setting]]
 id = "popups"
-label = "Popups"
-keywords = ["timeout", "how long", "width", "margin", "spacing", "screen", "monitor", "max visible", "size"]
+label = "How long and how many"
+keywords = ["timeout", "how long", "seconds", "width", "max visible", "size", "popups", "default group"]
 
 [[setting]]
 id = "sound"
@@ -79,14 +84,24 @@ label = "Sound"
 keywords = ["sound", "beep", "chime", "mute sound"]
 
 [[setting]]
-id = "appearance"
-label = "Look"
-keywords = ["theme", "colour", "color", "font", "opacity", "corner", "radius", "timer", "dark"]
+id = "shape"
+label = "Shape and layout"
+keywords = ["pill", "slim", "compact", "card", "expand", "hover", "click", "small", "spacing", "density", "lines", "text"]
 
 [[setting]]
-id = "shape"
-label = "Popup shape"
-keywords = ["pill", "slim", "compact", "card", "expand", "hover", "click", "small"]
+id = "motion"
+label = "Motion and time left"
+keywords = ["animation", "slide", "fade", "motion", "timer", "time left", "countdown", "ring", "frame"]
+
+[[setting]]
+id = "appearance"
+label = "Colours"
+keywords = ["theme", "colour", "color", "opacity", "transparent", "dark", "background", "border", "look"]
+
+[[setting]]
+id = "text"
+label = "Text and corners"
+keywords = ["font", "text size", "corner", "radius", "round"]
 
 [[setting]]
 id = "list"
@@ -216,7 +231,7 @@ argv = ["/usr/bin/notify", "config", "set"]
 output = "text"
 timeout_ms = 8000
 args = [
-  { name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.allowCritical|history\\.limit|history\\.persist|sound\\.enabled|sound\\.defaultName|autoDnd\\.fullscreen|autoDnd\\.screenShare|theme\\.card|theme\\.border|theme\\.text|theme\\.subtext|theme\\.button|theme\\.buttonHover|theme\\.opacity|theme\\.fontFamily|theme\\.fontSize|theme\\.timerStyle|theme\\.popupStyle|theme\\.pillExpand|theme\\.radius|theme\\.tokens|transfer\\.chart|center\\.anchor|center\\.keep)$" },
+  { name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.(allowCritical)|history\\.(limit|persist)|sound\\.(enabled|defaultName)|autoDnd\\.(fullscreen|screenShare)|theme\\.(card|border|text|subtext|button|buttonHover|opacity|fontFamily|fontSize|timerStyle|popupStyle|pillExpand|density|bodyLines|motion|radius|tokens)|transfer\\.(chart)|center\\.(anchor|keep)|zones\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,39}\\.anchor)$" },
   { name = "value", pattern = "^[A-Za-z0-9#.]([A-Za-z0-9#.,_ -]{0,98}[A-Za-z0-9#.,_-])?$" },
 ]
 
@@ -226,7 +241,14 @@ id = "config-reset"
 argv = ["/usr/bin/notify", "config", "reset"]
 output = "text"
 timeout_ms = 8000
-args = [{ name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.allowCritical|history\\.limit|history\\.persist|sound\\.enabled|sound\\.defaultName|autoDnd\\.fullscreen|autoDnd\\.screenShare|theme\\.card|theme\\.border|theme\\.text|theme\\.subtext|theme\\.button|theme\\.buttonHover|theme\\.opacity|theme\\.fontFamily|theme\\.fontSize|theme\\.timerStyle|theme\\.popupStyle|theme\\.pillExpand|theme\\.radius|theme\\.tokens|transfer\\.chart|center\\.anchor|center\\.keep)$" }]
+args = [{ name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.(allowCritical)|history\\.(limit|persist)|sound\\.(enabled|defaultName)|autoDnd\\.(fullscreen|screenShare)|theme\\.(card|border|text|subtext|button|buttonHover|opacity|fontFamily|fontSize|timerStyle|popupStyle|pillExpand|density|bodyLines|motion|radius|tokens)|transfer\\.(chart)|center\\.(anchor|keep))$" }]
+
+# Real sample popups in every group for a few seconds, drawn with the settings as they are. Nothing goes to the history.
+[[command]]
+id = "preview"
+argv = ["/usr/bin/notify", "preview", "--seconds", "8"]
+output = "text"
+timeout_ms = 8000
 
 # Sends one sample notification to every group.
 [[command]]

@@ -8,7 +8,7 @@
 
 use anyhow::{Result, anyhow};
 use clap::{CommandFactory, error::ErrorKind};
-use notify_panel_core::draft::{Draft, rules_path, setting_specs};
+use notify_panel_core::draft::{ANCHORS, Draft, rules_path, setting_specs, zone_anchor_key};
 use serde_json::{Value, json};
 
 use crate::cli::{Cli, ConfigCmd};
@@ -40,7 +40,7 @@ fn show(ctx: &Ctx) -> Result<()> {
     let path = rules_path();
     let raw = std::fs::read_to_string(&path).unwrap_or_default();
     let draft = if raw.trim().is_empty() { Draft::empty() } else { Draft::from_raw(&raw).map_err(|e| anyhow!("{} is not usable: {e}", path.display()))? };
-    let rows: Vec<Value> = setting_specs()
+    let mut rows: Vec<Value> = setting_specs()
         .into_iter()
         .map(|s| {
             let value = draft.setting_value(s.key).unwrap_or(Value::Null);
@@ -51,6 +51,10 @@ fn show(ctx: &Ctx) -> Result<()> {
             row
         })
         .collect();
+    // where each group's popups show: one row per group the file has, named by the group's own label
+    for (id, label, anchor, named) in draft.group_places() {
+        rows.push(json!({ "key": format!("zones.{id}.anchor"), "type": "text", "default": anchor, "value": anchor, "set": named, "choices": ANCHORS, "label": label }));
+    }
     if ctx.out.json {
         ctx.out.document(&json!({ "file": path, "settings": rows }));
         return Ok(());
@@ -65,6 +69,12 @@ fn show(ctx: &Ctx) -> Result<()> {
 
 /// The words the draft takes for this value of a setting, or why the value can't be used (a usage error, like any bad argument).
 fn draft_text(key: &str, value: &str) -> String {
+    if zone_anchor_key(key).is_some() {
+        if !ANCHORS.contains(&value) {
+            usage_error(&format!("'{value}' is not a value for {key}: use one of {}", ANCHORS.join(", ")));
+        }
+        return value.to_string();
+    }
     let Some(spec) = setting_specs().into_iter().find(|s| s.key == key) else { usage_error(&format!("'{key}' is not a setting; see: notify config show")) };
     let bad = |why: &str| -> ! { usage_error(&format!("'{value}' is not a value for {key}: {why}")) };
     if value.is_empty() {

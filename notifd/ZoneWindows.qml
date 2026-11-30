@@ -146,8 +146,14 @@ Variants {
                     height: shown ? headH + stackHeaderH + bodyH + shadowH + root.cfg.spacing : 0
                     clip: slim          // while a pill grows into its card, the card shows only as far as its place has grown
                     visible: shown
-                    opacity: leaving ? 0 : 1
-                    Behavior on opacity { NumberAnimation { duration: 160 } }
+                    // how it arrives (theme.motion): sliding in from its edge, fading in, or at once; one waiting its turn arrives when it shows
+                    readonly property string motion: root.cfg.theme.motion ?? "slide"
+                    property real arrived: 0
+                    NumberAnimation on arrived { id: arrive; to: 1; duration: slot.motion === "none" ? 0 : 220; easing.type: Easing.OutCubic }
+                    onShownChanged: if (shown && !leaving) { arrived = 0; arrive.restart() }
+                    transform: Translate { x: slot.motion === "slide" ? (1 - slot.arrived) * (win.atLeft ? -24 : 24) : 0 }
+                    opacity: leaving ? 0 : (motion === "fade" ? arrived : 1)
+                    Behavior on opacity { enabled: slot.leaving; NumberAnimation { duration: 160 } }
 
                     // the heading of a group of notifications (same app/site, same kind) that are kept together
                     Text {
@@ -269,7 +275,6 @@ Variants {
                         label: win.zone.label
                         timeoutMs: slot.timeout
                         gen: slot.gen
-                        fromLeft: win.atLeft
                         active: slot.shown && !slot.leaving
                         pinned: slot.pinned
                         bgOpacity: slot.bgOpacity
@@ -292,6 +297,7 @@ Variants {
                         onStackToggled: root.layout.toggleStack(slot.zone, slot.stackKey)
                         onDismissed: { const n = root.byId[slot.nid]; if (n && !slot.leaving) n.dismiss() }
                         onActionRan: root.focusApp.raise(root.byId[slot.nid])
+                        hasIcon: name => Quickshell.iconPath(name, true) !== ""
                         canOpenApp: { root.topo; return root.focusApp.hasApp(root.byId[slot.nid]) }
                         onViewed: root.focusApp.view(root.byId[slot.nid])
                         onExpired:   { if (!slot.leaving) root.timedOut(slot.nid) }

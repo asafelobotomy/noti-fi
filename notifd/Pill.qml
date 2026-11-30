@@ -33,9 +33,6 @@ Rectangle {
     border.color: card.pinned ? card.accent : (hover.hovered ? Qt.lighter(card.accent, 1.2) : Qt.rgba(card.cBorder.r, card.cBorder.g, card.cBorder.b, card.cBorder.a * Math.max(card.bgOpacity, 0.4)))
     Behavior on border.color { ColorAnimation { duration: 100 } }
 
-    transform: Translate { id: slide; x: pill.card.fromLeft ? -24 : 24 }
-    Component.onCompleted: slideIn.start()
-    NumberAnimation { id: slideIn; target: slide; property: "x"; to: 0; duration: 220; easing.type: Easing.OutCubic }
 
     Accessible.role: Accessible.AlertMessage
     Accessible.name: card.notif ? ((card.notif.appName || card.notif.desktopEntry || "Notification") + (card.hideText ? "" : ": " + card.notif.summary)) : "Notification"

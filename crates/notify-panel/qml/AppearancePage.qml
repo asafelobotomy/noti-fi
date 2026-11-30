@@ -177,6 +177,27 @@ Kirigami.Page {
                         value: page.vals["theme.pillExpand"] !== undefined ? String(page.vals["theme.pillExpand"]) : "hover"
                         onPicked: v => page.model.settingSet("theme.pillExpand", v)
                     }
+                    Segmented {
+                        Kirigami.FormData.label: "Spacing:"
+                        accessibleName: "How roomy a popup is"
+                        options: [{ value: "comfortable", label: "Comfortable" }, { value: "compact", label: "Compact" }]
+                        value: page.vals["theme.density"] !== undefined ? String(page.vals["theme.density"]) : "comfortable"
+                        onPicked: v => page.model.settingSet("theme.density", v)
+                    }
+                    Segmented {
+                        Kirigami.FormData.label: "Lines of text:"
+                        accessibleName: "How many lines of a notification's text a popup shows"
+                        options: [{ value: "0", label: "Title only" }, { value: "1", label: "1" }, { value: "2", label: "2" }, { value: "4", label: "4" }, { value: "8", label: "8" }]
+                        value: page.vals["theme.bodyLines"] !== undefined ? String(page.vals["theme.bodyLines"]) : "4"
+                        onPicked: v => page.model.settingSet("theme.bodyLines", v)
+                    }
+                    Segmented {
+                        Kirigami.FormData.label: "A popup arrives by:"
+                        accessibleName: "How a popup arrives"
+                        options: [{ value: "slide", label: "Sliding in" }, { value: "fade", label: "Fading in" }, { value: "none", label: "At once" }]
+                        value: page.vals["theme.motion"] !== undefined ? String(page.vals["theme.motion"]) : "slide"
+                        onPicked: v => page.model.settingSet("theme.motion", v)
+                    }
                     FontPicker {
                         Kirigami.FormData.label: "Font:"
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 16

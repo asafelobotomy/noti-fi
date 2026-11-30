@@ -209,10 +209,11 @@ notify update --payload notifd   # deploy the checkout's daemon files instead of
   that draws a volume, mic or brightness level (one line per key-repeat step, no process). With `theme.tokens` ("auto"
   by default) notifd takes its colours, corner radius and font from uQ's `~/.local/state/uq/theme/tokens.json` (or any
   file in that format); your own `theme` settings still win. With uQ installed, the package also gives uQ Settings a
-  **Notifications** page (under Apps) with six tabs: Overview (Do Not Disturb, focus mode, what is on screen, a test
-  notification), Quiet (muting a group, automatic Do Not Disturb, urgent ones), History (how much is kept; recent
-  notifications by app and group, with what Clear history would remove shown first), Rules (their names and the rules
-  check), Health (the check-up and updates, with progress) and Preferences (every setting of `notify config`). It uses
+  **Notifications** page (under Apps) with seven tabs: Overview (Do Not Disturb, focus mode, what is on screen, a test
+  notification), Quiet (muting a group, automatic Do Not Disturb, urgent ones), Popups (where each group's popups show,
+  how long and how many, sound), Appearance (shape, spacing, motion, the time-left indicator, colours, font and corners),
+  History (how much is kept, the notification list, recent notifications by app and group), Rules (their names and the
+  rules check) and Health (the check-up and updates, with progress). Every setting of `notify config` has a control there. It uses
   `notify status`, `settings`, `config`, `history --no-text`, `doctor`, `upgrade` and the other `notify` commands
   (`uq/pages/noti-fi`, uq_api 3: uQ 0.3.1 or newer). The page follows `state.json` and `rules.json`, so it updates when you
   change something elsewhere, and it never shows notification text. It is installed only by the package or by `PREFIX=/usr ./install.sh`: uQ reads pages from
@@ -228,6 +229,11 @@ notify update --payload notifd   # deploy the checkout's daemon files instead of
   title, **View** and a close button. It opens into the full card when the pointer rests on it (`"pillExpand": "hover"`, the default;
   a click closes the notification) or when it is clicked (`"pillExpand": "click"`; the pill's close button closes it, and
   **Show less** on the card makes it a pill again). `notify config set theme.popupStyle pill`.
+- **Spacing, text and motion:** `"theme": {"density": "compact"}` uses a smaller icon and less room around the text;
+  `"bodyLines": 2` shows at most two lines of a notification's text (0 to 10, default 4; 0 shows the title only);
+  `"motion": "fade"` fades a popup in instead of sliding it (`"none"` shows it at once).
+- **Where a group's popups show:** `notify config set zones.personal.anchor bottom-right` (the nine places: `top-left`,
+  `top-center`, `top-right`, `middle-left`, `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`). uQ Settings has a row per group.
 - **Inline reply:** notifications that offer a reply (chat apps) get a reply box. Click it, type, press Enter
   (Escape dismisses). The popup takes keyboard focus only when you click into the box. `notify reply ID TEXT` does the same from a terminal.
 - **Notification center:** a left click on the panel's tray icon opens the recent notifications in the corner next to the tray

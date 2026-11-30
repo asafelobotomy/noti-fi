@@ -4,6 +4,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.uq.settings
 import "logic.js" as Logic
+import "prefs.js" as Prefs
 
 SettingsTab {
     id: tab
@@ -52,6 +53,7 @@ SettingsTab {
             text: "Turning this on saves the text of notifications to a file on this computer."
             color: host.mutedColor()
             wrapMode: Text.Wrap
+            Layout.leftMargin: 34
             Layout.fillWidth: true
         }
         Notice {
@@ -61,6 +63,11 @@ SettingsTab {
             mutedColor: host.mutedColor()
             Layout.fillWidth: true
         }
+    }
+
+    PrefCard {
+        host: tab.host
+        def: Prefs.LIST[0]
     }
 
     SettingsCard {

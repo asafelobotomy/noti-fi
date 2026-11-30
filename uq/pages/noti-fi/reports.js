@@ -174,3 +174,46 @@ function updateOutcome(last, done) {
     return { ok: true, message: last && typeof last.message === "string" ? clip(last.message) : "Updated.", detail: "" };
 }
 
+// ------------------------------------------------------------ a few words for a row: counts only, never what a notification says
+
+/// The counts on the Overview tab, a row each: {label, text}.
+function nowRows(status) {
+    return [
+        { label: "On screen", text: Logic.plural(status.active, "popup", "popups") + (status.queued > 0 ? ", " + status.queued + " waiting" : "") },
+        { label: "Unread", text: Logic.plural(status.unread, "notification", "notifications") }
+    ];
+}
+
+/// Why popups are held back or hidden right now, or "".
+function nowNote(status) {
+    if (status.holding !== "")
+        return Logic.holdingText(status.holding);
+    return status.sharing ? "Your screen is being shared, so notification text is hidden." : "";
+}
+
+/// "None", "2 of 3" or "All" for the groups that are muted (rows from groupRows).
+function mutedText(rows) {
+    var n = rows.filter(function (r) { return r.muted; }).length;
+    return n === 0 ? "None" : n === rows.length ? "All" : n + " of " + rows.length;
+}
+
+/// The verdict of the rules check in a few words ({ok, errors, warnings} from parseRules).
+function checkText(check) {
+    if (!check || !check.ok)
+        return "";
+    var parts = [];
+    if (check.errors.length > 0)
+        parts.push(Logic.plural(check.errors.length, "error", "errors"));
+    if (check.warnings.length > 0)
+        parts.push(Logic.plural(check.warnings.length, "warning", "warnings"));
+    return parts.length > 0 ? parts.join(", ") : "No problems found.";
+}
+
+/// A group's own name from the rules, or its id when the rules can't be read or don't name it.
+function groupLabel(settings, id) {
+    if (settings && settings.ok)
+        for (var i = 0; i < settings.zones.length; ++i)
+            if (settings.zones[i].id === id)
+                return settings.zones[i].label;
+    return id;
+}

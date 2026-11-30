@@ -55,9 +55,8 @@ Scope {
         }
         const secs = Math.max(1, Math.min(30, Number(req.seconds) || 6))
         const calm = { dnd: false, muted: [], focus: "", auto: { fullscreen: false, share: false } }   // previews ignore Do Not Disturb
-        saved = { cfg: s.cfg, compiled: s.compiled }
-        s.cfg = c
-        s.compiled = comp
+        // only a draft replaces the configuration; samples of the current one follow it as it changes (a settings page's preview)
+        if (req.config !== undefined) { saved = { cfg: s.cfg, compiled: s.compiled }; s.cfg = c; s.compiled = comp }
         const shown = []
         for (const x of samples(c, req)) {
             const f = { appName: String(x.appName ?? "Preview"), desktopEntry: String(x.desktopEntry ?? ""), origin: String(x.origin ?? ""),

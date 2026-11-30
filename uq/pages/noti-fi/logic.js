@@ -12,11 +12,35 @@ var PREF_KEYS = [
     "dnd.allowCritical", "history.limit", "history.persist", "sound.enabled", "sound.defaultName",
     "autoDnd.fullscreen", "autoDnd.screenShare",
     "theme.card", "theme.border", "theme.text", "theme.subtext", "theme.button", "theme.buttonHover", "theme.opacity",
-    "theme.fontFamily", "theme.fontSize", "theme.timerStyle", "theme.popupStyle", "theme.pillExpand", "theme.radius", "theme.tokens",
+    "theme.fontFamily", "theme.fontSize", "theme.timerStyle", "theme.popupStyle", "theme.pillExpand", "theme.density", "theme.bodyLines",
+    "theme.motion", "theme.radius", "theme.tokens",
     "transfer.chart", "center.anchor", "center.keep"
 ];
 
-var KEY_PATTERN = "^(" + PREF_KEYS.map(function (k) { return k.replace(/\./g, "\\."); }).join("|") + ")$";
+/// PREF_KEYS as one alternation, a section's settings together (`theme\.(card|border|...)`): uQ takes a pattern of at most 512 characters.
+function keyAlternation() {
+    var parts = [], sections = {};
+    PREF_KEYS.forEach(function (k) {
+        var at = k.indexOf(".");
+        if (at < 0)
+            parts.push(k);
+        else if (sections[k.slice(0, at)])
+            sections[k.slice(0, at)].push(k.slice(at + 1));
+        else
+            parts.push(sections[k.slice(0, at)] = [k.slice(0, at), k.slice(at + 1)]);
+    });
+    return parts.map(function (p) { return typeof p === "string" ? p : p[0] + "\\.(" + p.slice(1).join("|") + ")"; }).join("|");
+}
+
+/// Where one group's popups show: `zones.<group>.anchor`, one per group the rules file has.
+var ZONE_KEY = "zones\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,39}\\.anchor";
+var KEY_PATTERN = "^(" + keyAlternation() + "|" + ZONE_KEY + ")$";
+/// The reset command takes the fixed settings only: a group always has a place.
+var RESET_PATTERN = "^(" + keyAlternation() + ")$";
+
+function isZoneKey(key) {
+    return typeof key === "string" && new RegExp("^" + ZONE_KEY + "$").test(key);
+}
 /// A value starts and ends with a letter, digit, # or . and may hold spaces and hyphens inside (a font's name, a colour, a number, on, off).
 var VALUE_PATTERN = "^[A-Za-z0-9#.]([A-Za-z0-9#.,_ -]{0,98}[A-Za-z0-9#.,_-])?$";
 
@@ -27,7 +51,7 @@ var PATTERNS = {
     mute: { zone: "^[A-Za-z0-9_][A-Za-z0-9_-]{0,39}$" },
     unmute: { zone: "^[A-Za-z0-9_][A-Za-z0-9_-]{0,39}$" },
     "config-set": { key: KEY_PATTERN, value: VALUE_PATTERN },
-    "config-reset": { key: KEY_PATTERN }
+    "config-reset": { key: RESET_PATTERN }
 };
 
 /// The confirms of page.toml that need one (a test compares them). Each is followed by the plan of the command's `preview`.
@@ -327,58 +351,7 @@ function plural(n, one, many) {
     return n + " " + (n === 1 ? one : many);
 }
 
-/// The lines under "Right now": counts only, never what a notification says.
-function nowLines(status) {
-    var lines = [plural(status.active, "popup", "popups") + " on screen" + (status.queued > 0 ? ", " + status.queued + " waiting" : "")];
-    lines.push(plural(status.unread, "unread notification", "unread notifications"));
-    if (status.holding !== "")
-        lines.push(holdingText(status.holding));
-    else if (status.sharing)
-        lines.push("Your screen is being shared, so notification text is hidden.");
-    return lines;
-}
-
 // ------------------------------------------------------------ preferences (`notify config show --json`)
-
-/// The cards of the Preferences tab: what each setting is called, in the person's words. The CLI knows the types and choices.
-var PREF_CARDS = [
-    { id: "popups", title: "Popups", icon: "window", help: "Where popups show and how long they stay. An app can ask for its own time.", rows: [
-        { key: "defaultTimeout", label: "How long a popup stays", unit: "ms", hint: "In milliseconds. 0 keeps it until you close it." },
-        { key: "maxVisible", label: "Popups shown at once, per group", hint: "The rest wait their turn. 0 shows them all." },
-        { key: "width", label: "Popup width", unit: "px" },
-        { key: "margin", label: "Gap from the screen edge", unit: "px" },
-        { key: "spacing", label: "Gap between popups", unit: "px" },
-        { key: "screen", label: "Screen", hint: "A screen's name, or focused for the one you are using. Empty uses the first." },
-        { key: "defaultZone", label: "Group for anything no rule places", hint: "A group's id, as your rules name it." }
-    ] },
-    { id: "sound", title: "Sound", icon: "audio-volume-high", help: "The sound popups play.", rows: [
-        { key: "sound.enabled", label: "Play a sound" },
-        { key: "sound.defaultName", label: "Sound", hint: "A name from your sound theme. Empty plays none." }
-    ] },
-    { id: "appearance", title: "Look", icon: "preferences-desktop-theme", help: "Colours, text and corners of popups and the list. Reset puts a setting back to its default.", rows: [
-        { key: "theme.tokens", label: "Follow uQ's colours", hint: "auto follows uQ, off keeps noti-fi's own, or give a file." },
-        { key: "theme.card", label: "Background" },
-        { key: "theme.border", label: "Border" },
-        { key: "theme.text", label: "Text" },
-        { key: "theme.subtext", label: "Secondary text" },
-        { key: "theme.button", label: "Buttons" },
-        { key: "theme.buttonHover", label: "Buttons under the pointer" },
-        { key: "theme.opacity", label: "Background opacity", hint: "From 0.1 to 1. Text stays solid." },
-        { key: "theme.radius", label: "Corner radius", unit: "px" },
-        { key: "theme.fontFamily", label: "Font", hint: "Empty uses the system font." },
-        { key: "theme.fontSize", label: "Text size", unit: "px" },
-        { key: "theme.timerStyle", label: "Time left", hint: "How a popup shows the time it has left." }
-    ] },
-    { id: "shape", title: "Popup shape", icon: "view-list-details", help: "A pill is one slim line: the icon, the app, the title, View and a close button. It opens into the full card.", rows: [
-        { key: "theme.popupStyle", label: "Show popups as", hint: "card is the full card; pill is the slim line." },
-        { key: "theme.pillExpand", label: "A pill opens on", hint: "hover: rest the pointer on it, and a click closes it. click: a click opens it, and its close button closes it." }
-    ] },
-    { id: "list", title: "Notification list", icon: "view-list-text", help: "The list that the tray icon opens, and the transfer chart.", rows: [
-        { key: "center.anchor", label: "Where the list opens" },
-        { key: "center.keep", label: "Notifications the list keeps" },
-        { key: "transfer.chart", label: "Transfer chart" }
-    ] }
-];
 
 var NUMBER = /^[0-9]+(\.[0-9]+)?$/;
 var COLOR = /^#[0-9a-fA-F]{3,8}$/;
@@ -397,7 +370,7 @@ function parseConfig(result) {
     var byKey = {};
     for (var i = 0; i < o.settings.length && i < MAX_ROWS; ++i) {
         var r = o.settings[i];
-        if (!isObject(r) || typeof r.key !== "string" || PREF_KEYS.indexOf(r.key) < 0)
+        if (!isObject(r) || typeof r.key !== "string" || (PREF_KEYS.indexOf(r.key) < 0 && !isZoneKey(r.key)))
             continue;
         if (["text", "color", "bool", "number"].indexOf(r.type) < 0)
             continue;
@@ -410,7 +383,8 @@ function parseConfig(result) {
             value: r.value,
             set: r.set === true,
             "default": r["default"],
-            choices: stringList(r.choices)
+            choices: stringList(r.choices),
+            label: clip(r.label)
         };
     }
     return { ok: true, message: "", detail: "", byKey: byKey };

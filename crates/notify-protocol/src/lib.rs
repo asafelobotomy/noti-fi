@@ -311,6 +311,7 @@ mod sim;
 pub use sim::*;
 
 mod config;
+mod theme;
 pub use config::*;
 
 #[cfg(test)]

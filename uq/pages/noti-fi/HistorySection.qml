@@ -88,6 +88,7 @@ ColumnLayout {
         visible: section.loaded && section.rows.length === 0
         text: filter.currentIndex === 1 ? "Nothing was held back." : "No notifications yet."
         opacity: 0.7
+        Layout.leftMargin: 34
     }
     Notice {
         summary: section.host && section.host.noteFor("history-clear") ? section.host.noteFor("history-clear").message : ""
@@ -105,6 +106,8 @@ ColumnLayout {
             required property var modelData
 
             spacing: 12
+            Layout.leftMargin: 34
+            Layout.rightMargin: 4
             Layout.fillWidth: true
 
             UqAppIcon {
@@ -122,7 +125,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                 }
                 UqLabel {
-                    text: row.modelData.group + (row.modelData.shown ? "" : " · " + row.modelData.why)
+                    text: Reports.groupLabel(section.host ? section.host.settings : null, row.modelData.group) + (row.modelData.shown ? "" : " · " + row.modelData.why)
                     visible: text !== ""
                     opacity: 0.7
                     elide: Text.ElideRight

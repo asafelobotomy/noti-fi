@@ -19,9 +19,15 @@ ColumnLayout {
     SettingRow {
         id: heading
         settingId: "rules"
-        label: "Your rules"
+        label: section.names.length === 1 ? "1 rule" : section.names.length + " rules"
         highlight: section.highlight
         Layout.fillWidth: true
+
+        QQC2.Button {
+            text: "Edit in noti-fi"
+            icon.name: "document-edit"
+            onClicked: section.openRequested()
+        }
     }
     Repeater {
         model: section.names
@@ -30,6 +36,7 @@ ColumnLayout {
             required property string modelData
             text: modelData
             elide: Text.ElideRight
+            Layout.leftMargin: 34
             Layout.fillWidth: true
         }
     }
@@ -37,10 +44,7 @@ ColumnLayout {
         text: "Change your rules in noti-fi's own app."
         color: section.mutedColor
         wrapMode: Text.Wrap
+        Layout.leftMargin: 34
         Layout.fillWidth: true
-    }
-    QQC2.Button {
-        text: "Open noti-fi"
-        onClicked: section.openRequested()
     }
 }

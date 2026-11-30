@@ -4,6 +4,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.uq.settings
 import "logic.js" as Logic
+import "reports.js" as Reports
 
 SettingsTab {
     id: tab
@@ -22,9 +23,14 @@ SettingsTab {
         SettingRow {
             id: groupsRow
             settingId: "groups"
-            label: "Mute a group"
+            label: "Muted now"
             highlight: host.highlight
             Layout.fillWidth: true
+
+            UqLabel {
+                objectName: "muted-now"
+                text: host.ready ? Reports.mutedText(Logic.groupRows(host.status, host.settings)) : ""
+            }
         }
         QQC2.ProgressBar {
             visible: host.loading
@@ -56,14 +62,10 @@ SettingsTab {
         help: "Popups wait while one of these is true, then show when it ends."
         Layout.fillWidth: true
 
-        SettingRow {
+        SwitchRow {
             id: autoRow
             settingId: "auto-dnd"
-            label: "Hold popups"
             highlight: host.highlight
-            Layout.fillWidth: true
-        }
-        SwitchRow {
             label: "When an app is full screen"
             value: host.prefOn("autoDnd.fullscreen", true)
             enabled: host.known && host.idle
