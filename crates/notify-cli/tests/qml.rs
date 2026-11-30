@@ -30,6 +30,11 @@ fn history_rule_from_a_notification() {
 }
 
 #[test]
+fn pill() {
+    run_qml("tst_pill.qml");
+}
+
+#[test]
 fn rule_match_tags() {
     run_qml("tst_matchtags.qml");
 }

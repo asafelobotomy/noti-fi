@@ -86,6 +86,9 @@ fn style_problems(o: &serde_json::Map<String, Value>, allow_group: bool) -> Vec<
     if o.get("timerStyle").is_some_and(|v| !v.as_str().is_some_and(|s| s.split(',').all(|t| ["none", "line", "circle", "frame"].contains(&t.trim())))) {
         e.push("timerStyle must be none, or any of line, circle, frame separated by commas".to_string());
     }
+    if o.get("popupStyle").is_some_and(|v| !v.as_str().is_some_and(|s| ["card", "pill"].contains(&s))) {
+        e.push("popupStyle must be card or pill".to_string());
+    }
     for k in ["clickThrough", "noFocus"] {
         if o.get(k).is_some_and(|v| !v.is_boolean()) {
             e.push(format!("{k} must be true or false"));
@@ -228,6 +231,9 @@ pub fn lint_config(cfg: &Value) -> Vec<String> {
         }
     }
     if let Some(th) = obj.get("theme") {
+        if !th.get("pillExpand").is_none_or(|v| v.as_str().is_some_and(|s| ["hover", "click"].contains(&s))) {
+            errs.push("theme.pillExpand must be hover or click".into());
+        }
         if !th.get("tokens").is_none_or(|t| t.as_str().is_some_and(|t| t.len() <= 500)) {
             errs.push("theme.tokens must be \"auto\", \"off\", \"\" or a file path".into());
         }

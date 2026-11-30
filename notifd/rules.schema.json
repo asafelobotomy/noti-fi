@@ -155,6 +155,16 @@
           "maximum": 48,
           "description": "Body text size in pixels (title +2, app line -1)."
         },
+        "popupStyle": {
+          "type": "string",
+          "enum": ["card", "pill"],
+          "description": "How a popup is drawn: card (the full card) or pill (one slim line with the icon, app, title, View and a close button, which opens into the card)."
+        },
+        "pillExpand": {
+          "type": "string",
+          "enum": ["hover", "click"],
+          "description": "What opens a pill into its full card: hover (resting the pointer on it; a click closes the notification) or click (a click opens it; its close button closes it)."
+        },
         "timerStyle": {
           "type": "string",
           "pattern": "^(none|((line|circle|frame)(,(line|circle|frame))*))$",
@@ -282,6 +292,11 @@
             "type": "boolean",
             "description": "Stack notifications of the same app/site/kind (or group) into one place with a count; click to expand."
           },
+          "popupStyle": {
+            "type": "string",
+            "enum": ["card", "pill"],
+            "description": "How a popup is drawn: card (the full card) or pill (one slim line with the icon, app, title, View and a close button, which opens into the card)."
+          },
           "timerStyle": {
             "type": "string",
             "pattern": "^(none|((line|circle|frame)(,(line|circle|frame))*))$",
@@ -383,6 +398,11 @@
           "stack": {
             "type": "boolean",
             "description": "Stack notifications of the same app/site/kind (or group) into one place with a count; click to expand."
+          },
+          "popupStyle": {
+            "type": "string",
+            "enum": ["card", "pill"],
+            "description": "How a popup is drawn: card (the full card) or pill (one slim line with the icon, app, title, View and a close button, which opens into the card)."
           },
           "timerStyle": {
             "type": "string",

@@ -164,6 +164,8 @@ fn set_and_reset_change_one_key_and_keep_the_rest() {
         ("sound.enabled", "off", json!(false)),
         ("theme.card", "#222233", json!("#222233")),
         ("theme.timerStyle", "line,circle", json!("line,circle")),
+        ("theme.popupStyle", "pill", json!("pill")),
+        ("theme.pillExpand", "click", json!("click")),
         ("center.anchor", "top-left", json!("top-left")),
     ] {
         let (c, out, err) = f.run(&["config", "set", key, value]);
@@ -196,6 +198,8 @@ fn a_bad_key_or_value_is_a_usage_error_and_writes_nothing() {
         vec!["config", "set", "sound.enabled", "maybe"],
         vec!["config", "set", "theme.card", "red"],
         vec!["config", "set", "theme.timerStyle", "spinning"],
+        vec!["config", "set", "theme.popupStyle", "bubble"],
+        vec!["config", "set", "theme.pillExpand", "stare"],
         vec!["config", "set", "center.anchor", "nowhere"],
         vec!["config", "reset", "nonsense"],
     ] {

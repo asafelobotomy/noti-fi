@@ -12,7 +12,7 @@ pub(super) fn style_kind(key: &str) -> Option<StyleKind> {
     Some(match key {
         "opacity" | "width" | "fontSize" | "timeout" => StyleKind::Num,
         "clickThrough" | "noFocus" | "silent" | "media" | "stack" => StyleKind::Flag,
-        "fontFamily" | "group" | "zone" | "priority" | "timerStyle" => StyleKind::Text,
+        "fontFamily" | "group" | "zone" | "priority" | "timerStyle" | "popupStyle" => StyleKind::Text,
         _ => return None,
     })
 }

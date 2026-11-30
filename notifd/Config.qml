@@ -18,6 +18,7 @@ Scope {
         autoDnd: { fullscreen: true, screenShare: true },
         theme: { card: "#1d1f27", border: "#2c2f3a", text: "#f2f3f7", subtext: "#b9bccb",
                  button: "#272a36", buttonHover: "#323646", opacity: 1, fontFamily: "", fontSize: 12, timerStyle: "none",
+                 popupStyle: "card", pillExpand: "hover",      // a full card, or a slim pill that opens into it (see Pill.qml)
                  radius: 12, tokens: "auto" },      // tokens: a desktop's design tokens as the base (see Tokens.qml)
         // Focus modes (like Apple's): while one is on, only notifications at or above `minPriority`, or matching an `allow` entry, are shown.
         focus: { modes: { urgent: { label: "Urgent only", minPriority: "urgent" } } },

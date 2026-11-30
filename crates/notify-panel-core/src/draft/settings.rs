@@ -103,6 +103,8 @@ pub fn setting_specs() -> Vec<SettingSpec> {
                 "center.anchor" => &ANCHORS,
                 "transfer.chart" => &["bars", "line", "heatmap"],
                 "theme.timerStyle" => &["none", "line", "circle", "frame"],
+                "theme.popupStyle" => &["card", "pill"],
+                "theme.pillExpand" => &["hover", "click"],
                 _ => &[],
             },
         })

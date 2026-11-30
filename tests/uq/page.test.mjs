@@ -27,7 +27,7 @@ const command = (id) => manifest.command.find((c) => c.id === id);
 
 test("settings_rows: every row has keywords and a row in the page", () => {
   const ids = manifest.setting.map((s) => s.id);
-  assert.deepEqual(ids, ["dnd", "focus", "now", "groups", "auto-dnd", "urgent", "history", "recent", "rules", "rules-check", "check-up", "updates", "popups", "sound", "appearance", "list"]);
+  assert.deepEqual(ids, ["dnd", "focus", "now", "groups", "auto-dnd", "urgent", "history", "recent", "rules", "rules-check", "check-up", "updates", "popups", "sound", "appearance", "shape", "list"]);
   const rowIds = new Set([...allQml.matchAll(/settingId: "([A-Za-z0-9._-]+)"/g)].map((m) => m[1]));
   for (const c of plain(logic.PREF_CARDS)) rowIds.add(c.id); // the first row of a Preferences card
   for (const s of manifest.setting) {

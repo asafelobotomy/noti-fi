@@ -17,8 +17,8 @@ use serde_json::{Map, Value, json};
 pub const MATCH_FIELDS: [&str; 9] = ["appName", "desktopEntry", "origin", "summary", "body", "urgency", "category", "channel", "group"];
 
 /// How a popup looks and behaves: settable on a rule, on a zone, and (opacity, fontFamily, fontSize) on the theme. `group` is for rules only.
-pub const STYLE_KEYS: [&str; 11] =
-    ["opacity", "clickThrough", "noFocus", "width", "fontFamily", "fontSize", "group", "priority", "media", "stack", "timerStyle"];
+pub const STYLE_KEYS: [&str; 12] =
+    ["opacity", "clickThrough", "noFocus", "width", "fontFamily", "fontSize", "group", "priority", "media", "stack", "timerStyle", "popupStyle"];
 
 /// True when a rule still changes something (otherwise a panel-managed rule is removed).
 fn rule_has_effect(r: &Value) -> bool {
@@ -307,6 +307,8 @@ const SETTING_DEFAULTS: &[(&str, Kind)] = &[
     ("theme.fontFamily", Kind::Text("")),
     ("theme.fontSize", Kind::Num(12.0)),
     ("theme.timerStyle", Kind::Text("none")),
+    ("theme.popupStyle", Kind::Text("card")),
+    ("theme.pillExpand", Kind::Text("hover")),
     ("theme.radius", Kind::Num(12.0)),
     ("theme.tokens", Kind::Text("auto")),
     ("transfer.chart", Kind::Text("line")),

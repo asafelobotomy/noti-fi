@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.23.0
+
+- **Popups can be slim pills.** A new setting, "Show popups as" (`theme.popupStyle`: `card` or `pill`), draws a popup as one slim line instead of the full card: the icon, the app, the title, **View** when the notification has somewhere to go, and a close button. A stack's count, a High or Urgent mark, a progress line and the time-left indicator show on the pill too. The card stays the default. A rule or a group can set `popupStyle` of its own, so a chat app can keep its full card (and its reply box) while everything else is a pill.
+- **A pill opens into its full card, on hover or on click.** "A pill opens on" (`theme.pillExpand`): with `hover` (the default) the card opens when the pointer rests on the pill and becomes a pill again shortly after the pointer leaves; a pointer that only crosses a pill opens nothing, and a card in use (pinned, a reply being typed, a player or graph open) stays open. With `click`, a click on the pill opens the card (a chevron on the pill says so) and a **Show less** button beside Pin makes it a pill again. The time left waits while the pointer is on the pill, as it does on the card.
+- **A click still never goes to the source.** In `hover` a click closes the notification, as on the card. In `click` the click on a pill opens the card instead, so the pill's close button is the way to close it there; once the card is open a click closes it as before. View stays the only way to the source.
+- Both settings are on the Notifications page of uQ Settings (Preferences, "Popup shape"), in the panel's Appearance page, and in `notify config set`. The card opens with uQ's popup motion (140 ms, from 96% of its size, from the edge the pill sits on).
+
 ## 0.22.0
 
 - **A click on a notification closes it, and nothing else.** Since 0.21.0 a click on a popup also ran the app's click action, so closing a browser or chat notification with a click jumped to its tab or window. A click now only closes the popup again (a collapsed stack still opens), and a click on a notification in the list only marks it read.

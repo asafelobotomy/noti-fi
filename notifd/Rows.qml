@@ -12,7 +12,7 @@ Scope {
     function rowFor(nid, zone, timeout, st) {
         return { nid: nid, zone: zone, timeout: timeout, leaving: false, gen: 0, pinned: false, userWidth: 0,
                  cardWidth: st.width, bgOpacity: st.opacity, clickThrough: st.clickThrough, noFocus: st.noFocus,
-                 fontFamily: st.fontFamily, fontSize: st.fontSize, group: st.group, timerStyle: st.timerStyle ?? "none",
+                 fontFamily: st.fontFamily, fontSize: st.fontSize, group: st.group, timerStyle: st.timerStyle ?? "none", popupStyle: st.popupStyle ?? "card",
                  priority: st.priority, media: st.media, players: st.players === true, stack: st.stack, stackKey: st.stackKey ?? "" }
     }
     function applyStyle(i, st) {
@@ -23,6 +23,7 @@ Scope {
         rows.setProperty(i, "fontFamily", st.fontFamily)
         rows.setProperty(i, "fontSize", st.fontSize)
         rows.setProperty(i, "timerStyle", st.timerStyle ?? "none")
+        rows.setProperty(i, "popupStyle", st.popupStyle ?? "card")
         rows.setProperty(i, "group", st.group)
         rows.setProperty(i, "priority", st.priority)
         rows.setProperty(i, "media", st.media)
