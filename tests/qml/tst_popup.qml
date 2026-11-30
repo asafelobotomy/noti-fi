@@ -95,7 +95,7 @@ Item {
             function walk(it) {
                 for (let i = 0; i < it.children.length; i++) {
                     const c = it.children[i]
-                    if (c.text === "Pin" || c.text === "Pinned") { target = c.parent; return }
+                    if (c.text === "Pin" || c.text === "Pinned") { target = c.clicked ? c : c.parent; return }
                     walk(c)
                     if (target) return
                 }

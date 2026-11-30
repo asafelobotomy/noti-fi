@@ -56,7 +56,7 @@ Variants {
             for (let i = 0; i < rep.count; i++) {
                 const sl = rep.itemAt(i)
                 if (!sl || !sl.shown || !sl.clickThrough) continue
-                out.push({ i: i, x: sl.x + sl.popupItem.x, y: sl.y + sl.popupItem.y, w: sl.popupItem.width, h: sl.popupItem.height })   // `i` keeps equal rectangles distinct (Variants drops duplicates)
+                out.push({ i: i, x: sl.x + sl.popupItem.x, y: sl.y + sl.popupItem.y, w: sl.popupItem.width, h: sl.bodyH })   // `i` keeps equal rectangles distinct (Variants drops duplicates)
             }
             return out
         }
@@ -82,7 +82,9 @@ Variants {
             anchors.bottom: win.atBottom ? parent.bottom : undefined
             spacing: 0
 
-            move: Transition { NumberAnimation { properties: "y"; duration: 180; easing.type: Easing.OutCubic } }
+            // a pill growing into its card moves the popups after it itself, frame by frame: sliding them as well would make them lag
+            property int pillMoves: 0
+            move: Transition { enabled: stack.pillMoves === 0; NumberAnimation { properties: "y"; duration: 180; easing.type: Easing.OutCubic } }
 
             Repeater {
                 id: rep
@@ -104,6 +106,7 @@ Variants {
                     required property string fontFamily
                     required property real fontSize
                     required property string timerStyle
+                    required property string popupStyle
                     required property string group
                     required property string priority
                     required property bool media
@@ -125,9 +128,23 @@ Variants {
                     readonly property real stackHeaderH: stackFirst ? 26 : 0
                     readonly property real shadowH: stacked && !expanded && shown ? 12 : 0
                     readonly property alias popupItem: popup
+                    // A pill (popupStyle "pill") is the popup drawn as one slim line; `open` shows its full card instead. See PillSlot.qml.
+                    readonly property bool slim: popupStyle === "pill"
+                    readonly property bool compact: slim && !pillState.open
+                    readonly property real bodyH: pillState.height
+                    PillSlot {
+                        id: pillState
+                        slim: slot.slim; live: slot.shown && !slot.leaving
+                        byClick: root.cfg.theme.pillExpand === "click"
+                        hovered: slot.pointerOn; busy: popup.busy || popup.pinned
+                        pillHeight: pillLoader.item ? pillLoader.item.implicitHeight : 0; cardHeight: popup.implicitHeight
+                        onMovingChanged: stack.pillMoves += moving ? 1 : -1
+                        Component.onDestruction: if (moving) stack.pillMoves--
+                    }
 
                     width: stack.width
-                    height: shown ? headH + stackHeaderH + popup.implicitHeight + shadowH + root.cfg.spacing : 0
+                    height: shown ? headH + stackHeaderH + bodyH + shadowH + root.cfg.spacing : 0
+                    clip: slim          // while a pill grows into its card, the card shows only as far as its place has grown
                     visible: shown
                     opacity: leaving ? 0 : 1
                     Behavior on opacity { NumberAnimation { duration: 160 } }
@@ -153,7 +170,7 @@ Variants {
                         delegate: Rectangle {
                             required property int index
                             x: popup.x + 7 * (index + 1)
-                            y: popup.y + popup.height - 2 + 6 * index
+                            y: popup.y + slot.bodyH - 2 + 6 * index
                             width: popup.width - 14 * (index + 1)
                             height: 10
                             radius: Math.min(height / 2, Math.max(0, (root.cfg.theme.radius ?? 12) - 2))
@@ -210,8 +227,39 @@ Variants {
                         onWheel: event => root.layout.scrollStack(slot.zone, slot.stackKey, event.angleDelta.y > 0 ? -1 : 1)
                     }
 
+                    // the pointer is "on this popup" when it is over the pill or the card, whichever is showing
+                    HoverHandler { id: slotHover; enabled: slot.slim }
+                    readonly property bool pointerOn: {
+                        const p = slotHover.point.position
+                        return slotHover.hovered && p.x >= popup.x && p.x <= popup.x + popup.width && p.y >= popup.y && p.y <= popup.y + bodyH
+                    }
+                    Loader {
+                        id: pillLoader
+                        active: slot.slim
+                        x: popup.x; y: popup.y; width: popup.width
+                        opacity: slot.compact ? 1 : 0
+                        visible: opacity > 0
+                        // it gets out of the opening card's way at once, and comes back as the card leaves
+                        Behavior on opacity { NumberAnimation { duration: slot.compact ? pillState.fast : pillState.fast / 2; easing.type: Easing.OutCubic } }
+                        sourceComponent: Pill {
+                            card: popup
+                            expandOnClick: pillState.byClick
+                            onExpand: pillState.open = true
+                        }
+                    }
+
                     Popup {
                         id: popup
+                        // opened from a pill, the card fades in and grows from the edge the pill sits on (uQ's popup motion)
+                        opacity: slot.compact ? 0 : 1
+                        visible: opacity > 0
+                        scale: slot.compact ? pillState.popScale : 1
+                        transformOrigin: win.atBottom ? Item.Bottom : Item.Top
+                        Behavior on opacity { enabled: slot.slim; NumberAnimation { duration: slot.compact ? pillState.fast : pillState.base; easing.type: slot.compact ? Easing.InCubic : Easing.OutCubic } }
+                        Behavior on scale { enabled: slot.slim; NumberAnimation { duration: slot.compact ? pillState.fast : pillState.base; easing.type: slot.compact ? Easing.InCubic : Easing.OutCubic } }
+                        held: slot.slim && slot.pointerOn
+                        collapsible: slot.slim && pillState.byClick
+                        onCollapse: pillState.open = false
                         // the accent stripe sits beside the card, so the card gives up 7px (4 + 3 gap) of its slot on the left
                         readonly property real stripeSpace: 7
                         width: (slot.userWidth > 0 ? slot.userWidth : slot.cardWidth) - stripeSpace

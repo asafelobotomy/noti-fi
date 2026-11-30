@@ -12,7 +12,7 @@ var PREF_KEYS = [
     "dnd.allowCritical", "history.limit", "history.persist", "sound.enabled", "sound.defaultName",
     "autoDnd.fullscreen", "autoDnd.screenShare",
     "theme.card", "theme.border", "theme.text", "theme.subtext", "theme.button", "theme.buttonHover", "theme.opacity",
-    "theme.fontFamily", "theme.fontSize", "theme.timerStyle", "theme.radius", "theme.tokens",
+    "theme.fontFamily", "theme.fontSize", "theme.timerStyle", "theme.popupStyle", "theme.pillExpand", "theme.radius", "theme.tokens",
     "transfer.chart", "center.anchor", "center.keep"
 ];
 
@@ -368,6 +368,10 @@ var PREF_CARDS = [
         { key: "theme.fontFamily", label: "Font", hint: "Empty uses the system font." },
         { key: "theme.fontSize", label: "Text size", unit: "px" },
         { key: "theme.timerStyle", label: "Time left", hint: "How a popup shows the time it has left." }
+    ] },
+    { id: "shape", title: "Popup shape", icon: "view-list-details", help: "A pill is one slim line: the icon, the app, the title, View and a close button. It opens into the full card.", rows: [
+        { key: "theme.popupStyle", label: "Show popups as", hint: "card is the full card; pill is the slim line." },
+        { key: "theme.pillExpand", label: "A pill opens on", hint: "hover: rest the pointer on it, and a click closes it. click: a click opens it, and its close button closes it." }
     ] },
     { id: "list", title: "Notification list", icon: "view-list-text", help: "The list that the tray icon opens, and the transfer chart.", rows: [
         { key: "center.anchor", label: "Where the list opens" },

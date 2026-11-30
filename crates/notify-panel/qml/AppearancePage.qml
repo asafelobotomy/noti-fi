@@ -162,6 +162,21 @@ Kirigami.Page {
                             }
                         }
                     }
+                    Segmented {
+                        Kirigami.FormData.label: "Show popups as:"
+                        accessibleName: "Popup shape"
+                        options: [{ value: "card", label: "Full card" }, { value: "pill", label: "Slim pill" }]
+                        value: page.vals["theme.popupStyle"] !== undefined ? String(page.vals["theme.popupStyle"]) : "card"
+                        onPicked: v => page.model.settingSet("theme.popupStyle", v)
+                    }
+                    Segmented {
+                        Kirigami.FormData.label: "A pill opens on:"
+                        accessibleName: "What opens a pill into its full card"
+                        enabled: page.vals["theme.popupStyle"] === "pill"
+                        options: [{ value: "hover", label: "Hover" }, { value: "click", label: "Click" }]
+                        value: page.vals["theme.pillExpand"] !== undefined ? String(page.vals["theme.pillExpand"]) : "hover"
+                        onPicked: v => page.model.settingSet("theme.pillExpand", v)
+                    }
                     FontPicker {
                         Kirigami.FormData.label: "Font:"
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 16

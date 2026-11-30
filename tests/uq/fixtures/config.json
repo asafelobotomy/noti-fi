@@ -176,6 +176,28 @@
       ]
     },
     {
+      "key": "theme.popupStyle",
+      "type": "text",
+      "default": "card",
+      "value": "card",
+      "set": false,
+      "choices": [
+        "card",
+        "pill"
+      ]
+    },
+    {
+      "key": "theme.pillExpand",
+      "type": "text",
+      "default": "hover",
+      "value": "hover",
+      "set": false,
+      "choices": [
+        "hover",
+        "click"
+      ]
+    },
+    {
       "key": "theme.radius",
       "type": "number",
       "default": 12,

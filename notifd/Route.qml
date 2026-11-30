@@ -83,6 +83,7 @@ QtObject {
         if (style.fontFamily === undefined) style.fontFamily = c.theme.fontFamily ?? ""
         if (style.fontSize === undefined) style.fontSize = c.theme.fontSize ?? 12
         if (style.timerStyle === undefined) style.timerStyle = c.theme.timerStyle ?? "none"
+        if (style.popupStyle === undefined) style.popupStyle = c.theme.popupStyle ?? "card"
         if (style.width === undefined) style.width = c.width
         if (style.priority === undefined) style.priority = f.urgency === "critical" ? "urgent" : (f.urgency === "low" ? "low" : "normal")
         // media: pictures are shown unless a rule says false; audio/video players only when a rule (or group) says true, because a

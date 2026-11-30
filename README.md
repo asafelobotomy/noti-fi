@@ -224,6 +224,10 @@ notify update --payload notifd   # deploy the checkout's daemon files instead of
   **View** button first: it runs the app's own click action (a browser opens the page's tab, a chat app the conversation) and
   brings the app forward; when the app sent none, it focuses the app's window or starts the app. Only a notification from a
   script with no installed app behind it has no View. The app's own buttons follow.
+- **Pills:** `"theme": {"popupStyle": "pill"}` (or `popupStyle` on a rule or a group) shows a popup as one slim line: icon, app,
+  title, **View** and a close button. It opens into the full card when the pointer rests on it (`"pillExpand": "hover"`, the default;
+  a click closes the notification) or when it is clicked (`"pillExpand": "click"`; the pill's close button closes it, and
+  **Show less** on the card makes it a pill again). `notify config set theme.popupStyle pill`.
 - **Inline reply:** notifications that offer a reply (chat apps) get a reply box. Click it, type, press Enter
   (Escape dismisses). The popup takes keyboard focus only when you click into the box. `notify reply ID TEXT` does the same from a terminal.
 - **Notification center:** a left click on the panel's tray icon opens the recent notifications in the corner next to the tray

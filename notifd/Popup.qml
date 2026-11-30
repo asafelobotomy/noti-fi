@@ -32,6 +32,9 @@ Rectangle {
     property string priority: "normal"   // low / normal / high / urgent; shown as a small badge when above normal
     property int stackCount: 1          // >1: this popup stands for a stack of that many notifications
     property bool stackExpanded: false
+    property bool held: false           // the pointer is on this popup's pill (see Pill.qml): the time left waits, as it does for the card
+    property bool collapsible: false    // opened from a pill by a click: a button beside Pin makes it a pill again
+    readonly property bool busy: replyBox.focused || mediaPlaying || graphOpen || gripArea.pressed   // in use: a card opened from a pill stays open
 
     signal dismissed()
     signal actionRan()      // one of the buttons ran: the daemon may bring the app's window forward
@@ -40,6 +43,7 @@ Rectangle {
     signal pinToggled()
     signal stackToggled()
     signal resized(real width)
+    signal collapse()
 
     // theme with fallbacks, so a partial theme in rules.json still works
     readonly property color cCard: theme.card ?? "#1d1f27"
@@ -128,7 +132,7 @@ Rectangle {
     Accessible.description: notif && !hideText ? card.safeBody(notif.body).replace(/<[^>]*>/g, "") : ""
     HoverHandler { id: hover }
     TapHandler { enabled: card.active && !card.clickThrough; onTapped: {
-        if (actionsRow.hovered || replyBox.hovered || pinHover.hovered || mediaHover.hovered || graphBox.hovered || gripArea.containsMouse || gripArea.pressed) return
+        if (actionsRow.hovered || replyBox.hovered || pinPill.hovered || collapseBtn.hovered || mediaHover.hovered || graphBox.hovered || gripArea.containsMouse || gripArea.pressed) return
         // a collapsed stack opens when clicked; anything else is dismissed, and nothing more: "View" is the way to its source
         if (card.stackCount > 1 && !card.stackExpanded) card.stackToggled(); else card.dismissed()
     } }
@@ -149,7 +153,7 @@ Rectangle {
         property real last: 0
         interval: 40
         repeat: true
-        running: card.active && !card.pinned && !card.mediaPlaying && !card.graphOpen && card.timeoutMs > 0 && !hover.hovered && !replyBox.focused && card.notif !== null
+        running: card.active && !card.pinned && !card.mediaPlaying && !card.graphOpen && card.timeoutMs > 0 && !hover.hovered && !card.held && !replyBox.focused && card.notif !== null
         onRunningChanged: last = Date.now()
         onTriggered: { const n = Date.now(); card.elapsed += n - last; last = n; if (card.elapsed >= card.timeoutMs) card.expired() }
     }
@@ -254,25 +258,21 @@ Rectangle {
                 }
             }
 
-            Rectangle {
+            PillButton {
+                id: collapseBtn
+                Layout.alignment: Qt.AlignTop
+                visible: card.collapsible && card.active && !card.clickThrough
+                popup: card; small: true; glyph: "up"
+                Accessible.name: "Show less"
+                onClicked: card.collapse()
+            }
+            PillButton {
                 id: pinPill
                 Layout.alignment: Qt.AlignTop
                 visible: card.active && !card.clickThrough
-                implicitWidth: pinLabel.implicitWidth + 12
-                implicitHeight: pinLabel.implicitHeight + 4
-                radius: Math.min(height / 2, card.controlRadius)
-                color: card.pinned ? card.accent : (pinHover.hovered ? card.cButtonHover : card.cButton)
-                HoverHandler { id: pinHover }
-                TapHandler { onTapped: card.pinToggled() }
-                Text {
-                    id: pinLabel
-                    anchors.centerIn: parent
-                    text: card.pinned ? "Pinned" : "Pin"
-                    color: card.pinned ? card.cCard : card.cText
-                    font.pixelSize: Math.max(6, card.fontSize - 2)
-                    font.family: card.fontFamily
-                    font.weight: Font.DemiBold
-                }
+                popup: card; small: true; on: card.pinned
+                text: card.pinned ? "Pinned" : "Pin"
+                onClicked: card.pinToggled()
             }
         }
 

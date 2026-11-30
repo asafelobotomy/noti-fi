@@ -84,6 +84,11 @@ label = "Look"
 keywords = ["theme", "colour", "color", "font", "opacity", "corner", "radius", "timer", "dark"]
 
 [[setting]]
+id = "shape"
+label = "Popup shape"
+keywords = ["pill", "slim", "compact", "card", "expand", "hover", "click", "small"]
+
+[[setting]]
 id = "list"
 label = "Notification list"
 keywords = ["tray", "center", "list", "chart", "transfers", "keep"]
@@ -211,7 +216,7 @@ argv = ["/usr/bin/notify", "config", "set"]
 output = "text"
 timeout_ms = 8000
 args = [
-  { name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.allowCritical|history\\.limit|history\\.persist|sound\\.enabled|sound\\.defaultName|autoDnd\\.fullscreen|autoDnd\\.screenShare|theme\\.card|theme\\.border|theme\\.text|theme\\.subtext|theme\\.button|theme\\.buttonHover|theme\\.opacity|theme\\.fontFamily|theme\\.fontSize|theme\\.timerStyle|theme\\.radius|theme\\.tokens|transfer\\.chart|center\\.anchor|center\\.keep)$" },
+  { name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.allowCritical|history\\.limit|history\\.persist|sound\\.enabled|sound\\.defaultName|autoDnd\\.fullscreen|autoDnd\\.screenShare|theme\\.card|theme\\.border|theme\\.text|theme\\.subtext|theme\\.button|theme\\.buttonHover|theme\\.opacity|theme\\.fontFamily|theme\\.fontSize|theme\\.timerStyle|theme\\.popupStyle|theme\\.pillExpand|theme\\.radius|theme\\.tokens|transfer\\.chart|center\\.anchor|center\\.keep)$" },
   { name = "value", pattern = "^[A-Za-z0-9#.]([A-Za-z0-9#.,_ -]{0,98}[A-Za-z0-9#.,_-])?$" },
 ]
 
@@ -221,7 +226,7 @@ id = "config-reset"
 argv = ["/usr/bin/notify", "config", "reset"]
 output = "text"
 timeout_ms = 8000
-args = [{ name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.allowCritical|history\\.limit|history\\.persist|sound\\.enabled|sound\\.defaultName|autoDnd\\.fullscreen|autoDnd\\.screenShare|theme\\.card|theme\\.border|theme\\.text|theme\\.subtext|theme\\.button|theme\\.buttonHover|theme\\.opacity|theme\\.fontFamily|theme\\.fontSize|theme\\.timerStyle|theme\\.radius|theme\\.tokens|transfer\\.chart|center\\.anchor|center\\.keep)$" }]
+args = [{ name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.allowCritical|history\\.limit|history\\.persist|sound\\.enabled|sound\\.defaultName|autoDnd\\.fullscreen|autoDnd\\.screenShare|theme\\.card|theme\\.border|theme\\.text|theme\\.subtext|theme\\.button|theme\\.buttonHover|theme\\.opacity|theme\\.fontFamily|theme\\.fontSize|theme\\.timerStyle|theme\\.popupStyle|theme\\.pillExpand|theme\\.radius|theme\\.tokens|transfer\\.chart|center\\.anchor|center\\.keep)$" }]
 
 # Sends one sample notification to every group.
 [[command]]

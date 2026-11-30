@@ -33,10 +33,11 @@ fn checks_look_and_behavior_keys_like_the_daemon() {
     (v["center"], v["autoDnd"]["ignoreCaptureBy"], v["theme"]["radius"]) = (json!({"anchor": "free", "keep": 5000}), json!(vec!["x"; 21]), json!(99));
     v["zones"]["system"]["group"] = json!("x");
     v["zones"]["system"]["width"] = json!(10);
+    (v["zones"]["system"]["popupStyle"], v["theme"]["pillExpand"]) = (json!("bubble"), json!("stare"));
     v["rules"] = json!([
         {"name": "a", "opacity": 0, "silent": "false", "match": {"category": "^email"}},
         {"name": "b", "clickThrough": "yes", "fontSize": 400, "group": 5, "timerStyle": "sparkle"},
-        {"name": "ok", "opacity": 0.5, "clickThrough": false, "noFocus": true, "width": 400, "fontFamily": "Serif", "fontSize": 14, "group": "g", "match": {"channel": "web"}}
+        {"name": "ok", "opacity": 0.5, "clickThrough": false, "noFocus": true, "width": 400, "fontFamily": "Serif", "fontSize": 14, "group": "g", "popupStyle": "pill", "match": {"channel": "web"}}
     ]);
     let e = lint_config(&v);
     for want in [
@@ -48,6 +49,8 @@ fn checks_look_and_behavior_keys_like_the_daemon() {
         "rule 'b': fontSize must be",
         "rule 'b': group must be",
         "rule 'b': timerStyle must be",
+        "zone 'system': popupStyle must be card or pill",
+        "theme.pillExpand must be hover or click",
         "center.anchor must be",
         "center.keep must be",
         "ignoreCaptureBy must be",

@@ -181,7 +181,7 @@ test("config_keys: the page, the manifest and the CLI agree on every setting", (
 test("config_is_parsed_per_type: a key with the wrong type or an unknown key is dropped", () => {
   const c = plain(logic.parseConfig(ok(fixture("config.json"))));
   assert.equal(c.ok, true);
-  assert.equal(Object.keys(c.byKey).length, 29);
+  assert.equal(Object.keys(c.byKey).length, 31);
   assert.deepEqual(c.byKey.maxVisible, { key: "maxVisible", type: "number", value: 7, set: true, default: 5, choices: [] });
   assert.equal(c.byKey["center.anchor"].choices.includes("top-left"), true);
   assert.equal(c.byKey["history.persist"].value, false);
@@ -210,6 +210,9 @@ test("pref_values: only what the CLI takes is ever sent, in the words it takes",
   assert.equal(send("sound.enabled", "true").error, "Use on or off.");
   assert.match(send("center.anchor", "nowhere").error, /^Use one of: top-left, /);
   assert.match(send("theme.timerStyle", "line,spin").error, /^Use one of: none, line/);
+  assert.deepEqual(send("theme.popupStyle", "pill"), { args: ["theme.popupStyle", "pill"] });
+  assert.deepEqual(send("theme.pillExpand", "click"), { args: ["theme.pillExpand", "click"] });
+  assert.match(send("theme.popupStyle", "bubble").error, /^Use one of: card, pill/);
   assert.equal(send("theme.fontFamily", "$(id)").error, "That has a character noti-fi doesn't take here.");
   assert.equal(plain(logic.prefArgs(undefined, "1")).error, "That setting isn't available.");
   assert.deepEqual(plain(logic.prefResetArgs(c.width)), ["width"]);

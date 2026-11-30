@@ -44,6 +44,15 @@ def make_tests(check, BASE_CONFIG):
         for bad in ("sparkle", "line,sparkle", 5):
             r = d.ipc("validate", json.dumps({**cfg, "rules": [{"name": "t", "timerStyle": bad}]}))
             check(f"validate rejects timerStyle {bad!r}", isinstance(r, dict) and r.get("ok") is False and "timerStyle" in r.get("error", ""), str(r))
+        pill = {**cfg, "theme": {**cfg["theme"], "popupStyle": "pill", "pillExpand": "click"}}
+        check("with nothing set a popup is the full card", sim({"appName": "Other"})["style"]["popupStyle"] == "card")
+        check("the theme's popupStyle makes popups pills", sim({"appName": "Other"}, c=pill)["style"]["popupStyle"] == "pill")
+        ps = sim({"appName": "Chatty", "category": "email.arrived"}, c={**pill, "rules": [{"name": "t", "match": {"category": "^email"}, "popupStyle": "card"}, *cfg["rules"]]})["style"]
+        check("a rule's popupStyle wins over the theme's", ps["popupStyle"] == "card", str(ps))
+        for key, where in (("popupStyle", "theme"), ("pillExpand", "theme"), ("popupStyle", "rule")):
+            bad = {**cfg, "rules": [{"name": "t", key: "bubble"}]} if where == "rule" else {**cfg, "theme": {**cfg["theme"], key: "bubble"}}
+            r = d.ipc("validate", json.dumps(bad))
+            check(f"validate rejects a {where}'s {key} that is not a choice", isinstance(r, dict) and r.get("ok") is False and key in r.get("error", ""), str(r))
         r = d.ipc("validate", json.dumps({**cfg, "theme": {**cfg["theme"], "timerStyle": "line,circle,frame"}}))
         check("validate accepts all three indicators on the theme", isinstance(r, dict) and r.get("ok") is True, str(r))
         r = d.ipc("validate", json.dumps({**cfg, "theme": {"opacity": 5}}))

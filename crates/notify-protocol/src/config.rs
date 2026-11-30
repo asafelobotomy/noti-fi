@@ -74,6 +74,9 @@ pub struct Zone {
     pub font_size: Option<f64>,
     #[serde(default, rename = "timerStyle", skip_serializing_if = "Option::is_none")]
     pub timer_style: Option<String>,
+    /// card (the full card) or pill (one slim line that opens into the card).
+    #[serde(default, rename = "popupStyle", skip_serializing_if = "Option::is_none")]
+    pub popup_style: Option<String>,
     /// low, normal, high or urgent. Urgent passes Do Not Disturb and focus modes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub priority: Option<String>,
@@ -101,6 +104,7 @@ impl Zone {
             font_family: None,
             font_size: None,
             timer_style: None,
+            popup_style: None,
             priority: None,
             media: None,
             stack: None,
@@ -141,6 +145,9 @@ pub struct Rule {
     pub font_size: Option<f64>,
     #[serde(default, rename = "timerStyle", skip_serializing_if = "Option::is_none")]
     pub timer_style: Option<String>,
+    /// card (the full card) or pill (one slim line that opens into the card).
+    #[serde(default, rename = "popupStyle", skip_serializing_if = "Option::is_none")]
+    pub popup_style: Option<String>,
     /// Notifications with the same group name (in one zone) are kept together under a heading.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
@@ -288,6 +295,10 @@ pub struct Theme {
     pub font_size: f64,
     /// How a popup shows its time left: none, or any of line, circle, frame separated by commas.
     pub timer_style: String,
+    /// How popups are drawn: card (the full card) or pill (one slim line that opens into the card).
+    pub popup_style: String,
+    /// What opens a pill into its card: hover or click.
+    pub pill_expand: String,
     /// Corner radius of popups and the notification list, in pixels.
     #[serde(serialize_with = "ser_num")]
     pub radius: f64,
@@ -307,6 +318,8 @@ impl Default for Theme {
             font_family: String::new(),
             font_size: 12.0,
             timer_style: "none".into(),
+            popup_style: "card".into(),
+            pill_expand: "hover".into(),
             radius: 12.0,
             tokens: "auto".into(),
         }

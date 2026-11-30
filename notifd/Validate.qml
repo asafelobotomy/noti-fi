@@ -12,6 +12,8 @@ QtObject {
     readonly property int maxPattern: 500
     // how important a notification is; an app's urgency maps to low / normal / urgent, a rule can set any of the four
     readonly property var priorities: ["low", "normal", "high", "urgent"]
+    readonly property var popupStyles: ["card", "pill"]          // the full card, or a slim pill that opens into it
+    readonly property var pillExpands: ["hover", "click"]        // what opens a pill into its card
     readonly property var charts: ["bars", "line", "heatmap"]
     readonly property var corners: anchorNames.filter(a => a !== "free")   // where the notification center can open
 
@@ -24,6 +26,7 @@ QtObject {
         if (o.fontFamily !== undefined && (typeof o.fontFamily !== "string" || o.fontFamily.length > 100)) return "fontFamily must be a font name"
         if (o.timerStyle !== undefined && (typeof o.timerStyle !== "string" || o.timerStyle.split(",").some(t => ["none", "line", "circle", "frame"].indexOf(t.trim()) < 0)))
             return "timerStyle must be none, or any of line, circle, frame separated by commas"
+        if (o.popupStyle !== undefined && popupStyles.indexOf(o.popupStyle) < 0) return "popupStyle must be " + popupStyles.join(" or ")
         if (o.fontSize !== undefined && (typeof o.fontSize !== "number" || !(o.fontSize >= 6 && o.fontSize <= 48))) return "fontSize must be a number from 6 to 48"
         if (o.group !== undefined && (typeof o.group !== "string" || o.group.length > 60)) return "group must be a short name"
         if (o.priority !== undefined && priorities.indexOf(o.priority) < 0) return "priority must be " + priorities.join(", ")
@@ -77,8 +80,9 @@ QtObject {
         if (!(c.defaultZone in zones)) return "defaultZone '" + c.defaultZone + "' is not a defined zone"
         for (const k of ["defaultTimeout", "width", "margin", "spacing", "maxVisible"])
             if (typeof c[k] !== "number" || !(c[k] >= 0)) return k + " must be a number >= 0"
-        const te = styleError({ opacity: c.theme.opacity, fontFamily: c.theme.fontFamily, fontSize: c.theme.fontSize, timerStyle: c.theme.timerStyle }, false)
+        const te = styleError({ opacity: c.theme.opacity, fontFamily: c.theme.fontFamily, fontSize: c.theme.fontSize, timerStyle: c.theme.timerStyle, popupStyle: c.theme.popupStyle }, false)
         if (te !== "") return "theme: " + te
+        if (pillExpands.indexOf(c.theme.pillExpand) < 0) return "theme.pillExpand must be " + pillExpands.join(" or ")
         if (typeof c.theme.tokens !== "string" || c.theme.tokens.length > 500) return "theme.tokens must be \"auto\", \"\" or a file path"
         if (typeof c.theme.radius !== "number" || !(c.theme.radius >= 0 && c.theme.radius <= 40)) return "theme.radius must be a number from 0 to 40"
         const fe = focusError(c.focus)

@@ -31,7 +31,7 @@ ShellRoot {
     // fontSize) on the theme. Per key: the first matching rule that sets it wins, then the zone, then the theme / global width.
     // Patterns run on text that apps and web pages control, on the thread that draws every popup: see Validate.qml (pattern length) and maxSubject (text length).
     readonly property int maxSubject: 2000
-    readonly property var styleKeys: ["opacity", "clickThrough", "noFocus", "width", "fontFamily", "fontSize", "group", "priority", "media", "stack", "timerStyle"]
+    readonly property var styleKeys: ["opacity", "clickThrough", "noFocus", "width", "fontFamily", "fontSize", "group", "priority", "media", "stack", "timerStyle", "popupStyle"]
     // the registry of apps is written a few seconds after its last change; make sure a stop does not lose that
     Component.onDestruction: if (seenTimer.running) saveNow()
     Validate { id: checks }       // configuration checks and the lists they use (places, match fields, priorities, charts)
@@ -298,7 +298,7 @@ ShellRoot {
             n.tracked = true
             if (layout.rowIndex(n.id) >= 0) return
             byId[n.id] = n
-            layout.addRow(layout.rowFor(n.id, cfg.defaultZone, cfg.defaultTimeout, { width: cfg.width, opacity: 1, clickThrough: false, noFocus: false, fontFamily: "", fontSize: 12, group: "", timerStyle: "none", priority: "normal", media: true, players: false, stack: false, stackKey: "" }))
+            layout.addRow(layout.rowFor(n.id, cfg.defaultZone, cfg.defaultTimeout, { width: cfg.width, opacity: 1, clickThrough: false, noFocus: false, fontFamily: "", fontSize: 12, group: "", timerStyle: "none", popupStyle: "card", priority: "normal", media: true, players: false, stack: false, stackKey: "" }))
             n.closed.connect(() => root.drop(n.id))
             watchUpdates(n)
             touch()
@@ -356,7 +356,7 @@ ShellRoot {
     Timer { id: osdTimer; interval: 1600; onTriggered: root.osdShown = false }
 
     // Versions the control socket reports (`notify` checks daemonVersion agrees with its own).
-    readonly property string daemonVersion: "0.22.0"
+    readonly property string daemonVersion: "0.23.0"
     readonly property int protocolVersion: 1
     property string rawConfig: ""          // the text of rules.json as last read (configGet)
 
