@@ -11,7 +11,6 @@ Rectangle {
     property string label: ""
     property int timeoutMs: 6000
     property int gen: 0            // bumps when the notification is replaced; restarts the timer
-    property bool fromLeft: false
     property bool active: true     // only the popup actually shown in its zone is active
 
     property bool pinned: false        // a pinned popup stays until you dismiss it
@@ -55,6 +54,7 @@ Rectangle {
 
     // A notification object can vanish (closed) while its popup is still fading out; read through guards.
     // the buttons: "View" (the way to the notification's source), then the app's own. A click on the card only closes it.
+    property var hasIcon: name => true   // whether the icon theme has this name (the daemon asks Quickshell)
     property bool canOpenApp: false      // the daemon knows an app to bring forward or start for this one
     readonly property var acts: buttonList.list(notif, canOpenApp)
     NotifButtons { id: buttonList }
@@ -90,7 +90,9 @@ Rectangle {
     // browser deletes a notification's icon file once it replaces or closes it) shows no icon rather than the provider's checkerboard.
     function smallIconSource(src) {
         const s = iconSource(src)
-        return s.startsWith("image://icon//") ? "file://" + s.slice("image://icon/".length) : s
+        if (s.startsWith("image://icon//")) return "file://" + s.slice("image://icon/".length)
+        // a name the icon theme doesn't have would be drawn as the provider's checkerboard too: no icon is better
+        return s.startsWith("image://icon/") && !hasIcon(s.slice("image://icon/".length)) ? "" : s
     }
     // The large picture is a real image only: a file or the notification's own image data.
     // A theme icon name is left to the small icon, and the picture never goes through
@@ -114,7 +116,11 @@ Rectangle {
         if (!resident) dismissed()
     }
 
-    implicitHeight: content.implicitHeight + 24
+    // theme.density "compact": a smaller icon and less room around the text
+    readonly property bool compact: theme.density === "compact"
+    readonly property real pad: compact ? 8 : 12
+    readonly property real iconSize: compact ? 28 : 40
+    implicitHeight: content.implicitHeight + 2 * pad
     radius: theme.radius ?? 12
     // uQ's rule for controls inside a card: the theme radius minus 2 (pills cap it at half their height)
     readonly property real controlRadius: Math.max(0, (theme.radius ?? 12) - 2)
@@ -122,10 +128,6 @@ Rectangle {
     border.width: pinned ? 2 : 1
     border.color: pinned ? accent : (hover.hovered ? Qt.lighter(accent, 1.2) : Qt.rgba(cBorder.r, cBorder.g, cBorder.b, cBorder.a * Math.max(bgOpacity, 0.4)))
 
-    // slide-in on creation
-    transform: Translate { id: slide; x: card.fromLeft ? -24 : 24 }
-    Component.onCompleted: slideIn.start()
-    NumberAnimation { id: slideIn; target: slide; property: "x"; to: 0; duration: 220; easing.type: Easing.OutCubic }
 
     Accessible.role: Accessible.AlertMessage      // read out by screen readers
     Accessible.name: notif ? ((notif.appName || notif.desktopEntry || "Notification") + (hideText ? "" : ": " + notif.summary)) : "Notification"
@@ -164,8 +166,8 @@ Rectangle {
 
     ColumnLayout {
         id: content
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
-        spacing: 6
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: card.pad }
+        spacing: card.compact ? 4 : 6
 
         RowLayout {
             spacing: 8
@@ -173,8 +175,8 @@ Rectangle {
 
             Image {
                 source: card.notif ? card.smallIconSource(card.notif.image !== "" && !bigImage.visible && !card.hideText ? card.notif.image : card.notif.appIcon) : ""
-                sourceSize.width: 40; sourceSize.height: 40
-                Layout.preferredWidth: 40; Layout.preferredHeight: 40
+                sourceSize.width: card.iconSize; sourceSize.height: card.iconSize
+                Layout.preferredWidth: card.iconSize; Layout.preferredHeight: card.iconSize
                 visible: status === Image.Ready
                 fillMode: Image.PreserveAspectFit
             }
@@ -271,14 +273,14 @@ Rectangle {
         }
 
         Text {
-            visible: text !== ""
+            visible: text !== "" && (card.theme.bodyLines ?? 4) > 0       // theme.bodyLines: 0 shows the title only
             text: card.notif && !card.hideText ? card.safeBody(card.notif.body) : ""
             textFormat: Text.StyledText
             color: card.cSub
             font.pixelSize: card.fontSize
             font.family: card.fontFamily
             wrapMode: Text.Wrap
-            maximumLineCount: 4
+            maximumLineCount: Math.max(1, card.theme.bodyLines ?? 4)
             elide: Text.ElideRight
             Layout.fillWidth: true
         }

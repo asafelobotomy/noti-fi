@@ -31,7 +31,21 @@ impl Draft {
 
     /// Set a scalar setting by dotted path (`theme.card`, `sound.enabled`, `maxVisible`...). Only known settings are accepted.
     /// Text for a text setting; "" removes the key (the daemon then uses its default). Numbers and booleans are parsed.
+    /// `zones.<id>.anchor` is where that group's popups show: one of the places a zone can be.
     pub fn set_setting(&mut self, path: &str, text: &str) -> Result<(), String> {
+        if let Some(id) = zone_anchor_key(path) {
+            if text.is_empty() {
+                return Err("a group always has a place; choose one".into());
+            }
+            // the daemon's own groups are not in every file: write the one being placed (and Personal, which a file with no groups has)
+            for (zone, label, anchor, named) in self.group_places() {
+                if !named && (zone == id || zone == "personal") && ANCHORS.contains(&text) {
+                    let accent = if zone == "system" { "#fbbf24" } else { "#60a5fa" };
+                    self.zones_mut().insert(zone, json!({"anchor": anchor, "accent": accent, "label": label}));
+                }
+            }
+            return self.set_zone_field(id, "anchor", text);
+        }
         let Some((_, kind)) = SETTING_DEFAULTS.iter().find(|(p, _)| *p == path) else { return Err(format!("unknown setting '{path}'")) };
         let value = match *kind {
             Kind::Text(_) | Kind::Color(_) => {
@@ -44,6 +58,7 @@ impl Draft {
             Kind::Bool(_) => match text {
                 "true" => Some(json!(true)),
                 "false" => Some(json!(false)),
+                "" => None,
                 _ => return Err(format!("'{text}' is not true or false")),
             },
             Kind::Num(_) => {
@@ -100,11 +115,13 @@ pub fn setting_specs() -> Vec<SettingSpec> {
             },
             default: default_value(k),
             choices: match *key {
-                "center.anchor" => &ANCHORS,
+                "center.anchor" => &ANCHORS[..9], // the list can't be `free`
                 "transfer.chart" => &["bars", "line", "heatmap"],
                 "theme.timerStyle" => &["none", "line", "circle", "frame"],
                 "theme.popupStyle" => &["card", "pill"],
                 "theme.pillExpand" => &["hover", "click"],
+                "theme.density" => &["comfortable", "compact"],
+                "theme.motion" => &["slide", "fade", "none"],
                 _ => &[],
             },
         })
@@ -112,6 +129,21 @@ pub fn setting_specs() -> Vec<SettingSpec> {
 }
 
 impl Draft {
+    /// Where each group's popups show: (id, label, place, whether the file names the group). The daemon always has a System
+    /// group, and a Personal one when the file names none; those are listed too, so their place can be chosen.
+    pub fn group_places(&self) -> Vec<(String, String, String, bool)> {
+        let text = |z: &Value, k: &str, or: &str| z.get(k).and_then(Value::as_str).filter(|t| !t.is_empty()).unwrap_or(or).to_string();
+        let zones = self.value.get("zones").and_then(Value::as_object);
+        let mut out: Vec<_> = zones.into_iter().flatten().map(|(id, z)| (id.clone(), text(z, "label", id), text(z, "anchor", "top-right"), true)).collect();
+        if out.is_empty() {
+            out.push(("personal".into(), "Personal".into(), "top-right".into(), false));
+        }
+        if !out.iter().any(|z| z.0 == "system") {
+            out.push(("system".into(), "System".into(), "bottom-right".into(), false));
+        }
+        out
+    }
+
     /// Whether the file sets this setting (otherwise the daemon uses its default).
     pub fn setting_is_set(&self, path: &str) -> bool {
         lookup(&self.value, path).is_some()
@@ -119,6 +151,9 @@ impl Draft {
 
     /// The setting's value as the daemon would use it: the file's, or the default.
     pub fn setting_value(&self, path: &str) -> Option<Value> {
+        if let Some(id) = zone_anchor_key(path) {
+            return self.group_places().into_iter().find(|z| z.0 == id).map(|z| json!(z.2));
+        }
         self.settings_view()["values"].get(path).cloned()
     }
 }

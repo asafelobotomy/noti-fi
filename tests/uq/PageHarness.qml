@@ -75,6 +75,7 @@ Item {
             "config-set": { code: 0, output: "done\n" },
             "config-reset": { code: 0, output: "done\n" },
             test: { code: 0, output: "" },
+            preview: { code: 0, output: "previewing 5 sample popups for 8s\n" },
             "history-clear": { code: 0, output: "history cleared\n" },
             update: { code: 0, output: null }
         };
@@ -171,7 +172,7 @@ Item {
         field.editingFinished();
     }
 
-    /// The Switch or field inside the row labelled `label` on the Preferences tab.
+    /// The row labelled `label` on a tab of settings.
     function prefRow(label) {
         let hit = null;
         walk(loader.item, it => {

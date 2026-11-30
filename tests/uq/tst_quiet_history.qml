@@ -87,7 +87,7 @@ PageHarness {
         function test_recent_notifications_show_who_sent_them_and_never_what_they_said() {
             root.tab("History");
             tryVerify(() => root.shown("Chat") !== null && root.shown("Mail") !== null);
-            verify(root.shown("personal · Do not disturb") !== null, "a held-back one says why");
+            verify(root.shown("Personal · Do not disturb") !== null, "a held-back one says why");
             for (const t of root.everyText())
                 verify(t.indexOf("SECRET") < 0 && t.indexOf("secret") < 0, "shows notification text: " + t);
             root.choose(root.named("filterBox"), 1);

@@ -92,6 +92,7 @@ ColumnLayout {
             required property var modelData
 
             spacing: 4
+            Layout.leftMargin: 34
             Layout.fillWidth: true
 
             UqLabel {

@@ -4,12 +4,14 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.uq.settings
 import "logic.js" as Logic
+import "reports.js" as Reports
 
 SettingsTab {
     id: tab
 
     /// The page (Page.qml): its state and its changes.
     property var host
+    readonly property var counts: Reports.nowRows(host.status)
 
     /// Put the focus box back on what was last read.
     function sync() {
@@ -63,28 +65,42 @@ SettingsTab {
         help: "Counts only. What a notification says is never shown here."
         Layout.fillWidth: true
 
-        SettingRow {
-            settingId: "now"
-            label: "On screen"
-            highlight: host.highlight
-            Layout.fillWidth: true
-        }
         QQC2.ProgressBar {
             visible: host.loading
             indeterminate: true
             Layout.fillWidth: true
         }
-        Repeater {
-            model: host.ready ? Logic.nowLines(host.status) : []
+        SettingRow {
+            settingId: "now"
+            label: tab.counts[0].label
+            highlight: host.highlight
+            Layout.fillWidth: true
 
             UqLabel {
-                required property string modelData
-                text: modelData
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
+                objectName: "now-screen"
+                text: host.ready ? tab.counts[0].text : ""
             }
         }
-        RowLayout {
+        SettingRow {
+            label: tab.counts[1].label
+            Layout.fillWidth: true
+
+            UqLabel {
+                objectName: "now-unread"
+                text: host.ready ? tab.counts[1].text : ""
+            }
+        }
+        UqLabel {
+            objectName: "now-note"
+            visible: host.ready && text !== ""
+            text: Reports.nowNote(host.status)
+            opacity: 0.7
+            wrapMode: Text.Wrap
+            Layout.leftMargin: 34
+            Layout.fillWidth: true
+        }
+        SettingRow {
+            label: "Check that popups work"
             Layout.fillWidth: true
 
             QQC2.Button {

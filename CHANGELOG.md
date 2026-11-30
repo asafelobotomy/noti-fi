@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.24.0
+
+- **The Notifications page of uQ Settings is laid out by what you want to change.** The one long Preferences tab of text boxes is gone. There are now seven tabs: Overview, Quiet, **Popups** (where they show, how long and how many, sound), **Appearance** (shape and layout, motion and time left, colours, text and corners), History (with the notification list's settings), Rules and Health. Every setting has the control that fits it: a switch, a list of named choices, a number box with its unit (a popup's time is in seconds, not milliseconds), a slider for opacity, tick boxes for the time-left indicator, and a colour swatch that opens a colour picker. **Show samples** on the Popups and Appearance tabs shows real sample popups with the settings as they are.
+- **Where each group's popups show is a setting.** "Where popups show" has a row per group with the nine places on the screen. `notify config set zones.<group>.anchor <place>` does the same from a terminal, and `notify config show` lists the rows.
+- **Three new appearance settings.** *Spacing* (`theme.density`: `comfortable` or `compact`; compact uses a smaller icon and less room around the text), *Lines of text* (`theme.bodyLines`, 0 to 10, default 4: how much of a notification's text a popup shows; 0 shows the title only) and *A popup arrives by* (`theme.motion`: `slide`, `fade` or `none`). All three are in uQ Settings, the panel's Appearance page and `notify config`.
+- **Settings left to uQ's theme show the theme's value.** The colours, font, text size and corner radius showed noti-fi's own defaults even while popups followed the theme. They now show what the popups really use, and Reset shows only on a setting you changed.
+- **A setting changed while popups are on screen redraws them.** A change of shape, spacing or colour used to reach only the next popup.
+- Fixed: `notify config reset` refused every switch (`sound.enabled`, `history.persist`, `dnd.allowCritical`, `autoDnd.*`) with "'' is not true or false".
+- Fixed: a change made while sample popups were showing was undone when the samples ended.
+- Fixed: a popup whose icon name is not in the icon theme drew a magenta checkerboard; it now shows no icon.
+- Fixed: `center.anchor` offered `free`, which the daemon refuses. Turning "Keep after restart" on or off is saved at once, not at the next notification.
+- The page's rows line up: hints sit under their labels, the counts on Overview and the verdict on Rules are rows of their own, and the history list names a group by its label.
+
 ## 0.23.1
 
 - **No more coloured bar on the left of a notification.** The bar in the group's colour beside every popup (card and pill), beside the rows of the notification list and in the panel's preview is gone. A popup is now exactly as wide as its width setting (the bar took 7 pixels of it). The group still shows in the colour of the app's name, the hover outline and the time-left indicator.

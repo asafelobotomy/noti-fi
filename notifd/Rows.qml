@@ -31,6 +31,14 @@ Scope {
         rows.setProperty(i, "stack", st.stack)
         rows.setProperty(i, "stackKey", st.stackKey ?? "")
     }
+    // The configuration changed: the popups on screen take their new look. They stay in their group and keep their time.
+    function restyle(c, comp) {
+        const s = layout.shell
+        for (let i = 0; i < rows.count; i++) {
+            const n = s.byId[rows.get(i).nid]
+            if (n) applyStyle(i, s.decide(c, comp, s.fields(n), -1, s.liveState()).style)
+        }
+    }
     // Newest first. A notification that belongs to a group goes to the top of that group (groups stay together); otherwise to the top.
     // More important notifications stay above less important ones (a new one goes above older ones of the same importance).
     function addRow(row) {

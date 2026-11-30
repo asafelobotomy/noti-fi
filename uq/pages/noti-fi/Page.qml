@@ -1,4 +1,4 @@
-// noti-fi's page in uQ Settings, laid out like Settings' own pages (uq_api = 3): six tabs of cards. `ctx` is set by Settings
+// noti-fi's page in uQ Settings, laid out like Settings' own pages (uq_api = 3): seven tabs of cards. `ctx` is set by Settings
 // (docs/settings-pages.md in the uQ repository). All text goes through org.uq.settings components (plain text); parsing and the
 // rules for what may be sent live in logic.js. Notification text (titles, bodies) is never read or shown here.
 import QtQuick
@@ -6,6 +6,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.uq.settings
 import "logic.js" as Logic
+import "prefs.js" as Prefs
 import "reports.js" as Reports
 
 SettingsPage {
@@ -289,6 +290,23 @@ SettingsPage {
         host: page
     }
 
+    // ---------------------------------------------------------------- Popups, Appearance
+
+    PrefTab {
+        host: page
+        title: "Popups"
+        iconName: "window"
+        cards: Prefs.POPUPS
+        sampleCards: ["place"]
+    }
+    PrefTab {
+        host: page
+        title: "Appearance"
+        iconName: "preferences-desktop-theme"
+        cards: Prefs.APPEARANCE
+        sampleCards: ["shape"]
+    }
+
     // ---------------------------------------------------------------- History
 
     HistoryTab {
@@ -359,18 +377,6 @@ SettingsPage {
                 host: page
                 Layout.fillWidth: true
             }
-        }
-    }
-
-    // ---------------------------------------------------------------- Preferences
-
-    SettingsTab {
-        title: "Preferences"
-        iconName: "configure"
-
-        PreferencesSection {
-            host: page
-            Layout.fillWidth: true
         }
     }
 }

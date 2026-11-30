@@ -13,6 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const pageDir = join(here, "../../uq/pages/noti-fi");
 // logic.js: shared helpers, status, settings and preferences; reports.js: history, check-up, updates.
 const logic = { ...loadLogic(join(pageDir, "logic.js")), ...loadLogic(join(pageDir, "reports.js")) };
+const prefs = loadLogic(join(pageDir, "prefs.js"));
 const manifest = parseToml(readFileSync(join(pageDir, "page.toml"), "utf8"));
 const qmlFiles = readdirSync(pageDir).filter((f) => f.endsWith(".qml")).sort();
 const qmlOf = (f) => readFileSync(join(pageDir, f), "utf8");
@@ -164,25 +165,34 @@ const SEND_HOSTILE = ["-rf", "--force", "-", "-x", "a\nb", "a\n", "\nx", "", "x"
 test("config_keys: the page, the manifest and the CLI agree on every setting", () => {
   const keys = plain(logic.PREF_KEYS);
   const cli = fixture("config.json").settings.map((s) => s.key);
-  assert.deepEqual(keys, cli, "PREF_KEYS is `notify config show` in its order (tests/uq/fixtures/config.json is checked against the real command)");
+  const places = cli.filter((k) => k.startsWith("zones."));
+  assert.deepEqual(keys, cli.filter((k) => !k.startsWith("zones.")), "PREF_KEYS is `notify config show` in its order (tests/uq/fixtures/config.json is checked against the real command)");
+  assert.deepEqual(places, ["zones.personal.anchor", "zones.system.anchor"], "then a place for each group");
   const pattern = new RegExp(command("config-set").args[0].pattern);
-  for (const k of keys) assert.ok(pattern.test(k), k);
-  for (const k of ["", "zones", "rules", "history", "theme", "theme.", "constructor", "__proto__", "width ", "Width", "width\n"]) assert.ok(!pattern.test(k), JSON.stringify(k));
-  assert.equal(command("config-reset").args[0].pattern, command("config-set").args[0].pattern);
+  const reset = new RegExp(command("config-reset").args[0].pattern);
+  for (const k of keys) assert.ok(pattern.test(k) && reset.test(k), k);
+  for (const k of [...places, "zones.work-2.anchor"]) assert.ok(pattern.test(k) && !reset.test(k) && logic.isZoneKey(k), `${k}: a group's place is set, never reset`);
+  for (const k of ["", "zones", "zones..anchor", "zones.a.b.anchor", "zones.a.accent", "zones.-a.anchor", "zones.a b.anchor", "rules", "history", "theme", "theme.", "constructor", "__proto__", "width ", "Width", "width\n"]) {
+    assert.ok(!pattern.test(k) && !reset.test(k), JSON.stringify(k));
+    assert.ok(!logic.isZoneKey(k), JSON.stringify(k));
+  }
+  assert.equal(command("config-set").args[0].pattern, logic.PATTERNS["config-set"].key);
+  assert.equal(command("config-reset").args[0].pattern, logic.PATTERNS["config-reset"].key);
 
-  // every setting has a row somewhere: a card of the Preferences tab, or a switch or box on the other tabs
-  const inCards = plain(logic.PREF_CARDS).flatMap((c) => c.rows.map((r) => r.key));
+  // every setting has a row somewhere: a card of the Popups, Appearance or History tab, or a switch or box on the other tabs
+  const inCards = plain(prefs.keys());
   const elsewhere = ["dnd.allowCritical", "history.limit", "history.persist", "autoDnd.fullscreen", "autoDnd.screenShare"];
   assert.deepEqual([...inCards, ...elsewhere].sort(), [...keys].sort());
   for (const k of elsewhere) assert.ok(pageQml.includes(`"${k}"`), `${k} has its switch or box`);
-  for (const c of plain(logic.PREF_CARDS)) for (const r of c.rows) assert.ok(r.label && !/[A-Z]{2}/.test(r.label.replace("uQ", "")), `${r.key} has a plain label`);
+  for (const c of plain(prefs.ALL)) for (const r of c.rows) if (r.kind !== "place") assert.ok(r.label && !/[A-Z]{2}/.test(r.label.replace("uQ", "")), `${r.key} has a plain label`);
 });
 
 test("config_is_parsed_per_type: a key with the wrong type or an unknown key is dropped", () => {
   const c = plain(logic.parseConfig(ok(fixture("config.json"))));
   assert.equal(c.ok, true);
-  assert.equal(Object.keys(c.byKey).length, 31);
-  assert.deepEqual(c.byKey.maxVisible, { key: "maxVisible", type: "number", value: 7, set: true, default: 5, choices: [] });
+  assert.equal(Object.keys(c.byKey).length, 36);
+  assert.deepEqual(c.byKey.maxVisible, { key: "maxVisible", type: "number", value: 7, set: true, default: 5, choices: [], label: "" });
+  assert.equal(c.byKey["zones.system.anchor"].label, "System");
   assert.equal(c.byKey["center.anchor"].choices.includes("top-left"), true);
   assert.equal(c.byKey["history.persist"].value, false);
   const odd = plain(logic.parseConfig(ok({ settings: [{ key: "width", type: "number", value: "wide" }, { key: "zones", type: "text", value: "x" }, { key: "sound.enabled", type: "bool", value: true, set: "yes" }, null, 4, { key: "screen", type: "weird", value: "" }] })));

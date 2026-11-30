@@ -270,6 +270,11 @@ impl Draft {
 pub const ANCHORS: [&str; 10] =
     ["top-left", "top-center", "top-right", "middle-left", "center", "middle-right", "bottom-left", "bottom-center", "bottom-right", "free"];
 
+/// The group id in a `zones.<id>.anchor` setting key (where a group's popups show), or None for any other key.
+pub fn zone_anchor_key(path: &str) -> Option<&str> {
+    path.strip_prefix("zones.")?.strip_suffix(".anchor").filter(|id| !id.is_empty() && !id.contains('.'))
+}
+
 /// Rules the panel creates for "this app" start with this, so it can find (and tidy up) its own.
 pub const APP_RULE_PREFIX: &str = "App: ";
 
@@ -309,6 +314,9 @@ const SETTING_DEFAULTS: &[(&str, Kind)] = &[
     ("theme.timerStyle", Kind::Text("none")),
     ("theme.popupStyle", Kind::Text("card")),
     ("theme.pillExpand", Kind::Text("hover")),
+    ("theme.density", Kind::Text("comfortable")),
+    ("theme.bodyLines", Kind::Num(4.0)),
+    ("theme.motion", Kind::Text("slide")),
     ("theme.radius", Kind::Num(12.0)),
     ("theme.tokens", Kind::Text("auto")),
     ("transfer.chart", Kind::Text("line")),

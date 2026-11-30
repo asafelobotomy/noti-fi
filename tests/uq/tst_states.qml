@@ -49,8 +49,8 @@ PageHarness {
                 verify(t.indexOf("Start") !== 0, "there is no start button: " + t);
             compare(root.runs("dnd").length, 0);
             // the preferences are the file's, so they can still be read
-            root.tab("Preferences");
-            compare(root.named("field-width").text, "380");
+            root.tab("Popups");
+            compare(root.named("number-width").value, 380);
         }
 
         function test_a_failed_read_shows_the_error() {

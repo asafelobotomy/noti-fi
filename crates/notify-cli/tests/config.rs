@@ -135,11 +135,20 @@ fn show_lists_every_setting_with_its_default_and_whether_the_file_sets_it() {
     assert_eq!(f.json(&["config", "show", "--json"]), doc, "bare `config` and `config show` agree");
     let (c, out, _) = f.run(&["config"]);
     assert!(c == 0 && out.contains("maxVisible: 7") && out.contains("width: 380  (default)"), "{out}");
-    let fixture: Value =
-        serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/uq/fixtures/config.json")).unwrap()).unwrap();
     let mut shown = doc.clone();
-    shown["file"] = fixture["file"].clone(); // the path differs per machine
-    assert_eq!(shown, fixture, "tests/uq/fixtures/config.json is out of date");
+    shown["file"] = json!("/home/user/.config/notifd/rules.json"); // the path differs per machine
+    same_as_fixture("config.json", &shown);
+    // where each group's popups show: a row per group of the file, with the group's own name
+    let place = row(&doc, "zones.personal.anchor");
+    assert_eq!((place["value"].clone(), place["label"].clone(), place["set"].clone()), (json!("top-right"), json!("personal"), json!(true)));
+    assert!(place["choices"].as_array().unwrap().contains(&json!("bottom-center")));
+    let system = row(&doc, "zones.system.anchor");
+    assert_eq!(
+        (system["value"].clone(), system["label"].clone(), system["set"].clone()),
+        (json!("bottom-right"), json!("System"), json!(false)),
+        "the daemon's own group"
+    );
+    assert!(!row(&doc, "center.anchor")["choices"].as_array().unwrap().contains(&json!("free")), "the list has no free place");
 }
 
 #[test]
@@ -167,6 +176,10 @@ fn set_and_reset_change_one_key_and_keep_the_rest() {
         ("theme.popupStyle", "pill", json!("pill")),
         ("theme.pillExpand", "click", json!("click")),
         ("center.anchor", "top-left", json!("top-left")),
+        ("theme.density", "compact", json!("compact")),
+        ("theme.bodyLines", "2", json!(2)),
+        ("theme.motion", "fade", json!("fade")),
+        ("zones.system.anchor", "bottom-left", json!("bottom-left")),
     ] {
         let (c, out, err) = f.run(&["config", "set", key, value]);
         assert_eq!(c, 0, "{key}: {err}");
@@ -183,6 +196,12 @@ fn set_and_reset_change_one_key_and_keep_the_rest() {
     assert!(out.contains("default"), "{out}");
     assert!(f.file().get("width").is_none());
     assert_eq!(row(&f.json(&["--json", "config", "show"]), "width")["set"], false);
+    // every kind of setting can go back: a switch, a colour, a choice
+    for key in ["sound.enabled", "theme.card", "theme.popupStyle"] {
+        let (c, _, err) = f.run(&["config", "reset", key]);
+        assert_eq!(c, 0, "{key}: {err}");
+        assert_eq!(row(&f.json(&["--json", "config", "show"]), key)["set"], false, "{key}");
+    }
     let (c, out, _) = f.run(&["--json", "config", "set", "maxVisible", "7"]);
     assert!(c == 0 && out.contains("already"), "an unchanged value says so: {out}");
 }
@@ -201,6 +220,11 @@ fn a_bad_key_or_value_is_a_usage_error_and_writes_nothing() {
         vec!["config", "set", "theme.popupStyle", "bubble"],
         vec!["config", "set", "theme.pillExpand", "stare"],
         vec!["config", "set", "center.anchor", "nowhere"],
+        vec!["config", "set", "center.anchor", "free"],
+        vec!["config", "set", "theme.density", "roomy"],
+        vec!["config", "set", "theme.motion", "bounce"],
+        vec!["config", "set", "zones.system.anchor", "nowhere"],
+        vec!["config", "reset", "zones.system.anchor"],
         vec!["config", "reset", "nonsense"],
     ] {
         let (c, _, err) = f.run(&args);

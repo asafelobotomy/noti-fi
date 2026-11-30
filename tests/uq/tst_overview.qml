@@ -19,9 +19,9 @@ PageHarness {
             compare(watched, ["status", "settings", "focus-modes", "config", "rules"]);
             tryVerify(() => root.runs("history").length === 1);
             // nothing is written or erased just by opening the page
-            for (const id of ["dnd", "focus", "mute", "unmute", "config-set", "config-reset", "test", "history-clear", "update"])
+            for (const id of ["dnd", "focus", "mute", "unmute", "config-set", "config-reset", "test", "preview", "history-clear", "update"])
                 compare(root.runs(id).length, 0, id);
-            const tabs = ["Overview", "Quiet", "History", "Rules", "Health", "Preferences"];
+            const tabs = ["Overview", "Quiet", "Popups", "Appearance", "History", "Rules", "Health"];
             for (const t of tabs)
                 verify(root.named("tab-" + t) !== null, t);
         }
@@ -79,12 +79,12 @@ PageHarness {
         }
 
         function test_right_now_counts_only() {
-            verify(root.shown("0 popups on screen") !== null);
-            verify(root.shown("3 unread notifications") !== null);
+            verify(root.shown("0 popups") !== null);
+            verify(root.shown("3 notifications") !== null);
             root.fakeCtx.commands = Object.assign({}, root.fakeCtx.commands, { status: root.status({ active: 2, queued: 1, unread: 1, holding: "fullscreen" }) });
             root.fakeCtx.change("status");
-            tryVerify(() => root.shown("2 popups on screen, 1 waiting") !== null);
-            verify(root.shown("1 unread notification") !== null);
+            tryVerify(() => root.shown("2 popups, 1 waiting") !== null);
+            verify(root.shown("1 notification") !== null);
             verify(root.shown("A full-screen app is in front.") !== null);
         }
 

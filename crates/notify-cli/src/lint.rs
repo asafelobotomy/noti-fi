@@ -234,6 +234,15 @@ pub fn lint_config(cfg: &Value) -> Vec<String> {
         if !th.get("pillExpand").is_none_or(|v| v.as_str().is_some_and(|s| ["hover", "click"].contains(&s))) {
             errs.push("theme.pillExpand must be hover or click".into());
         }
+        if !th.get("density").is_none_or(|v| v.as_str().is_some_and(|s| ["comfortable", "compact"].contains(&s))) {
+            errs.push("theme.density must be comfortable or compact".into());
+        }
+        if !th.get("motion").is_none_or(|v| v.as_str().is_some_and(|s| ["slide", "fade", "none"].contains(&s))) {
+            errs.push("theme.motion must be slide, fade or none".into());
+        }
+        if !th.get("bodyLines").is_none_or(|v| v.as_u64().is_some_and(|n| n <= 10)) {
+            errs.push("theme.bodyLines must be a whole number from 0 to 10".into());
+        }
         if !th.get("tokens").is_none_or(|t| t.as_str().is_some_and(|t| t.len() <= 500)) {
             errs.push("theme.tokens must be \"auto\", \"off\", \"\" or a file path".into());
         }

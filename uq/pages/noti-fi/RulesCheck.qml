@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.uq.settings
+import "reports.js" as Reports
 
 ColumnLayout {
     id: section
@@ -13,19 +14,20 @@ ColumnLayout {
 
     SettingRow {
         settingId: "rules-check"
-        label: "Rules check"
+        label: "Result"
         highlight: section.host ? section.host.highlight : ""
         Layout.fillWidth: true
+
+        UqLabel {
+            objectName: "rules-verdict"
+            text: section.host && section.host.ready ? Reports.checkText(section.check) : ""
+        }
     }
     ErrorCard {
         visible: section.check !== null && !section.check.ok && section.host.ready
         title: "Couldn't check your rules"
         detail: section.check ? section.check.message : ""
         Layout.fillWidth: true
-    }
-    UqLabel {
-        visible: section.check !== null && section.check.ok && section.check.errors.length === 0 && section.check.warnings.length === 0
-        text: "No problems found."
     }
     Repeater {
         model: section.check ? section.check.errors : []

@@ -14,6 +14,8 @@ QtObject {
     readonly property var priorities: ["low", "normal", "high", "urgent"]
     readonly property var popupStyles: ["card", "pill"]          // the full card, or a slim pill that opens into it
     readonly property var pillExpands: ["hover", "click"]        // what opens a pill into its card
+    readonly property var densities: ["comfortable", "compact"]  // how roomy a popup is
+    readonly property var motions: ["slide", "fade", "none"]     // how a popup arrives
     readonly property var charts: ["bars", "line", "heatmap"]
     readonly property var corners: anchorNames.filter(a => a !== "free")   // where the notification center can open
 
@@ -83,6 +85,9 @@ QtObject {
         const te = styleError({ opacity: c.theme.opacity, fontFamily: c.theme.fontFamily, fontSize: c.theme.fontSize, timerStyle: c.theme.timerStyle, popupStyle: c.theme.popupStyle }, false)
         if (te !== "") return "theme: " + te
         if (pillExpands.indexOf(c.theme.pillExpand) < 0) return "theme.pillExpand must be " + pillExpands.join(" or ")
+        if (densities.indexOf(c.theme.density) < 0) return "theme.density must be " + densities.join(" or ")
+        if (motions.indexOf(c.theme.motion) < 0) return "theme.motion must be " + motions.join(", ")
+        if (!Number.isInteger(c.theme.bodyLines) || c.theme.bodyLines < 0 || c.theme.bodyLines > 10) return "theme.bodyLines must be a whole number from 0 to 10"
         if (typeof c.theme.tokens !== "string" || c.theme.tokens.length > 500) return "theme.tokens must be \"auto\", \"\" or a file path"
         if (typeof c.theme.radius !== "number" || !(c.theme.radius >= 0 && c.theme.radius <= 40)) return "theme.radius must be a number from 0 to 40"
         const fe = focusError(c.focus)

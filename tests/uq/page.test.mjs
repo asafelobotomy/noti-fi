@@ -14,6 +14,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const pageDir = join(here, "../../uq/pages/noti-fi");
 // logic.js: shared helpers, status, settings and preferences; reports.js: history, check-up, updates.
 const logic = { ...loadLogic(join(pageDir, "logic.js")), ...loadLogic(join(pageDir, "reports.js")) };
+const prefs = loadLogic(join(pageDir, "prefs.js"));
 const manifest = parseToml(readFileSync(join(pageDir, "page.toml"), "utf8"));
 const qmlFiles = readdirSync(pageDir).filter((f) => f.endsWith(".qml")).sort();
 const qmlOf = (f) => readFileSync(join(pageDir, f), "utf8");
@@ -27,9 +28,9 @@ const command = (id) => manifest.command.find((c) => c.id === id);
 
 test("settings_rows: every row has keywords and a row in the page", () => {
   const ids = manifest.setting.map((s) => s.id);
-  assert.deepEqual(ids, ["dnd", "focus", "now", "groups", "auto-dnd", "urgent", "history", "recent", "rules", "rules-check", "check-up", "updates", "popups", "sound", "appearance", "shape", "list"]);
+  assert.deepEqual(ids, ["dnd", "focus", "now", "groups", "auto-dnd", "urgent", "history", "recent", "rules", "rules-check", "check-up", "updates", "place", "popups", "sound", "shape", "motion", "appearance", "text", "list"]);
   const rowIds = new Set([...allQml.matchAll(/settingId: "([A-Za-z0-9._-]+)"/g)].map((m) => m[1]));
-  for (const c of plain(logic.PREF_CARDS)) rowIds.add(c.id); // the first row of a Preferences card
+  for (const c of plain(prefs.ALL)) rowIds.add(c.id); // the first row of a card of settings (prefs.js)
   for (const s of manifest.setting) {
     assert.ok(s.keywords?.length > 0, `${s.id} has keywords`);
     assert.ok(rowIds.has(s.id), `the page has a row for ${s.id}`);
@@ -38,13 +39,13 @@ test("settings_rows: every row has keywords and a row in the page", () => {
   for (const w of ["notifications", "noti-fi", "do not disturb", "dnd", "focus", "mute", "history"]) assert.ok(manifest.keywords.includes(w), w);
 });
 
-test("tabs: the page has the six tabs, in the planned order", () => {
+test("tabs: the page has the seven tabs, in the planned order", () => {
   const titleOf = (f) => qmlOf(f).match(/^\s*SettingsTab \{[\s\S]*?\n\s*title: "([A-Za-z ]+)"/m)?.[1];
   assert.deepEqual(["OverviewTab.qml", "QuietTab.qml", "HistoryTab.qml"].map(titleOf), ["Overview", "Quiet", "History"]);
-  const inPage = [...qmlOf("Page.qml").matchAll(/^    SettingsTab \{\n\s+title: "([A-Za-z]+)"/gm)].map((m) => m[1]);
-  assert.deepEqual(inPage, ["Rules", "Health", "Preferences"]);
-  const order = [...qmlOf("Page.qml").matchAll(/^    (OverviewTab|QuietTab|HistoryTab|SettingsTab) \{/gm)].map((m) => m[1]);
-  assert.deepEqual(order, ["OverviewTab", "QuietTab", "HistoryTab", "SettingsTab", "SettingsTab", "SettingsTab"]);
+  const inPage = [...qmlOf("Page.qml").matchAll(/^    (?:SettingsTab|PrefTab) \{\n(?:\s+host: page\n)?\s+title: "([A-Za-z]+)"/gm)].map((m) => m[1]);
+  assert.deepEqual(inPage, ["Popups", "Appearance", "Rules", "Health"]);
+  const order = [...qmlOf("Page.qml").matchAll(/^    (OverviewTab|QuietTab|HistoryTab|SettingsTab|PrefTab) \{/gm)].map((m) => m[1]);
+  assert.deepEqual(order, ["OverviewTab", "QuietTab", "PrefTab", "PrefTab", "HistoryTab", "SettingsTab", "SettingsTab"]);
 });
 
 // ---------------------------------------------------------------- reads
@@ -117,11 +118,23 @@ test("updates: the verdict, the streamed progress and the closing line", () => {
 
 test("right_now: counts and a plain reason, never a notification's words", () => {
   const s = plain(logic.parseStatus(ok(fixture("status.json"))));
-  assert.deepEqual(plain(logic.nowLines(s)), ["0 popups on screen", "3 unread notifications"]);
-  assert.deepEqual(plain(logic.nowLines({ ...s, active: 1, queued: 2, unread: 1, holding: "share" })), ["1 popup on screen, 2 waiting", "1 unread notification", "Your screen is being shared."]);
+  assert.deepEqual(plain(logic.nowRows(s)).map((r) => r.label + ": " + r.text), ["On screen: 0 popups", "Unread: 3 notifications"]);
+  const busy = { ...s, active: 1, queued: 2, unread: 1, holding: "share" };
+  assert.deepEqual(plain(logic.nowRows(busy)).map((r) => r.text), ["1 popup, 2 waiting", "1 notification"]);
+  assert.equal(logic.nowNote(busy), "Your screen is being shared.");
+  assert.equal(logic.nowNote(s), "");
   assert.equal(logic.holdingText("something-new"), "Popups are being held.");
   assert.equal(logic.holdingText(""), "");
-  assert.ok(logic.nowLines({ ...s, sharing: true }).includes("Your screen is being shared, so notification text is hidden."));
+  assert.equal(logic.nowNote({ ...s, sharing: true }), "Your screen is being shared, so notification text is hidden.");
+  assert.equal(logic.groupLabel({ ok: true, zones: [{ id: "personal", label: "Personal" }] }, "personal"), "Personal");
+  assert.equal(logic.groupLabel({ ok: false, zones: [] }, "personal"), "personal");
+  assert.equal(logic.mutedText([]), "None");
+  assert.equal(logic.mutedText([{ label: "Chat", muted: true }, { label: "System", muted: false }]), "1 of 2");
+  assert.equal(logic.mutedText([{ label: "Chat", muted: true }]), "All");
+  assert.equal(logic.mutedText([{ label: "Chat", muted: true }, { label: "System", muted: true }, { label: "Mail", muted: false }]), "2 of 3");
+  assert.equal(logic.checkText({ ok: true, errors: [], warnings: [] }), "No problems found.");
+  assert.equal(logic.checkText({ ok: true, errors: ["a"], warnings: ["b", "c"] }), "1 error, 2 warnings");
+  assert.equal(logic.checkText({ ok: false, errors: [], warnings: [] }), "");
 });
 
 test("notes: setting one leaves the others, and removing one leaves no trace", () => {
