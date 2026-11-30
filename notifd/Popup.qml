@@ -137,12 +137,6 @@ Rectangle {
         if (card.stackCount > 1 && !card.stackExpanded) card.stackToggled(); else card.dismissed()
     } }
 
-    // zone accent stripe: its own bar beside the card (outside its edge, so it never covers the border or the rounded corner)
-    Rectangle {
-        x: -(width + 3); y: 0; height: parent.height
-        width: 4; radius: 2; color: card.accent
-    }
-
     // timeout: counted only while nothing holds it (hover, reply box, pin, player, graph), and started again when the notification is replaced.
     // timeoutMs 0 means "never expire" (the app asked for a persistent notification). `remaining` (1 to 0) drives the timer indicators.
     property real elapsed: 0

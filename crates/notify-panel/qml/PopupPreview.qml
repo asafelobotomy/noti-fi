@@ -68,13 +68,9 @@ Item {
         border.width: 1
         border.color: root.borderC
 
-        // a coloured edge in the zone's accent
-        Rectangle { visible: root.accent !== ""; width: 4; radius: 2; color: root.accentC; anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 6 } }
-
         ColumnLayout {
             id: col
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: Kirigami.Units.largeSpacing }
-            anchors.leftMargin: Kirigami.Units.largeSpacing + (root.accent !== "" ? 6 : 0)
             spacing: 2
             Text { Layout.fillWidth: true; elide: Text.ElideRight; text: root.title; font.bold: true; font.pixelSize: root.sizeV + 2; font.family: root.familyV; color: root.titleC }
             Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: root.body; font.pixelSize: root.sizeV; font.family: root.familyV; color: root.textC }

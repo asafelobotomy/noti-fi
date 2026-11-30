@@ -198,7 +198,7 @@ Scope {
                           implicitHeight: card.implicitHeight
                           CenterItem {
                             id: card
-                            x: 7; width: parent.width - 7; height: parent.height     // 7px on the left for the group-colour bar
+                            width: parent.width; height: parent.height
                             entry: row.modelData.entry
                             accent: center.accent(row.modelData.zone)
                             theme: center.theme
