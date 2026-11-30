@@ -1,7 +1,7 @@
 import QtQuick
 
 // One notification in the notification center: who sent it and when, its title and text, an unread dot in the group's colour,
-// and its buttons while the app still holds it (`live`). A click marks it read (and does what clicking the popup would); the × forgets it.
+// and its buttons while the app still holds it (`live`): View, then the app's own (NotifButtons.qml). A click marks it read; the × forgets it.
 Rectangle {
     id: item
     required property var entry          // a history entry: { id, t, app, summary, body, zone, shown, why, read }
@@ -14,8 +14,11 @@ Rectangle {
     signal opened()
     signal removed()
     signal invoked(string key)
+    signal viewed()
+    property bool canOpenApp: false      // the daemon knows an app to bring forward or start for this one
 
-    readonly property var buttons: live && !hideText ? (live.actions || []).filter(a => a.identifier !== "default" && a.text !== "") : []
+    readonly property var buttons: live && !hideText ? buttonList.list(live, canOpenApp) : []
+    NotifButtons { id: buttonList }
 
     readonly property bool unread: entry.read !== true
     readonly property string fontFamily: theme.fontFamily ?? ""
@@ -108,7 +111,7 @@ Rectangle {
                     required property var modelData
                     theme: item.theme
                     text: modelData.text
-                    onClicked: item.invoked(modelData.identifier)
+                    onClicked: modelData.view ? item.viewed() : item.invoked(modelData.identifier)
                 }
             }
         }

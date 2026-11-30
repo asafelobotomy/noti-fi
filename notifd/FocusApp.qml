@@ -2,7 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Brings an app's window forward after one of its notification actions ran (View, Open, Activate ...). The app asks the
+// "View" (the way to a notification's source; see NotifButtons.qml), and bringing an app's window forward after one of its
+// notification's buttons ran. The app asks the
 // compositor to raise it with an xdg-activation token, but the notification server never passes one along, so Hyprland
 // ignores the request or only marks the window urgent. So find the window and focus it. Hyprland only; a no-op elsewhere or
 // when no window matches.
@@ -13,14 +14,32 @@ import Quickshell.Io
 Scope {
     id: focus
     property var names: []          // the lowercased candidates of the request being served
+    property var launch: null       // the app to start when none of its windows is found (View without a "default" action)
+
+    // The installed app behind a notification, or null: by its desktop entry, else by its app name.
+    function appOf(notif) {
+        if (!notif) return null
+        return [notif.desktopEntry, notif.appName].map(s => String(s || "").replace(/\.desktop$/, "")).filter(s => s !== "")
+            .map(s => DesktopEntries.heuristicLookup(s)).find(e => e && !e.noDisplay) || null
+    }
+    // Whether View has somewhere to go when the app sent no "default" action (a preview's sample always shows the button).
+    function hasApp(notif) { return notif ? !(notif.id > 0) || appOf(notif) !== null : false }
+    // View: run the app's "default" action and bring its window forward; without one, focus the app's window or start the app.
+    function view(notif) {
+        if (!notif || !(notif.id > 0)) return
+        const a = (notif.actions || []).find(x => x.identifier === "default")
+        if (a) a.invoke()
+        raise(notif, a ? null : appOf(notif))
+    }
 
     function norm(list) {
         return list.map(s => String(s || "").toLowerCase().replace(/\.desktop$/, "").trim()).filter(s => s !== "")
     }
 
-    // `notif` is a Notification (desktopEntry, appName, appIcon).
-    function raise(notif) {
+    // `notif` is a Notification (desktopEntry, appName, appIcon); `orStart` an app to start when no window of it is found.
+    function raise(notif, orStart) {
         if (!notif || meta.running || probe.running) return
+        focus.launch = orStart || null
         const cands = focus.norm([notif.desktopEntry, notif.appName, notif.appIcon])
         if (cands.length === 0) return
         focus.names = cands
@@ -63,10 +82,12 @@ Scope {
         stdout: StdioCollector {
             onStreamFinished: {
                 let list = []
-                try { list = JSON.parse(text) } catch (e) { return }
+                try { list = JSON.parse(text) } catch (e) {}          // not Hyprland: no list
                 const addr = focus.pick(list, focus.names)
+                const app = focus.launch
+                focus.launch = null
                 // the address comes from Hyprland; refuse anything that isn't 0x and hex before it goes into a command
-                if (!/^0x[0-9a-f]+$/i.test(addr)) return
+                if (!/^0x[0-9a-f]+$/i.test(addr)) { if (app) app.execute(); return }
                 go.command = ["sh", "-c", 'hyprctl dispatch "hl.dsp.focus({ window = \\"address:$1\\" })" | grep -qi "^ok" || hyprctl dispatch focuswindow "address:$1"', "sh", addr]
                 go.running = true
             }

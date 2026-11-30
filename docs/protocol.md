@@ -46,7 +46,7 @@ server -> client   {"id":1,"result":{...}}
 | `dnd` | `{mode: "on"\|"off"\|"toggle"}` | `Status` |
 | `mute` | `{zone, on}` | `Status` |
 | `setAuto` | `{kind: "fullscreen"\|"share", on}` | `Status` (normally set by the watchers; for tests and tools) |
-| `history` | `{limit}` (max 1000) | list of `{t,id,app,summary,body,zone,origin,urgency,shown,why,updates?,read,live,actions[]}`, newest first. `read`: opened in the notification center, or the popup was closed by the user (a popup that timed out stays unread). `live`: its app still holds it (on screen, or kept after its popup left), so `actions` (`[{key,text}]`, `default` = clicking it) can be pressed with `invoke` |
+| `history` | `{limit}` (max 1000) | list of `{t,id,app,summary,body,zone,origin,urgency,shown,why,updates?,read,live,actions[]}`, newest first. `read`: opened in the notification center, or the popup was closed by the user (a popup that timed out stays unread). `live`: its app still holds it (on screen, or kept after its popup left), so `actions` (`[{key,text}]`, `default` = what the View button runs) can be pressed with `invoke` |
 | `focus` | `{mode}` (a mode name, or `off`) | `Status` (with `focus`); an unknown name is `bad_params` and lists the modes that exist |
 | `stack` | `{zone, key, action: toggle\|clear\|scroll, delta?}` | `Status` (`stacks[]` lists stacks of 2+: `{zone,key,count,expanded}`) |
 | `samples` | `{id}` | the transfer measurements of a notification on screen: `[{t, pct, bps}]` (`pct` -1 and `bps` null when unknown) |

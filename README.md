@@ -61,7 +61,7 @@ The `release` workflow builds on Arch, packages the archive with `packaging/buil
 | `crates/notify-panel-core` | the panel's Qt-free logic: connection worker (reconnects, coalesces events), view data, history filtering |
 | `crates/notify-panel` | the control panel app (Rust + cxx-qt + Kirigami): Overview (with the focus switch), History, Appearance, Focus modes, Apps, Groups, Rules, General and System; `cargo run -p notify-panel` |
 | `crates/notify-panel-smoke` | headless tests of the real panel app (asserts what the UI displays) |
-| `notifd/*.qml` | the daemon (QML on Quickshell): `shell.qml` (state, history, incoming notifications), `Config.qml` (rules.json), `Route.qml` (rules), `Validate.qml` (config checks), `Rows.qml` (ranking, stacks), `Api.qml` and `Control.qml` (control API, `qs ipc` and the socket), `Preview.qml`, `Sound.qml`, `AutoDnd.qml`, `ZoneWindows.qml`/`Popup*.qml`/`Timer*.qml`/`MediaFile.qml` (popups), `Center*.qml` (the notification list) and `Kept.qml` (notifications kept open for its buttons), `Transfers.qml`/`TransferChart.qml` (progress graphs), `FocusApp.qml` (raises an app's window after one of its popup buttons runs, on Hyprland), `Osd.qml` (pill and level OSD), `Screens.qml`/`HyprlandWatch.qml` (which monitor; on Hyprland its focus, screen captures and full-screen windows), `Tokens.qml` (design tokens under the theme); `Media.qml` (audio/video players) needs the optional `qt6-multimedia` |
+| `notifd/*.qml` | the daemon (QML on Quickshell): `shell.qml` (state, history, incoming notifications), `Config.qml` (rules.json), `Route.qml` (rules), `Validate.qml` (config checks), `Rows.qml` (ranking, stacks), `Api.qml` and `Control.qml` (control API, `qs ipc` and the socket), `Preview.qml`, `Sound.qml`, `AutoDnd.qml`, `ZoneWindows.qml`/`Popup*.qml`/`Timer*.qml`/`MediaFile.qml` (popups), `Center*.qml` (the notification list) and `Kept.qml` (notifications kept open for its buttons), `Transfers.qml`/`TransferChart.qml` (progress graphs), `NotifButtons.qml` (which buttons a notification shows: View first), `FocusApp.qml` (View, and raising an app's window after one of its buttons runs, on Hyprland), `Osd.qml` (pill and level OSD), `Screens.qml`/`HyprlandWatch.qml` (which monitor; on Hyprland its focus, screen captures and full-screen windows), `Tokens.qml` (design tokens under the theme); `Media.qml` (audio/video players) needs the optional `qt6-multimedia` |
 | `notifd/rules.json`, `rules.schema.json` | default config and its JSON Schema |
 | `tests/test_notifd.py` | daemon regression suite on a private bus; runs `test_rules.py`, `test_features.py`, `test_inputs.py`, `test_desktop.py` (what desktop shells use: socket state, OSD, design tokens) and `test_socket.py` (socket stress tests); `test_sound.py` separately |
 | `tests/hyprland/run.sh` | notifd on a real Hyprland, nested in a podman container (`/dev/dri` needed); not run in CI |
@@ -104,7 +104,7 @@ It also installs the **job bridge** (`notifd-jobs.service`). KDE apps do not sen
 copy, move, delete, extract) as notifications: they report them to Plasma's job tracker
 (`org.kde.JobViewServer`), which only Plasma's own notification applet draws. The bridge takes that name instead
 and shows each job as one notifd popup with a live progress bar, speed and time left, **Pause**/**Cancel**
-buttons, and the result when it ends (**Open folder**). It follows your rules like any notification from the app
+buttons, and the result when it ends (**View** opens the folder). It follows your rules like any notification from the app
 (`desktopEntry` `org.kde.dolphin`, category `transfer`, `transfer.complete` or `transfer.error`). Plasma claims
 that name when it starts and never gives it up, so the bridge starts before plasmashell; on an install that
 predates it, `notify update` adds it and it takes over at the next login (`notify status` shows who holds it).
@@ -220,12 +220,16 @@ notify update --payload notifd   # deploy the checkout's daemon files instead of
 - **Apps that ask for quiet:** an app can ask for notifications to be held (`Inhibit`, used for presentations, calls and screen recordings).
   notifd holds popups as for Do Not Disturb until the app lifts it or quits (critical ones still show); `notify status` says who asked.
   `notifd.service` runs `notify serve`, which owns the notification name and runs the daemon on a private bus behind it to make this possible.
+- **Click and View:** a click on a popup closes it and does nothing else. Every notification that has somewhere to go shows a
+  **View** button first: it runs the app's own click action (a browser opens the page's tab, a chat app the conversation) and
+  brings the app forward; when the app sent none, it focuses the app's window or starts the app. Only a notification from a
+  script with no installed app behind it has no View. The app's own buttons follow.
 - **Inline reply:** notifications that offer a reply (chat apps) get a reply box. Click it, type, press Enter
   (Escape dismisses). The popup takes keyboard focus only when you click into the box. `notify reply ID TEXT` does the same from a terminal.
 - **Notification center:** a left click on the panel's tray icon opens the recent notifications in the corner next to the tray
   (`"center": {"anchor": "bottom-right"}`, or **Appearance → Notification list** in the panel), listed under each group's heading in its colour. Click a heading to fold
-  the group into a stack, a notification to mark it read (and do what clicking its popup would), × to forget it; **Mark all read** and **Clear all** are at the top.
-  A popup that times out stays open for its app (the last 50, `center.keep`), so its buttons (Reply, Open…) still work from the list.
+  the group into a stack, a notification to mark it read, × to forget it; **Mark all read** and **Clear all** are at the top.
+  A popup that times out stays open for its app (the last 50, `center.keep`), so its buttons (View, Reply…) still work from the list.
   From the keyboard: arrow keys, Home and End move; Enter or Space opens a notification or folds a group; Delete removes one;
   1-9 press its buttons; Tab reaches **Mark all read** and **Clear all**. Escape or a click elsewhere closes it. `notify center [open|close]` does the same from a terminal, and `notify hotkey --center`
   (or **System → Open the notification list with Meta+N** in the panel) binds it to Meta+N; pass other keys to use those.
