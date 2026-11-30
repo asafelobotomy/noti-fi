@@ -16,11 +16,11 @@ fn home() -> PathBuf {
 }
 
 pub fn config_home() -> PathBuf {
-    std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(|| home().join(".config"))
+    notify_fs::config_home().unwrap_or_else(|| home().join(".config"))
 }
 
 pub fn data_home() -> PathBuf {
-    std::env::var_os("XDG_DATA_HOME").filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(|| home().join(".local/share"))
+    notify_fs::data_home().unwrap_or_else(|| home().join(".local/share"))
 }
 
 pub fn autostart_file(config_home: &Path) -> PathBuf {

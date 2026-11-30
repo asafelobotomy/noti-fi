@@ -1,0 +1,8 @@
+[package]
+name = "notify-fs"
+description = "uQ's file helpers (uQ's native/uq-fs), shared by noti-fi's programs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false

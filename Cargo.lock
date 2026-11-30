@@ -979,6 +979,7 @@ dependencies = [
  "notify-bus",
  "notify-client",
  "notify-diag",
+ "notify-fs",
  "notify-jobs",
  "notify-panel-core",
  "notify-protocol",
@@ -1013,11 +1014,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "notify-fs"
+version = "0.24.0"
+
+[[package]]
 name = "notify-jobs"
 version = "0.24.0"
 dependencies = [
  "anyhow",
  "notify-apps",
+ "notify-fs",
  "serde",
  "tracing",
  "zbus",
@@ -1034,6 +1040,7 @@ dependencies = [
  "notify-apps",
  "notify-client",
  "notify-diag",
+ "notify-fs",
  "notify-panel-core",
  "notify-protocol",
  "notify-update",
@@ -1048,6 +1055,7 @@ dependencies = [
  "ksni",
  "notify-apps",
  "notify-client",
+ "notify-fs",
  "notify-protocol",
  "notify-testkit",
  "serde",
