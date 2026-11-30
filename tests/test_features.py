@@ -211,10 +211,10 @@ def make_tests(check, BASE_CONFIG):
         """A popup that times out stays open for its app, so its buttons work from the notification center."""
         d.ipc("clearHistory")
 
-        def notify(summary, actions=(), t=900, replace=0):     # as an app does it (notify-send gives up waiting after the timeout)
+        def notify(summary, actions=(), t=900, replace=0, app="Steam"):     # as an app does it (notify-send gives up waiting after the timeout)
             acts = "[" + ",".join(f"'{x}'" for a in actions for x in a) + "]"
             r = subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications", "--object-path", "/org/freedesktop/Notifications",
-                                "--method", "org.freedesktop.Notifications.Notify", "Steam", str(replace), "", summary, "x", acts, "{}", str(t)],
+                                "--method", "org.freedesktop.Notifications.Notify", app, str(replace), "", summary, "x", acts, "{}", str(t)],
                                env=d.env, capture_output=True, text=True, timeout=10)
             m = re.search(r"uint32 (\d+)", r.stdout)
             return int(m.group(1)) if m else 0
@@ -251,6 +251,19 @@ def make_tests(check, BASE_CONFIG):
         check("...marks it read and closes it", d.wait_for(lambda: kept() == 0, 4) and entry(nid).get("read") is True, str(entry(nid)))
         r = d.ipc("invoke", nid, "open")
         check("a closed notification's buttons are refused", isinstance(r, dict) and "error" in r, str(r))
+
+        nid = notify("view me", [("default", "Show")], app="no-such-app-1")
+        d.wait_for(lambda: kept() == 1, 6)
+        mon = signals()
+        r = d.ipc("view", nid)
+        ok, out = told(mon, "ActionInvoked", f"uint32 {nid}", 'string "default"')
+        check("View runs the app's default action", isinstance(r, dict) and "error" not in r and ok, f"{r} {out}")
+        check("...marks it read and closes it", d.wait_for(lambda: kept() == 0, 4) and entry(nid).get("read") is True, str(entry(nid)))
+        nid = notify("nothing to view", [("open", "Open")], app="no-such-app-1")
+        d.wait_for(lambda: kept() == 1, 6)
+        r = d.ipc("view", nid)
+        check("View is refused when there is neither a default action nor an app to open", isinstance(r, dict) and "error" in r and kept() == 1, str(r))
+        d.ipc("clearHistory")
 
         nid = notify("clear me", [("open", "Open")])
         d.wait_for(lambda: kept() == 1, 6)

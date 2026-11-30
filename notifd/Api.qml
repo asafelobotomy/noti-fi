@@ -214,7 +214,17 @@ Scope {
         api.shell.inhibitors = by.slice(0, 64).map(i => ({ app: String((i && i.app) ?? "").slice(0, 200), reason: String((i && i.reason) ?? "").slice(0, 200) }))
         return status()
     }
-    // press one of a notification's buttons (key "default" = clicking the notification itself), on screen or kept for the center
+    // "View" of a notification, on screen or kept for the center: go to its source (its "default" action, else its app)
+    function view(nid) {
+        const s = api.shell
+        const n = s.kept.byId[nid] || s.byId[nid]
+        if (!n) fail("not_found", "that notification is no longer live (closed by its app, or from before notifd restarted)")
+        if (!(n.actions || []).some(x => x.identifier === "default") && !s.focusApp.hasApp(n)) fail("bad_params", "that notification has nothing to view")
+        markRead([nid])
+        s.focusApp.view(n)
+        return status()
+    }
+    // press one of a notification's buttons (key "default" = what View does when the app sent one), on screen or kept for the center
     function invoke(nid, key) {
         const s = api.shell
         const n = s.kept.byId[nid] || s.byId[nid]
@@ -264,5 +274,6 @@ Scope {
         function center(action: string): string { return api.json(() => api.center(action)) }
         function markAllRead(): string { return api.json(() => api.markRead(null)) }
         function invoke(nid: int, key: string): string { return api.json(() => api.invoke(nid, key)) }
+        function view(nid: int): string { return api.json(() => api.view(nid)) }
     }
 }

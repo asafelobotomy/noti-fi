@@ -62,7 +62,7 @@ fn finished_job_says_what_was_done_and_can_open_the_folder() {
     assert_eq!(n.category, "transfer.complete");
     assert_eq!(n.body.lines().next().unwrap(), "10 files, 500 MiB");
     assert!(!n.resident && n.expire_ms == -1 && n.percent.is_none());
-    assert_eq!(n.actions.iter().map(|a| a.0).collect::<Vec<_>>(), ["default", "open"]);
+    assert_eq!(n.actions.iter().map(|a| a.0).collect::<Vec<_>>(), ["default"], "one way to the folder: notifd shows it as View");
     assert_eq!(j.dest_path().unwrap().to_str(), Some("/data/My Stuff"));
 }
 

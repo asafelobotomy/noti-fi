@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.0
+
+- **A click on a notification closes it, and nothing else.** Since 0.21.0 a click on a popup also ran the app's click action, so closing a browser or chat notification with a click jumped to its tab or window. A click now only closes the popup again (a collapsed stack still opens), and a click on a notification in the list only marks it read.
+- **View goes to the source.** Every notification that has somewhere to go shows a **View** button first, in its popup and in the notification list. It runs the app's own click action (the freedesktop `default` action: a browser opens the page's tab, a chat app the conversation) and brings the app's window forward. When the app sent no click action, View focuses the app's window, or starts the app when it has none open. Only a notification with no installed app behind it (a script's `notify-send`) has no View.
+- **Buttons checked over.** A button without a label is no longer shown as an empty box in a popup (the list already left it out); two buttons with the same label are shown once; an app's own "View" button stands in for ours. A finished copy or move had two buttons that both opened the folder (the hidden click action and **Open folder**): it now has **View** alone. Popup buttons are announced as buttons to screen readers.
+
 ## 0.21.11
 
 - **One web notification is one popup again.** When a site shows the same notification several times in a burst (a backlog of push messages arriving together, or a tag shown again before the first was answered), Chromium-based browsers such as Brave send each as a new notification, keep only the last one's id and delete the others' icon files. notifd then showed a stack of identical popups, the older ones with a magenta checkerboard icon, and the browser never closed them. `notify serve` now sends a repeat that the same program sent within 2 s, with the same title, text, buttons and site, as a replacement of the first, and answers with the first one's id. Other programs (each `notify-send` is its own) and different text are never merged.

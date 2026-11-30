@@ -94,7 +94,7 @@ pub struct Job {
     pub state: State,
 }
 
-/// What the notification shows. Action keys: "cancel", "suspend", "resume" while running; "default" and "open" when done.
+/// What the notification shows. Action keys: "cancel", "suspend", "resume" while running; "default" when done (notifd shows it as View: it opens the folder).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Notice {
     pub summary: String,
@@ -273,7 +273,7 @@ impl Job {
                     lines.push(what.join(", "));
                 }
                 lines.extend(self.where_line());
-                let actions = if self.dest_path().is_some() { vec![("default", "Open".to_string()), ("open", "Open folder".to_string())] } else { vec![] };
+                let actions = if self.dest_path().is_some() { vec![("default", "Open folder".to_string())] } else { vec![] };
                 Some(Notice {
                     summary: finished(&heading),
                     body: lines.join("\n"),

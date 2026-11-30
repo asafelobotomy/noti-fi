@@ -1,4 +1,4 @@
-//! Interaction tests for the popup card (tap, pin, stack, click-through, drag-resize), run with Qt 6's qmltestrunner on the offscreen platform.
+//! Interaction tests for the popup card (tap, pin, stack, click-through, drag-resize) and a notification's buttons (View first), run with Qt 6's qmltestrunner on the offscreen platform.
 //! Skipped (with a note) when the runner is not installed, so a machine without qt6-declarative can still run the rest.
 
 use std::path::Path;
@@ -12,6 +12,11 @@ fn notification_list_keyboard() {
 #[test]
 fn popup_interactions() {
     run_qml("tst_popup.qml");
+}
+
+#[test]
+fn notification_buttons() {
+    run_qml("tst_buttons.qml");
 }
 
 #[test]

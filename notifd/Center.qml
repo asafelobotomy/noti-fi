@@ -38,20 +38,22 @@ Scope {
         if (a.what === "") return
         event.accepted = true
         if (a.what === "fold") toggleFold(row.zone)
-        else if (a.what === "open") open_(row.entry, card ? card.live : null)
+        else if (a.what === "open") open_(row.entry)
         else if (a.what === "remove") shell.api.removeHistory(row.entry.id, row.entry.t)
-        else if (a.what === "button" && card && a.n < card.buttons.length) press(row.entry.id, card.buttons[a.n].identifier)
+        else if (a.what === "button" && card && a.n < card.buttons.length) { const b = card.buttons[a.n]; if (b.view) view(row.entry.id); else press(row.entry.id, b.identifier) }
     }
     // press a notification's button and close the list; its app may have closed it a moment ago (then just mark it read)
     function press(id, key) {
         try { shell.api.invoke(id, key) } catch (e) { shell.api.markRead([id]) }
         close()
     }
-    // a click on a notification: what clicking its popup does (the app's default action) while the app still holds it; else just mark it read
-    function open_(entry, live) {
-        if (live && (live.actions || []).some(a => a.identifier === "default")) press(entry.id, "default")
-        else shell.api.markRead([entry.id])
+    // "View" of a notification: go to its source and close the list
+    function view(id) {
+        try { shell.api.view(id) } catch (e) { shell.api.markRead([id]) }
+        close()
     }
+    // a click on a notification marks it read and nothing more (as a click on a popup only closes it): "View" is the way to its source
+    function open_(entry) { shell.api.markRead([entry.id]) }
     function accent(z) { return (cfg.zones[z] && cfg.zones[z].accent) || "#60a5fa" }
     function label(z) { return (cfg.zones[z] && cfg.zones[z].label) || z }
     function toggleFold(z) { const f = Object.assign({}, folded); if (f[z]) delete f[z]; else f[z] = true; folded = f }
@@ -204,7 +206,9 @@ Scope {
                             live: { center.shell.kept.rev; return center.shell.kept.live(row.modelData.entry) }
                             hideText: center.shell.sharing
                             current: row.current
-                            onOpened: center.open_(row.modelData.entry, live)
+                            canOpenApp: live !== null && center.shell.focusApp.hasApp(live)
+                            onOpened: center.open_(row.modelData.entry)
+                            onViewed: center.view(row.modelData.entry.id)
                             onInvoked: key => center.press(row.modelData.entry.id, key)
                             onRemoved: center.shell.api.removeHistory(row.modelData.entry.id, row.modelData.entry.t)
                           }

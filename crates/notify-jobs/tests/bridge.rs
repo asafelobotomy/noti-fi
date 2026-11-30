@@ -201,7 +201,7 @@ fn bridge_end_to_end() {
     let last = log.lock().unwrap().sent.last().unwrap().clone();
     assert_eq!(last.replaces, first.id);
     assert_eq!(hint_str(&last, "category"), "transfer.complete");
-    assert_eq!(last.actions, ["default", "Open", "open", "Open folder"]);
+    assert_eq!(last.actions, ["default", "Open folder"]);
     assert_eq!(last.expire, -1);
     assert!(wait(Duration::from_secs(2), || job.introspect().is_err()), "the finished job's object was not removed");
 

@@ -13,7 +13,7 @@ ShellRoot {
     readonly property Tokens tokens: Tokens { shell: root }        // a desktop's design tokens under the theme (uQ's tokens.json)
     function reapply() { if (rawConfig !== "") config.apply(rawConfig) }
     readonly property Preview preview: Preview { shell: root }     // real sample popups from a draft config
-    readonly property FocusApp focusApp: FocusApp {}               // brings an app's window forward after one of its buttons ran (held here: a button also dismisses its popup)
+    readonly property FocusApp focusApp: FocusApp {}               // View, and brings an app's window forward after one of its buttons ran (held here: a button also dismisses its popup)
     readonly property Api api: Api { shell: root }                 // the control API and `qs ipc call notifd ...`
     readonly property Control control: Control { shell: root }     // the control socket and its events
     readonly property Sound sound: Sound { shell: root }
@@ -240,15 +240,6 @@ ShellRoot {
         touch()
         sound.play(n)
     }
-    // The popup itself was clicked: run the app's "default" action if it has one (a browser opens the page's tab, a chat app its
-    // conversation), then bring the app forward like a button does. The popup closes either way.
-    function pressDefault(nid) {
-        const n = byId[nid]
-        const a = n ? (n.actions || []).find(x => x.identifier === "default") : undefined
-        if (!a) return
-        a.invoke()
-        focusApp.raise(n)
-    }
     // Its popup timed out: keep it for the notification center (the app still holds it), or close it
     function timedOut(nid) {
         const n = byId[nid]
@@ -365,7 +356,7 @@ ShellRoot {
     Timer { id: osdTimer; interval: 1600; onTriggered: root.osdShown = false }
 
     // Versions the control socket reports (`notify` checks daemonVersion agrees with its own).
-    readonly property string daemonVersion: "0.21.11"
+    readonly property string daemonVersion: "0.22.0"
     readonly property int protocolVersion: 1
     property string rawConfig: ""          // the text of rules.json as last read (configGet)
 
