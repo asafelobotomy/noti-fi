@@ -105,7 +105,7 @@ Item {
         }
 
         function test_slot_opens_when_the_pointer_rests_and_closes_after_it_leaves() {
-            compare(slot.height, 36)
+            tryCompare(slot, "height", 36, 1000)
             slot.hovered = true
             verify(!slot.open, "not at once")
             tryCompare(slot, "open", true, 1000)
@@ -144,7 +144,7 @@ Item {
         }
         function test_slot_a_full_card_is_never_a_pill() {
             slot.slim = false
-            compare(slot.height, 120)
+            tryCompare(slot, "height", 120, 1000)
             slot.slim = true
         }
     }
