@@ -55,9 +55,6 @@ Rectangle {
         else pill.card.dismissed()
     } }
 
-    // the zone's accent stripe, as beside the card
-    Rectangle { x: -(width + 3); height: parent.height; width: 4; radius: 2; color: pill.card.accent }
-
     TimerIndicators {
         anchors.fill: parent
         visible: pill.card.showTimer

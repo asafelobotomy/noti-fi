@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.1
+
+- **No more coloured bar on the left of a notification.** The bar in the group's colour beside every popup (card and pill), beside the rows of the notification list and in the panel's preview is gone. A popup is now exactly as wide as its width setting (the bar took 7 pixels of it). The group still shows in the colour of the app's name, the hover outline and the time-left indicator.
+
 ## 0.23.0
 
 - **Popups can be slim pills.** A new setting, "Show popups as" (`theme.popupStyle`: `card` or `pill`), draws a popup as one slim line instead of the full card: the icon, the app, the title, **View** when the notification has somewhere to go, and a close button. A stack's count, a High or Urgent mark, a progress line and the time-left indicator show on the pill too. The card stays the default. A rule or a group can set `popupStyle` of its own, so a chat app can keep its full card (and its reply box) while everything else is a pill.
