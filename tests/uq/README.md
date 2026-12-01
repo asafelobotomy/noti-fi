@@ -6,9 +6,9 @@ page.test.mjs      Node: reports.js (history, check-up, updates), what is shown,
 load-logic.mjs     loads logic.js and reports.js (no Qt calls in them; `.import`s followed) for Node
 toml-lite.mjs      the small TOML reader the Node tests use for page.toml
 tst_*.qml          QML: the page, tab by tab, against a fake ctx (needs Qt 6; CI runs it); PageHarness.qml is what they share
-stub/ FakeContext.qml tst_components.qml
-                   the page test kit of uQ at the commit pinned in .github/workflows/ci.yml (uq_api 3,
-                   templates/settings-page-tests/), unchanged. Refresh them when moving to a newer uQ.
+stub/ FakeContext.qml tst_components.qml load-logic.mjs toml-lite.mjs
+                   uQ's kit uq-pagetest, unchanged, at the version pinned in uq/native.toml
+                   (scripts/check-uq-native.sh checks it; `--sync UQ_DIR` updates it).
 fixtures/          what the `notify` commands print (README inside)
 ```
 
