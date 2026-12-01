@@ -47,7 +47,7 @@ fn sound_files() -> Vec<(String, PathBuf)> {
 }
 
 fn on_path(cmd: &str) -> bool {
-    std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(cmd).is_file()))
+    notify_fs::on_path(cmd)
 }
 
 impl qobject::PanelModel {

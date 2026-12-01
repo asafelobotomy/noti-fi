@@ -950,7 +950,7 @@ dependencies = [
 
 [[package]]
 name = "notify-apps"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "notify-protocol",
  "serde",
@@ -959,7 +959,7 @@ dependencies = [
 
 [[package]]
 name = "notify-bus"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "anyhow",
  "notify-client",
@@ -971,7 +971,7 @@ dependencies = [
 
 [[package]]
 name = "notify-cli"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -979,6 +979,7 @@ dependencies = [
  "notify-bus",
  "notify-client",
  "notify-diag",
+ "notify-fs",
  "notify-jobs",
  "notify-panel-core",
  "notify-protocol",
@@ -994,7 +995,7 @@ dependencies = [
 
 [[package]]
 name = "notify-client"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "notify-protocol",
  "notify-testkit",
@@ -1005,7 +1006,7 @@ dependencies = [
 
 [[package]]
 name = "notify-diag"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "serde_json",
  "tracing",
@@ -1013,11 +1014,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "notify-fs"
+version = "0.24.1"
+
+[[package]]
 name = "notify-jobs"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "anyhow",
  "notify-apps",
+ "notify-fs",
  "serde",
  "tracing",
  "zbus",
@@ -1025,7 +1031,7 @@ dependencies = [
 
 [[package]]
 name = "notify-panel"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "cxx",
  "cxx-qt",
@@ -1034,6 +1040,7 @@ dependencies = [
  "notify-apps",
  "notify-client",
  "notify-diag",
+ "notify-fs",
  "notify-panel-core",
  "notify-protocol",
  "notify-update",
@@ -1043,11 +1050,12 @@ dependencies = [
 
 [[package]]
 name = "notify-panel-core"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "ksni",
  "notify-apps",
  "notify-client",
+ "notify-fs",
  "notify-protocol",
  "notify-testkit",
  "serde",
@@ -1056,7 +1064,7 @@ dependencies = [
 
 [[package]]
 name = "notify-panel-smoke"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "notify-client",
  "notify-protocol",
@@ -1066,7 +1074,7 @@ dependencies = [
 
 [[package]]
 name = "notify-protocol"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1074,7 +1082,7 @@ dependencies = [
 
 [[package]]
 name = "notify-testkit"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "notify-client",
  "notify-protocol",
@@ -1083,7 +1091,7 @@ dependencies = [
 
 [[package]]
 name = "notify-update"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "serde_json",
  "sha2",

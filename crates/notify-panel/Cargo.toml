@@ -12,6 +12,7 @@ name = "notify-panel"
 path = "src/main.rs"
 
 [dependencies]
+notify-fs = { path = "../notify-fs" }
 notify-diag = { path = "../notify-diag" }
 tracing = "0.1"
 cxx = "1"

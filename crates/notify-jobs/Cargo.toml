@@ -7,6 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+notify-fs = { path = "../notify-fs" }
 tracing = "0.1"
 anyhow.workspace = true
 serde.workspace = true

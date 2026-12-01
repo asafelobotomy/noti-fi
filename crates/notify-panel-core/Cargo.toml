@@ -7,6 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+notify-fs = { path = "../notify-fs" }
 notify-client = { path = "../notify-client" }
 notify-protocol = { path = "../notify-protocol" }
 notify-apps = { path = "../notify-apps" }
