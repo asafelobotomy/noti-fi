@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.1
+
+- **Settings and state files are written the same safe way everywhere.** The `notify` command, the panel and the daemon's helpers each had their own code for writing a file in one step, finding a program on `PATH`, finding the config and data folders and decoding `file://` paths. They now share uQ's `uq-fs` kit (the new `notify-fs` crate, pinned in `uq/native.toml`). A file is written to a temporary file beside it, flushed to disk and renamed over the old one, so a crash or a full disk leaves the old file whole. Nothing changes in how noti-fi looks or behaves.
+
 ## 0.24.0
 
 - **The Notifications page of uQ Settings is laid out by what you want to change.** The one long Preferences tab of text boxes is gone. There are now seven tabs: Overview, Quiet, **Popups** (where they show, how long and how many, sound), **Appearance** (shape and layout, motion and time left, colours, text and corners), History (with the notification list's settings), Rules and Health. Every setting has the control that fits it: a switch, a list of named choices, a number box with its unit (a popup's time is in seconds, not milliseconds), a slider for opacity, tick boxes for the time-left indicator, and a colour swatch that opens a colour picker. **Show samples** on the Popups and Appearance tabs shows real sample popups with the settings as they are.
