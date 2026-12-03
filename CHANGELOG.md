@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.25.1
+
+- **No more Python.** Screen-share detection for automatic Do Not Disturb (on Plasma) is now `notify share-watch`, built into noti-fi, instead of a Python script, so the package no longer needs `python`. It works the same way: it follows `pw-dump --monitor` and reports the programs reading KWin's screen captures as they start and stop.
+- Smaller, faster release builds (thin LTO, one codegen unit).
+
 ## 0.25.0
 
 - **Popups from the same app stack by default.** When an app (or a site, or one kind of notification from an app) sends several notifications, they now share one place on the screen as a pile with a count, instead of each taking a place of its own and pushing the rest off screen. Click the stack to open it (the newest shown first, the mouse wheel scrolls through the rest), click its header to fold it again, or clear them all at once. Notifications of a group still stack under the group's name. To have every notification on its own again, turn off **Stack popups from the same app** (uQ Settings › Notifications › Popups, the panel's Appearance page) or run `notify config set theme.stack off`. A rule or a group can still say `"stack": false` (or `true`) for itself.

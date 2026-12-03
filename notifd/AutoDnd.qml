@@ -41,48 +41,13 @@ Scope {
             }
         }
     }
-    // Screen sharing: a PipeWire video stream produced by KWin means something is capturing the screen. `pw-dump --monitor`
-    // prints the whole graph, then an array of changes whenever something changes (a removed object has "info": null), so a
-    // share is seen the moment its stream appears, not on a poll. On every change it prints, as a JSON list, the programs reading
-    // those streams (found through the links from KWin's stream to their own). A stream nobody reads is not a capture: KDE's
-    // remote-control sessions keep an idle one open. [] = none.
-    readonly property string shareScript:
-        "exec python3 -u -c '" +
-        "import ctypes,json,subprocess,sys\n" +
-        "def child(): ctypes.CDLL(None).prctl(1, 15)\n" +
-        "try: src=subprocess.Popen([\"pw-dump\",\"--monitor\"],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,preexec_fn=child).stdout\n" +
-        "except OSError: src=[]\n" +
-        "objs={}; last=None; buf=[]\n" +
-        "def props(o): return (o.get(\"info\") or {}).get(\"props\") or {}\n" +
-        "def readers():\n" +
-        "  out=set()\n" +
-        "  for i,o in objs.items():\n" +
-        "    p=props(o); c=str(p.get(\"media.class\",\"\"))\n" +
-        "    who=\" \".join(str(p.get(k,\"\")) for k in (\"application.name\",\"application.process.binary\",\"node.name\",\"media.name\")).lower()\n" +
-        "    if o.get(\"type\")!=\"PipeWire:Interface:Node\" or not c.startswith(\"Stream/Output/Video\") or \"kwin\" not in who: continue\n" +
-        "    names=set()\n" +
-        "    for l in objs.values():\n" +
-        "      li=l.get(\"info\") or {}\n" +
-        "      if l.get(\"type\")!=\"PipeWire:Interface:Link\" or li.get(\"output-node-id\")!=i: continue\n" +
-        "      n=objs.get(li.get(\"input-node-id\"),{}); cl=objs.get(props(n).get(\"client.id\"),{}); cp=props(cl)\n" +
-        "      names.add(str(cp.get(\"application.process.binary\") or cp.get(\"application.name\") or props(n).get(\"node.name\") or \"?\"))\n" +
-        "    out|=names\n" +
-        "  return sorted(out)\n" +
-        "for line in src:\n" +
-        "  buf.append(line)\n" +
-        "  if line.rstrip() != \"]\": continue\n" +
-        "  try: d=json.loads(\"\".join(buf))\n" +
-        "  except Exception: d=[]\n" +
-        "  buf=[]\n" +
-        "  for o in d:\n" +
-        "    if o.get(\"info\") is None: objs.pop(o.get(\"id\"),None)\n" +
-        "    else: objs[o.get(\"id\")]=o\n" +
-        "  r=readers()\n" +
-        "  if r!=last: last=r; print(json.dumps(r))\n" +
-        "if last is None: print(\"[]\")'"
+    // Screen sharing: a PipeWire video stream produced by KWin means something is capturing the screen. `notify share-watch`
+    // follows `pw-dump --monitor`, so a share is seen the moment its stream appears, not on a poll, and prints a JSON list of
+    // the programs reading those streams whenever that list changes. [] = none.
+    readonly property string notifyBin: Quickshell.env("NOTIFI_BIN") || "notify"
     Process {
         id: shareWatch
-        command: ["sh", "-c", autoDnd.shareScript]
+        command: [autoDnd.notifyBin, "share-watch"]
         stdout: SplitParser {
             onRead: line => {
                 let r = []

@@ -42,6 +42,7 @@ pub fn dev(ctx: &Ctx) -> Result<()> {
         .env("QT_NO_XDG_DESKTOP_PORTAL", "1")
         .env("XDG_STATE_HOME", &p.dev_state)
         .env("NOTIFD_SOCKET", &p.dev_sock)
+        .env("NOTIFI_BIN", std::env::current_exe().unwrap_or_else(|_| "notify".into()))
         .status()
         .context("running dbus-run-session (is dbus installed?)")?;
     let _ = fs::remove_file(&p.dev_bus);

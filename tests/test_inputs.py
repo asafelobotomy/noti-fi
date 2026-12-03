@@ -137,10 +137,14 @@ def make_tests(check, BASE_CONFIG, ROOT, SRC):
     # ------------------------------------------------------------------ simulate / validate / preview / schema
 
     def test_share_detection(d):
-        """The screen-sharing probe in AutoDnd.qml, run on PipeWire graphs like the ones KWin really makes (recorded during an OBS capture)."""
+        """The screen-sharing probe AutoDnd.qml runs (`notify share-watch`), on PipeWire graphs like the ones KWin really makes (recorded during an OBS capture)."""
         src = (SRC / "AutoDnd.qml").read_text()
-        block = src[src.index("readonly property string shareScript:"):src.index("id: shareWatch")]
-        script = "".join(bytes(p, "utf-8").decode("unicode_escape") for p in re.findall(r'"((?:[^"\\]|\\.)*)"', block))
+        check("AutoDnd.qml runs `notify share-watch`", '[autoDnd.notifyBin, "share-watch"]' in src)
+        built = [p for p in (ROOT / "target/release/notify", ROOT / "target/debug/notify") if p.exists()]
+        if not built:
+            check("a built notify exists (cargo build -p notify-cli)", False)
+            return
+        notify = str(max(built, key=lambda p: p.stat().st_mtime))
         node = lambda i, props: {"id": i, "type": "PipeWire:Interface:Node", "info": {"props": props}}
         client = lambda i, binary: {"id": i, "type": "PipeWire:Interface:Client", "info": {"props": {"application.process.binary": binary}}}
         link = lambda i, out, inp: {"id": i, "type": "PipeWire:Interface:Link", "info": {"output-node-id": out, "input-node-id": inp}}
@@ -168,7 +172,7 @@ def make_tests(check, BASE_CONFIG, ROOT, SRC):
                 with open(fake, "w") as f:
                     f.write("#!/bin/sh\n" + body)
                 os.chmod(fake, 0o755)
-                r = subprocess.run(["sh", "-c", script], env=dict(os.environ, PATH=bin_dir + ":" + os.environ["PATH"]), capture_output=True, text=True, timeout=20)
+                r = subprocess.run([notify, "share-watch"], env=dict(os.environ, PATH=bin_dir + ":" + os.environ["PATH"]), capture_output=True, text=True, timeout=20)
             check(f"screen sharing: {what}", r.stdout.strip() == want, r.stdout + r.stderr[-200:])
         for bad in (["claude", 3], "claude", [""]):
             v = d.ipc("validate", json.dumps({**BASE_CONFIG, "autoDnd": {**BASE_CONFIG["autoDnd"], "ignoreCaptureBy": bad}}))

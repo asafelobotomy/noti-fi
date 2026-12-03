@@ -362,4 +362,7 @@ pub(crate) enum Cmd {
     Selftest,
     /// Run notifd behind the notification name, adding Inhibit (notifd.service runs this; --payload picks the daemon files)
     Serve,
+    /// Print, as JSON lines, the programs reading a KWin screen capture (notifd's automatic Do Not Disturb runs this)
+    #[command(hide = true)]
+    ShareWatch,
 }
