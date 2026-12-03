@@ -18,10 +18,12 @@ Item {
     property real cardHeight: 0
 
     property bool open: false
+    property bool forced: false          // an opened stack shows its pills' full cards ("Open all")
+    readonly property bool shownOpen: open || forced
     readonly property int fast: 100
     readonly property int base: 140
     readonly property real popScale: 0.96
-    readonly property real wanted: slim && !open ? pillHeight : cardHeight
+    readonly property real wanted: slim && !shownOpen ? pillHeight : cardHeight
     readonly property bool moving: height !== wanted     // on its way from one height to the other
 
     height: wanted

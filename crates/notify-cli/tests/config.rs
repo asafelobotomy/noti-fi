@@ -176,6 +176,7 @@ fn set_and_reset_change_one_key_and_keep_the_rest() {
         ("theme.popupStyle", "pill", json!("pill")),
         ("theme.pillExpand", "click", json!("click")),
         ("theme.stack", "off", json!(false)),
+        ("theme.stackOpenPills", "on", json!(true)),
         ("center.anchor", "top-left", json!("top-left")),
         ("theme.density", "compact", json!("compact")),
         ("theme.bodyLines", "2", json!(2)),

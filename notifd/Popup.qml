@@ -41,6 +41,7 @@ Rectangle {
     signal expired()
     signal pinToggled()
     signal stackToggled()
+    signal stackClosed()    // the X of a collapsed stack: all of it goes, unread
     signal resized(real width)
     signal collapse()
 
@@ -134,7 +135,7 @@ Rectangle {
     Accessible.description: notif && !hideText ? card.safeBody(notif.body).replace(/<[^>]*>/g, "") : ""
     HoverHandler { id: hover }
     TapHandler { enabled: card.active && !card.clickThrough; onTapped: {
-        if (actionsRow.hovered || replyBox.hovered || pinPill.hovered || collapseBtn.hovered || mediaHover.hovered || graphBox.hovered || gripArea.containsMouse || gripArea.pressed) return
+        if (actionsRow.hovered || replyBox.hovered || pinPill.hovered || stackBadge.hovered || collapseBtn.hovered || mediaHover.hovered || graphBox.hovered || gripArea.containsMouse || gripArea.pressed) return
         // a collapsed stack opens when clicked; anything else is dismissed, and nothing more: "View" is the way to its source
         if (card.stackCount > 1 && !card.stackExpanded) card.stackToggled(); else card.dismissed()
     } }
@@ -216,25 +217,8 @@ Rectangle {
                 color: card.accent
                 track: card.cBorder
             }
-            // how many notifications this popup stands for
-            Rectangle {
-                Layout.alignment: Qt.AlignTop
-                visible: card.stackCount > 1
-                implicitWidth: Math.max(implicitHeight, stackLabel.implicitWidth + 12)
-                implicitHeight: stackLabel.implicitHeight + 4
-                radius: height / 2
-                color: card.accent
-                Text {
-                    id: stackLabel
-                    anchors.centerIn: parent
-                    text: card.stackCount
-                    color: card.cCard
-                    font.pixelSize: Math.max(6, card.fontSize - 1)
-                    font.family: card.fontFamily
-                    font.weight: Font.Bold
-                }
-                Accessible.name: card.stackCount + " notifications in this stack"
-            }
+            // how many notifications this popup stands for, and the X that closes them all
+            StackBadge { id: stackBadge; front: card; Layout.alignment: Qt.AlignTop }
             // priority above normal is marked
             Rectangle {
                 Layout.alignment: Qt.AlignTop

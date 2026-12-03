@@ -314,6 +314,7 @@ const SETTING_DEFAULTS: &[(&str, Kind)] = &[
     ("theme.timerStyle", Kind::Text("none")),
     ("theme.popupStyle", Kind::Text("card")),
     ("theme.stack", Kind::Bool(true)),
+    ("theme.stackOpenPills", Kind::Bool(false)),
     ("theme.pillExpand", Kind::Text("hover")),
     ("theme.density", Kind::Text("comfortable")),
     ("theme.bodyLines", Kind::Num(4.0)),

@@ -211,6 +211,7 @@ ShellRoot {
 
     Transfers { id: tx }       // samples of downloads and transfers (rate over time), see Transfers.qml
 
+    property var keepUnread: ({})          // ids closed with their whole stack (the stack's X): not marked read
     readonly property Rows layout: Rows { shell: root }    // ranking, stacks and sizes of the on-screen rows, see Rows.qml
     readonly property Kept kept: Kept { shell: root }      // notifications kept alive for the notification center's buttons
 
@@ -227,7 +228,10 @@ ShellRoot {
         emit("notification", { id: n.id, app: f.appName, summary: f.summary, body: (f.body || "").slice(0, 300), zone: r.zone,
                                 origin: f.origin, urgency: f.urgency, shown: r.why === "", why: r.why, transient: !!n.transient })
         // closing it yourself (the X, a click, an action) counts as reading it; timing out does not
-        n.closed.connect(reason => { if (reason === NotificationCloseReason.Dismissed) api.markRead([n.id]); root.kept.release(n.id); root.drop(n.id) })
+        n.closed.connect(reason => {
+            if (reason === NotificationCloseReason.Dismissed && !root.keepUnread[n.id]) api.markRead([n.id])
+            delete root.keepUnread[n.id]; root.kept.release(n.id); root.drop(n.id)
+        })
         watchUpdates(n)
         place(n, f, r)
     }

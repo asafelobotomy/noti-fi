@@ -84,6 +84,7 @@ QtObject {
             if (typeof c[k] !== "number" || !(c[k] >= 0)) return k + " must be a number >= 0"
         const te = styleError({ opacity: c.theme.opacity, fontFamily: c.theme.fontFamily, fontSize: c.theme.fontSize, timerStyle: c.theme.timerStyle, popupStyle: c.theme.popupStyle, stack: c.theme.stack }, false)
         if (te !== "") return "theme: " + te
+        if (typeof c.theme.stackOpenPills !== "boolean") return "theme.stackOpenPills must be true or false"
         if (pillExpands.indexOf(c.theme.pillExpand) < 0) return "theme.pillExpand must be " + pillExpands.join(" or ")
         if (densities.indexOf(c.theme.density) < 0) return "theme.density must be " + densities.join(" or ")
         if (motions.indexOf(c.theme.motion) < 0) return "theme.motion must be " + motions.join(", ")

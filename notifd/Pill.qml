@@ -115,24 +115,8 @@ Rectangle {
             maximumLineCount: 1
             Layout.fillWidth: true
         }
-        // how many notifications this pill stands for
-        Rectangle {
-            visible: pill.card.stackCount > 1
-            implicitWidth: Math.max(implicitHeight, countLabel.implicitWidth + 10)
-            implicitHeight: countLabel.implicitHeight + 2
-            radius: height / 2
-            color: pill.card.accent
-            Text {
-                id: countLabel
-                anchors.centerIn: parent
-                text: pill.card.stackCount
-                color: pill.card.cCard
-                font.pixelSize: Math.max(6, pill.card.fontSize - 2)
-                font.family: pill.card.fontFamily
-                font.weight: Font.Bold
-            }
-            Accessible.name: pill.card.stackCount + " notifications in this stack"
-        }
+        // how many notifications this pill stands for (its close button closes them all)
+        StackBadge { front: pill.card; withClose: false }
         // priority above normal: a dot in the badge's colour
         Rectangle {
             visible: pill.card.priority === "high" || pill.card.priority === "urgent"
@@ -162,8 +146,8 @@ Rectangle {
             popup: pill.card
             visible: pill.usable
             glyph: "close"
-            Accessible.name: "Close"
-            onClicked: pill.card.dismissed()
+            Accessible.name: pill.card.stackCount > 1 && !pill.card.stackExpanded ? "Close all " + pill.card.stackCount + " (they stay unread)" : "Close"
+            onClicked: pill.card.stackCount > 1 && !pill.card.stackExpanded ? pill.card.stackClosed() : pill.card.dismissed()
         }
     }
 }
