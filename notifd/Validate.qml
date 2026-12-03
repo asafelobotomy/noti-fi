@@ -82,7 +82,7 @@ QtObject {
         if (!(c.defaultZone in zones)) return "defaultZone '" + c.defaultZone + "' is not a defined zone"
         for (const k of ["defaultTimeout", "width", "margin", "spacing", "maxVisible"])
             if (typeof c[k] !== "number" || !(c[k] >= 0)) return k + " must be a number >= 0"
-        const te = styleError({ opacity: c.theme.opacity, fontFamily: c.theme.fontFamily, fontSize: c.theme.fontSize, timerStyle: c.theme.timerStyle, popupStyle: c.theme.popupStyle }, false)
+        const te = styleError({ opacity: c.theme.opacity, fontFamily: c.theme.fontFamily, fontSize: c.theme.fontSize, timerStyle: c.theme.timerStyle, popupStyle: c.theme.popupStyle, stack: c.theme.stack }, false)
         if (te !== "") return "theme: " + te
         if (pillExpands.indexOf(c.theme.pillExpand) < 0) return "theme.pillExpand must be " + pillExpands.join(" or ")
         if (densities.indexOf(c.theme.density) < 0) return "theme.density must be " + densities.join(" or ")

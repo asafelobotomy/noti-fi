@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.0
+
+- **Popups from the same app stack by default.** When an app (or a site, or one kind of notification from an app) sends several notifications, they now share one place on the screen as a pile with a count, instead of each taking a place of its own and pushing the rest off screen. Click the stack to open it (the newest shown first, the mouse wheel scrolls through the rest), click its header to fold it again, or clear them all at once. Notifications of a group still stack under the group's name. To have every notification on its own again, turn off **Stack popups from the same app** (uQ Settings › Notifications › Popups, the panel's Appearance page) or run `notify config set theme.stack off`. A rule or a group can still say `"stack": false` (or `true`) for itself.
+
 ## 0.24.1
 
 - **Settings and state files are written the same safe way everywhere.** The `notify` command, the panel and the daemon's helpers each had their own code for writing a file in one step, finding a program on `PATH`, finding the config and data folders and decoding `file://` paths. They now share uQ's `uq-fs` kit (the new `notify-fs` crate, pinned in `uq/native.toml`). A file is written to a temporary file beside it, flushed to disk and renamed over the old one, so a crash or a full disk leaves the old file whole. Nothing changes in how noti-fi looks or behaves.

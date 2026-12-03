@@ -160,6 +160,10 @@
           "enum": ["card", "pill"],
           "description": "How a popup is drawn: card (the full card) or pill (one slim line with the icon, app, title, View and a close button, which opens into the card)."
         },
+        "stack": {
+          "type": "boolean",
+          "description": "Stack popups of the same app/site/kind (or group) into one place with a count; click to expand (default true). A rule or a group can set its own."
+        },
         "pillExpand": {
           "type": "string",
           "enum": ["hover", "click"],
