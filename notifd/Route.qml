@@ -90,6 +90,7 @@ QtObject {
         // notification can name any local file and the player would open it
         style.players = style.media === true
         style.media = style.media !== false
+        if (style.stack === undefined) style.stack = c.theme.stack ?? true     // on unless a rule, group or the theme turns it off
         style.stack = style.stack === true
         // notifications that share a stack key (same heading, or same site/app and kind) in one group are stacked together when `stack` is on
         style.stackKey = !style.stack ? "" : ((style.group ?? "") !== "" ? "g:" + style.group : "a:" + String(f.origin || f.appName || f.desktopEntry).toLowerCase() + "|" + (f.category || ""))

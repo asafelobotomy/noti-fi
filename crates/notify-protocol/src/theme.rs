@@ -25,6 +25,8 @@ pub struct Theme {
     pub timer_style: String,
     /// How popups are drawn: card (the full card) or pill (one slim line that opens into the card).
     pub popup_style: String,
+    /// Popups of the same app/site/kind (or group) share one place with a count (a rule or a group can say otherwise).
+    pub stack: bool,
     /// What opens a pill into its card: hover or click.
     pub pill_expand: String,
     /// How roomy a popup is: comfortable, or compact (a smaller icon and tighter spacing).
@@ -54,6 +56,7 @@ impl Default for Theme {
             font_size: 12.0,
             timer_style: "none".into(),
             popup_style: "card".into(),
+            stack: true,
             pill_expand: "hover".into(),
             density: "comfortable".into(),
             body_lines: 4.0,

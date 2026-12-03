@@ -55,6 +55,10 @@ def make_tests(check, BASE_CONFIG):
             check(f"validate rejects a {where}'s {key} that is not a choice", isinstance(r, dict) and r.get("ok") is False and key in r.get("error", ""), str(r))
         r = d.ipc("validate", json.dumps({**cfg, "theme": {**cfg["theme"], "timerStyle": "line,circle,frame"}}))
         check("validate accepts all three indicators on the theme", isinstance(r, dict) and r.get("ok") is True, str(r))
+        check("with nothing set popups stack", sim({"appName": "Other"})["style"]["stack"] is True)
+        check("theme.stack false turns stacking off for a popup", sim({"appName": "Other"}, c={**cfg, "theme": {**cfg["theme"], "stack": False}})["style"]["stack"] is False)
+        r = d.ipc("validate", json.dumps({**cfg, "theme": {"stack": "yes"}}))
+        check("validate rejects a theme stack that is not true or false", isinstance(r, dict) and r.get("ok") is False and "stack" in r.get("error", ""), str(r))
         r = d.ipc("validate", json.dumps({**cfg, "theme": {"opacity": 5}}))
         check("validate rejects a theme opacity out of range", isinstance(r, dict) and r.get("ok") is False and "theme" in r.get("error", ""), str(r))
 
@@ -183,6 +187,25 @@ def make_tests(check, BASE_CONFIG):
         d.send("g2", app="Grouped", t=0)
         ok = d.wait_for(lambda: any(x["count"] == 2 for x in (d.ipc("status") or {}).get("stacks", [])), 5)
         check("notifications of a group stack under the group's name", ok, str(d.ipc("status")))
+        d.ipc("dismissAll")
+        d.wait_for(lambda: d.active() == 0, 4)
+        # with no rule saying so, an app's popups stack (theme.stack defaults to true); a rule's "stack": false wins
+        d.write_config({**BASE_CONFIG, "rules": [{"name": "loose", "match": {"appName": "^Loose$"}, "stack": False}, *BASE_CONFIG["rules"]]})
+        time.sleep(1.2)
+        for i in range(3):
+            d.send(f"chat {i}", app="Chatty", t=0)
+            d.send(f"loose {i}", app="Loose", t=0)
+        ok = d.wait_for(lambda: [x["count"] for x in (d.ipc("status") or {}).get("stacks", [])] == [3], 5)
+        st = d.ipc("status") or {}
+        check("by default one app's popups stack, and a rule's stack: false keeps them apart", ok and st.get("active") == 3 and st.get("queued") == 1, str(st))
+        d.ipc("dismissAll")
+        d.wait_for(lambda: d.active() == 0, 4)
+        d.write_config({**BASE_CONFIG, "theme": {"stack": False}})
+        time.sleep(1.2)
+        for i in range(2):
+            d.send(f"chat {i}", app="Chatty", t=0)
+        ok = d.wait_for(lambda: d.active() == 2, 5)
+        check("theme.stack false turns stacking off", ok and not (d.ipc("status") or {}).get("stacks"), str(d.ipc("status")))
         d.ipc("dismissAll")
         d.wait_for(lambda: d.active() == 0, 4)
         d.write_config(BASE_CONFIG)

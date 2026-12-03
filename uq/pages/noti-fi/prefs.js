@@ -27,6 +27,7 @@ var POPUPS = [
     { id: "popups", title: "How long and how many", icon: "window", help: "An app can ask for its own time, and a rule can set one.", rows: [
         { key: "defaultTimeout", label: "A popup stays for", kind: "seconds", hint: "0 keeps it until you close it." },
         { key: "maxVisible", label: "Popups at once, per group", kind: "number", from: 0, to: 20, step: 1, hint: "The rest wait their turn. 0 shows them all." },
+        { key: "theme.stack", label: "Stack popups from the same app", kind: "switch", hint: "They share one place with a count. Click the stack to see them all." },
         { key: "width", label: "Popup width", kind: "number", unit: "px", from: 200, to: 1200, step: 10 },
         { key: "defaultZone", label: "Group for anything no rule places", kind: "group" }
     ] },

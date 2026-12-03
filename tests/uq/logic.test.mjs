@@ -190,7 +190,7 @@ test("config_keys: the page, the manifest and the CLI agree on every setting", (
 test("config_is_parsed_per_type: a key with the wrong type or an unknown key is dropped", () => {
   const c = plain(logic.parseConfig(ok(fixture("config.json"))));
   assert.equal(c.ok, true);
-  assert.equal(Object.keys(c.byKey).length, 36);
+  assert.equal(Object.keys(c.byKey).length, 37);
   assert.deepEqual(c.byKey.maxVisible, { key: "maxVisible", type: "number", value: 7, set: true, default: 5, choices: [], label: "" });
   assert.equal(c.byKey["zones.system.anchor"].label, "System");
   assert.equal(c.byKey["center.anchor"].choices.includes("top-left"), true);

@@ -187,6 +187,13 @@
       ]
     },
     {
+      "key": "theme.stack",
+      "type": "bool",
+      "default": true,
+      "value": true,
+      "set": false
+    },
+    {
       "key": "theme.pillExpand",
       "type": "text",
       "default": "hover",

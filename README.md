@@ -229,6 +229,9 @@ notify update --payload notifd   # deploy the checkout's daemon files instead of
   title, **View** and a close button. It opens into the full card when the pointer rests on it (`"pillExpand": "hover"`, the default;
   a click closes the notification) or when it is clicked (`"pillExpand": "click"`; the pill's close button closes it, and
   **Show less** on the card makes it a pill again). `notify config set theme.popupStyle pill`.
+- **Stacks:** popups from the same app, site or kind of notification (or the same group) share one place with a count;
+  click to open the stack. On by default: `notify config set theme.stack off` (or `"theme": {"stack": false}`) gives every
+  notification its own place, and `"stack": false` on a rule or a group does that for those notifications only.
 - **Spacing, text and motion:** `"theme": {"density": "compact"}` uses a smaller icon and less room around the text;
   `"bodyLines": 2` shows at most two lines of a notification's text (0 to 10, default 4; 0 shows the title only);
   `"motion": "fade"` fades a popup in instead of sliding it (`"none"` shows it at once).
