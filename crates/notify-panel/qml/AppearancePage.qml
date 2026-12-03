@@ -170,6 +170,7 @@ Kirigami.Page {
                         onPicked: v => page.model.settingSet("theme.popupStyle", v)
                     }
                     Toggle { Kirigami.FormData.label: "Stack:"; text: "popups from the same app into one, with a count"; path: "theme.stack" }
+                    Toggle { text: "open a stack of pills as full cards"; path: "theme.stackOpenPills"; enabled: page.vals["theme.popupStyle"] === "pill" }
                     Segmented {
                         Kirigami.FormData.label: "A pill opens on:"
                         accessibleName: "What opens a pill into its full card"

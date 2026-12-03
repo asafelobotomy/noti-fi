@@ -234,6 +234,9 @@ pub fn lint_config(cfg: &Value) -> Vec<String> {
         if !th.get("pillExpand").is_none_or(|v| v.as_str().is_some_and(|s| ["hover", "click"].contains(&s))) {
             errs.push("theme.pillExpand must be hover or click".into());
         }
+        if !th.get("stackOpenPills").is_none_or(Value::is_boolean) {
+            errs.push("theme.stackOpenPills must be true or false".into());
+        }
         if !th.get("density").is_none_or(|v| v.as_str().is_some_and(|s| ["comfortable", "compact"].contains(&s))) {
             errs.push("theme.density must be comfortable or compact".into());
         }

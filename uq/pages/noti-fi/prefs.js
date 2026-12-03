@@ -42,6 +42,7 @@ var APPEARANCE = [
     { id: "shape", title: "Shape and layout", icon: "view-list-details", help: "A pill is one slim line: the icon, the app, the title, View and a close button. It opens into the full card.", rows: [
         { key: "theme.popupStyle", label: "Show popups as", kind: "choice", labels: { card: "Full cards", pill: "Slim pills" } },
         { key: "theme.pillExpand", label: "A pill opens", kind: "choice", labels: { hover: "When the pointer rests on it", click: "When you click it" }, needs: { key: "theme.popupStyle", value: "pill" } },
+        { key: "theme.stackOpenPills", label: "Open a stack of pills as full cards", kind: "switch", hint: "When you open a stack, its pills show their full cards. Open all and Pills on the stack switch between the two.", needs: { key: "theme.popupStyle", value: "pill" } },
         { key: "theme.density", label: "Spacing", kind: "choice", labels: { comfortable: "Comfortable", compact: "Compact" }, hint: "Compact uses a smaller icon and less room around the text." },
         { key: "theme.bodyLines", label: "Lines of text", kind: "number", from: 0, to: 10, step: 1, hint: "How much of a notification's text a popup shows. 0 shows the title only." }
     ] },

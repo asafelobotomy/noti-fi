@@ -12,7 +12,7 @@ var PREF_KEYS = [
     "dnd.allowCritical", "history.limit", "history.persist", "sound.enabled", "sound.defaultName",
     "autoDnd.fullscreen", "autoDnd.screenShare",
     "theme.card", "theme.border", "theme.text", "theme.subtext", "theme.button", "theme.buttonHover", "theme.opacity",
-    "theme.fontFamily", "theme.fontSize", "theme.timerStyle", "theme.popupStyle", "theme.stack", "theme.pillExpand", "theme.density", "theme.bodyLines",
+    "theme.fontFamily", "theme.fontSize", "theme.timerStyle", "theme.popupStyle", "theme.stack", "theme.stackOpenPills", "theme.pillExpand", "theme.density", "theme.bodyLines",
     "theme.motion", "theme.radius", "theme.tokens",
     "transfer.chart", "center.anchor", "center.keep"
 ];

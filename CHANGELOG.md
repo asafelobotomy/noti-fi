@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.26.0
+
+- **A stack is one pile.** A collapsed stack shows the edges of up to three cards behind its front popup, and a count with a plus ("4+"). It works the same for full cards and for slim pills.
+- **An X closes the whole stack, unread.** The X on a collapsed stack (on a pill, its close button) closes every notification in it at once and leaves them unread in the notification list. **Clear all** on an opened stack does the same.
+- **An opened stack shows its newest five.** Clicking a stack opens it as a list of its five newest notifications (it used to follow "Popups at once"); the mouse wheel scrolls through the rest, and the header says which ones are in view.
+- **Open all for stacks of pills.** When popups are pills, an opened stack's header has **Open all**, which shows every pill in it as its full card, and **Pills** to go back. A new setting, "Open a stack of pills as full cards" (`theme.stackOpenPills`, off by default), makes an opened stack start with full cards. It is under Appearance › Shape and layout in uQ Settings, on the panel's Appearance page and in `notify config`.
+- `notify` control: the `stack` call takes `full` (Open all / Pills), and `clear` leaves the notifications unread.
+
 ## 0.25.1
 
 - **No more Python.** Screen-share detection for automatic Do Not Disturb (on Plasma) is now `notify share-watch`, built into noti-fi, instead of a Python script, so the package no longer needs `python`. It works the same way: it follows `pw-dump --monitor` and reports the programs reading KWin's screen captures as they start and stop.

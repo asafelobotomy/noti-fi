@@ -126,15 +126,15 @@ Variants {
                     readonly property real headH: head ? 20 : 0
                     readonly property bool stackFirst: expanded && shown && !leaving && sinfo.idx === sinfo.offset
                     readonly property real stackHeaderH: stackFirst ? 26 : 0
-                    readonly property real shadowH: stacked && !expanded && shown ? 12 : 0
+                    readonly property real shadowH: stacked && !expanded && shown ? 5 * Math.min(3, sinfo.count - 1) + 2 : 0
                     readonly property alias popupItem: popup
                     // A pill (popupStyle "pill") is the popup drawn as one slim line; `open` shows its full card instead. See PillSlot.qml.
                     readonly property bool slim: popupStyle === "pill"
-                    readonly property bool compact: slim && !pillState.open
+                    readonly property bool compact: slim && !pillState.shownOpen
                     readonly property real bodyH: pillState.height
                     PillSlot {
                         id: pillState
-                        slim: slot.slim; live: slot.shown && !slot.leaving
+                        slim: slot.slim; live: slot.shown && !slot.leaving; forced: slot.sinfo.full === true
                         byClick: root.cfg.theme.pillExpand === "click"
                         hovered: slot.pointerOn; busy: popup.busy || popup.pinned
                         pillHeight: pillLoader.item ? pillLoader.item.implicitHeight : 0; cardHeight: popup.implicitHeight
@@ -170,62 +170,8 @@ Variants {
                         font.family: slot.fontFamily
                     }
 
-                    // two faint cards behind a collapsed stack, so it reads as a pile
-                    Repeater {
-                        model: slot.stacked && !slot.expanded && slot.shown ? 2 : 0
-                        delegate: Rectangle {
-                            required property int index
-                            x: popup.x + 7 * (index + 1)
-                            y: popup.y + slot.bodyH - 2 + 6 * index
-                            width: popup.width - 14 * (index + 1)
-                            height: 10
-                            radius: Math.min(height / 2, Math.max(0, (root.cfg.theme.radius ?? 12) - 2))
-                            color: root.cfg.theme.card
-                            opacity: 0.75 - 0.25 * index
-                            border.width: 1
-                            border.color: root.cfg.theme.border
-                            z: -1 - index
-                        }
-                    }
-
-                    // header of an expanded stack: how many, which ones are in view, collapse and clear
-                    Rectangle {
-                        visible: slot.stackFirst
-                        x: popup.x
-                        y: slot.headH
-                        width: popup.width
-                        height: 22
-                        radius: Math.min(height / 2, Math.max(0, (root.cfg.theme.radius ?? 12) - 2))
-                        color: root.cfg.theme.button
-                        border.width: 1
-                        border.color: root.cfg.theme.border
-                        Text {
-                            anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                            text: slot.sinfo.count + " notifications" + (slot.sinfo.count > slot.sinfo.listMax ? "  ·  showing " + (slot.sinfo.offset + 1) + "–" + Math.min(slot.sinfo.count, slot.sinfo.offset + slot.sinfo.listMax) + ", scroll for more" : "")
-                            color: root.cfg.theme.subtext
-                            font.pixelSize: 11
-                            font.family: slot.fontFamily
-                        }
-                        Text {
-                            id: clearTxt
-                            anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                            text: "Clear all"
-                            color: win.zone.accent ?? root.cfg.theme.text
-                            font.pixelSize: 11
-                            font.weight: Font.DemiBold
-                            font.family: slot.fontFamily
-                            TapHandler { onTapped: root.layout.dismissStack(slot.zone, slot.stackKey) }
-                        }
-                        Text {
-                            anchors { right: clearTxt.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                            text: "Collapse"
-                            color: win.zone.accent ?? root.cfg.theme.text
-                            font.pixelSize: 11
-                            font.weight: Font.DemiBold
-                            font.family: slot.fontFamily
-                            TapHandler { onTapped: root.layout.toggleStack(slot.zone, slot.stackKey) }
-                        }
-                    }
+                    // the edges of the cards behind a collapsed stack, and the header of an opened one (see StackPile.qml)
+                    StackPile { place: slot; front: popup; daemon: root; zoneWin: win }
                     // the mouse wheel over an expanded stack scrolls through its notifications
                     WheelHandler {
                         enabled: slot.expanded
@@ -264,7 +210,7 @@ Variants {
                         Behavior on opacity { enabled: slot.slim; NumberAnimation { duration: slot.compact ? pillState.fast : pillState.base; easing.type: slot.compact ? Easing.InCubic : Easing.OutCubic } }
                         Behavior on scale { enabled: slot.slim; NumberAnimation { duration: slot.compact ? pillState.fast : pillState.base; easing.type: slot.compact ? Easing.InCubic : Easing.OutCubic } }
                         held: slot.slim && slot.pointerOn
-                        collapsible: slot.slim && pillState.byClick
+                        collapsible: slot.slim && pillState.byClick && !pillState.forced
                         onCollapse: pillState.open = false
                         width: slot.userWidth > 0 ? slot.userWidth : slot.cardWidth
                         x: win.atRight ? stack.width - width : (win.atCenter ? (stack.width - width) / 2 : 0)
@@ -295,6 +241,7 @@ Variants {
                         stackCount: slot.stacked ? slot.sinfo.count : 1
                         stackExpanded: slot.expanded
                         onStackToggled: root.layout.toggleStack(slot.zone, slot.stackKey)
+                        onStackClosed: root.layout.dismissStack(slot.zone, slot.stackKey)
                         onDismissed: { const n = root.byId[slot.nid]; if (n && !slot.leaving) n.dismiss() }
                         onActionRan: root.focusApp.raise(root.byId[slot.nid])
                         hasIcon: name => Quickshell.iconPath(name, true) !== ""

@@ -11,6 +11,7 @@ Item {
     property int dismissed: 0
     property int viewed: 0
     property int stackToggled: 0
+    property int stackClosed: 0
     property int expanded: 0
 
     Component {
@@ -26,6 +27,7 @@ Item {
                 onDismissed: host.dismissed++
                 onViewed: host.viewed++
                 onStackToggled: host.stackToggled++
+                onStackClosed: host.stackClosed++
             }
             Pill {
                 id: pill
@@ -46,9 +48,9 @@ Item {
         function press(button) { const c = p.pill.mapFromItem(button, button.width / 2, button.height / 2); mouseClick(p.pill, c.x, c.y) }
 
         function init() {
-            host.dismissed = 0; host.viewed = 0; host.stackToggled = 0; host.expanded = 0
+            host.dismissed = 0; host.viewed = 0; host.stackToggled = 0; host.stackClosed = 0; host.expanded = 0
             p = createTemporaryObject(pair, host)
-            slot.byClick = false; slot.busy = false; slot.hovered = false; slot.open = false
+            slot.byClick = false; slot.busy = false; slot.hovered = false; slot.open = false; slot.forced = false
             wait(300)                       // the slide-in
         }
 
@@ -141,6 +143,24 @@ Item {
             slot.hovered = false
             wait(600)
             verify(slot.open, "only Show less closes it")
+        }
+        function test_the_close_button_of_a_collapsed_stack_closes_the_stack() {
+            p.card.stackCount = 3
+            press(p.pill.closeButton)
+            compare(host.stackClosed, 1)
+            compare(host.dismissed, 0)
+            p.card.stackExpanded = true          // in an opened stack it closes just this one
+            press(p.pill.closeButton)
+            compare(host.stackClosed, 1)
+            compare(host.dismissed, 1)
+        }
+        function test_slot_an_opened_stack_can_show_full_cards() {
+            tryCompare(slot, "height", 36, 1000)
+            slot.forced = true
+            verify(slot.shownOpen)
+            tryCompare(slot, "height", 120, 1000)
+            slot.forced = false
+            tryCompare(slot, "height", 36, 1000)
         }
         function test_slot_a_full_card_is_never_a_pill() {
             slot.slim = false

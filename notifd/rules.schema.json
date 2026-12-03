@@ -164,6 +164,10 @@
           "type": "boolean",
           "description": "Stack popups of the same app/site/kind (or group) into one place with a count; click to expand (default true). A rule or a group can set its own."
         },
+        "stackOpenPills": {
+          "type": "boolean",
+          "description": "When a stack of pills is opened, show their full cards instead of the pills (default false). The stack's header switches between the two."
+        },
         "pillExpand": {
           "type": "string",
           "enum": ["hover", "click"],

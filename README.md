@@ -232,6 +232,8 @@ notify update --payload notifd   # deploy the checkout's daemon files instead of
 - **Stacks:** popups from the same app, site or kind of notification (or the same group) share one place with a count;
   click to open the stack. On by default: `notify config set theme.stack off` (or `"theme": {"stack": false}`) gives every
   notification its own place, and `"stack": false` on a rule or a group does that for those notifications only.
+  A collapsed stack shows the cards behind it and a count ("4+"); its X closes them all and leaves them unread. Opened, it lists
+  the newest five (scroll for the rest); with pills, **Open all** shows their full cards (`"theme": {"stackOpenPills": true}` starts that way).
 - **Spacing, text and motion:** `"theme": {"density": "compact"}` uses a smaller icon and less room around the text;
   `"bodyLines": 2` shows at most two lines of a notification's text (0 to 10, default 4; 0 shows the title only);
   `"motion": "fade"` fades a popup in instead of sliding it (`"none"` shows it at once).

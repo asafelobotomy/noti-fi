@@ -86,7 +86,7 @@ keywords = ["sound", "beep", "chime", "mute sound"]
 [[setting]]
 id = "shape"
 label = "Shape and layout"
-keywords = ["pill", "slim", "compact", "card", "expand", "hover", "click", "small", "spacing", "density", "lines", "text"]
+keywords = ["pill", "slim", "compact", "card", "expand", "hover", "click", "small", "spacing", "density", "lines", "text", "stack", "open all"]
 
 [[setting]]
 id = "motion"
@@ -231,7 +231,7 @@ argv = ["/usr/bin/notify", "config", "set"]
 output = "text"
 timeout_ms = 8000
 args = [
-  { name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.(allowCritical)|history\\.(limit|persist)|sound\\.(enabled|defaultName)|autoDnd\\.(fullscreen|screenShare)|theme\\.(card|border|text|subtext|button|buttonHover|opacity|fontFamily|fontSize|timerStyle|popupStyle|stack|pillExpand|density|bodyLines|motion|radius|tokens)|transfer\\.(chart)|center\\.(anchor|keep)|zones\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,39}\\.anchor)$" },
+  { name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.(allowCritical)|history\\.(limit|persist)|sound\\.(enabled|defaultName)|autoDnd\\.(fullscreen|screenShare)|theme\\.(card|border|text|subtext|button|buttonHover|opacity|fontFamily|fontSize|timerStyle|popupStyle|stack|stackOpenPills|pillExpand|density|bodyLines|motion|radius|tokens)|transfer\\.(chart)|center\\.(anchor|keep)|zones\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,39}\\.anchor)$" },
   { name = "value", pattern = "^[A-Za-z0-9#.]([A-Za-z0-9#.,_ -]{0,98}[A-Za-z0-9#.,_-])?$" },
 ]
 
@@ -241,7 +241,7 @@ id = "config-reset"
 argv = ["/usr/bin/notify", "config", "reset"]
 output = "text"
 timeout_ms = 8000
-args = [{ name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.(allowCritical)|history\\.(limit|persist)|sound\\.(enabled|defaultName)|autoDnd\\.(fullscreen|screenShare)|theme\\.(card|border|text|subtext|button|buttonHover|opacity|fontFamily|fontSize|timerStyle|popupStyle|stack|pillExpand|density|bodyLines|motion|radius|tokens)|transfer\\.(chart)|center\\.(anchor|keep))$" }]
+args = [{ name = "key", pattern = "^(screen|defaultZone|defaultTimeout|maxVisible|width|margin|spacing|dnd\\.(allowCritical)|history\\.(limit|persist)|sound\\.(enabled|defaultName)|autoDnd\\.(fullscreen|screenShare)|theme\\.(card|border|text|subtext|button|buttonHover|opacity|fontFamily|fontSize|timerStyle|popupStyle|stack|stackOpenPills|pillExpand|density|bodyLines|motion|radius|tokens)|transfer\\.(chart)|center\\.(anchor|keep))$" }]
 
 # Real sample popups in every group for a few seconds, drawn with the settings as they are. Nothing goes to the history.
 [[command]]

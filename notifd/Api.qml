@@ -122,14 +122,16 @@ Scope {
         s.scheduleState()
         return status()
     }
-    // action: toggle (expand or collapse), clear (dismiss every notification in the stack) or scroll (delta lines)
+    // action: toggle (expand or collapse), clear (close every notification in the stack, leaving them unread), scroll (delta lines)
+    // or full (an opened stack of pills: show their full cards, or the pills again)
     function stack(zone, key, action, delta) {
         const s = api.shell
         if (!(zone in s.cfg.zones)) fail("bad_params", "unknown zone '" + zone + "'")
         if (action === "toggle") s.layout.toggleStack(zone, key)
         else if (action === "clear") s.layout.dismissStack(zone, key)
         else if (action === "scroll") s.layout.scrollStack(zone, key, Number(delta) || 0)
-        else fail("bad_params", "action must be toggle, clear or scroll")
+        else if (action === "full") s.layout.toggleFull(zone, key)
+        else fail("bad_params", "action must be toggle, clear, scroll or full")
         return status()
     }
     function samples(nid) { return api.shell.transfers.copyOf(nid) }

@@ -11,6 +11,7 @@ Item {
     property int viewed: 0
     property int pinToggled: 0
     property int stackToggled: 0
+    property int stackClosed: 0
     property real lastWidth: 0
 
     Component {
@@ -23,6 +24,7 @@ Item {
             onViewed: host.viewed++
             onPinToggled: host.pinToggled++
             onStackToggled: host.stackToggled++
+            onStackClosed: host.stackClosed++
             onResized: w => host.lastWidth = w
         }
     }
@@ -34,7 +36,7 @@ Item {
         property var card: null
 
         function init() {
-            host.dismissed = 0; host.viewed = 0; host.pinToggled = 0; host.stackToggled = 0; host.lastWidth = 0
+            host.dismissed = 0; host.viewed = 0; host.pinToggled = 0; host.stackToggled = 0; host.stackClosed = 0; host.lastWidth = 0
             card = createTemporaryObject(cardComp, host)
             wait(300)                       // the slide-in
         }
@@ -88,6 +90,21 @@ Item {
             card.stackExpanded = true
             mouseClick(card, 200, 100)
             compare(host.dismissed, 1)
+        }
+
+        function test_the_x_of_a_collapsed_stack_closes_the_stack() {
+            const x = findChild(card, "stackClose")
+            verify(x && !x.visible, "no X on a single popup")
+            card.stackCount = 4
+            verify(x.visible)
+            const c = card.mapFromItem(x, x.width / 2, x.height / 2)
+            mouseMove(card, c.x, c.y)       // hover first, as a pointer would
+            mouseClick(card, c.x, c.y)
+            compare(host.stackClosed, 1)
+            compare(host.stackToggled, 0)
+            compare(host.dismissed, 0)
+            card.stackExpanded = true
+            verify(!x.visible, "an opened stack has its count and Clear all in the header")
         }
 
         function test_pin_pill_toggles_without_dismissing() {
