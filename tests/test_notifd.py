@@ -224,8 +224,8 @@ def test_replace_refreshes_timer(d):
 
 
 def test_visible_cap(d):
-    for i in range(7):
-        d.send(f"burst {i}", t=0)
+    for i in range(7):    # seven apps: one app's popups would stack into one place (theme.stack is on by default)
+        d.send(f"burst {i}", app=f"Burst{i}", t=0)
     st = d.wait_for(lambda: (s := d.ipc("status")) and s["perZone"].get("personal") == 7 and s) or {}
     check("at most maxVisible popups are shown per zone", st.get("active") == 3, str(st))
     check("the rest are queued, not lost", st.get("queued") == 4, str(st))
