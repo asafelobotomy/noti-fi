@@ -169,6 +169,10 @@ pub fn serve(payload: &Path, qs: &Path) -> Result<()> {
 
     let mut cmd = Command::new(qs);
     cmd.arg("-p").arg(payload).env("DBUS_SESSION_BUS_ADDRESS", &bus.address).env("NOTIFD_BEHIND_PROXY", "1");
+    // the daemon runs helpers from this same `notify` (`notify share-watch`), not whichever one is first on PATH
+    if let Ok(me) = std::env::current_exe() {
+        cmd.env("NOTIFI_BIN", me);
+    }
     if let Some(a) = a11y_address(&session) {
         cmd.env("AT_SPI_BUS_ADDRESS", a);
     }

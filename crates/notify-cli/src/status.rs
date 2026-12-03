@@ -128,7 +128,6 @@ pub fn doctor(ctx: &Ctx) -> anyhow::Result<bool> {
         ("qs", "Quickshell runs the daemon"),
         ("dbus-daemon", "the daemon's private bus"),
         ("pw-dump", "screen-share detection (pipewire)"),
-        ("python3", "screen-share detection"),
         ("busctl", "inspect D-Bus ownership"),
         ("notify-send", "send test notifications"),
         ("systemctl", "manage the service"),

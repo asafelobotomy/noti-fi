@@ -28,7 +28,7 @@ Since 0.8.2 the panel runs on any Qt 6 (earlier releases only ran on the Qt they
 cd packaging && makepkg -si     # builds noti-fi against your installed Qt (about 8 minutes)
 ```
 
-Needs at run time: `quickshell`, `qt6-declarative`, `kirigami`, `qqc2-desktop-style`, `dbus` (`notify serve` runs a private bus), `pipewire` (`pw-dump`) and `python` (screen-share detection); `qt6-multimedia` is optional, for audio/video players.
+Needs at run time: `quickshell`, `qt6-declarative`, `kirigami`, `qqc2-desktop-style`, `dbus` (`notify serve` runs a private bus) and `pipewire` (`pw-dump`) and `python` (screen-share detection); `qt6-multimedia` is optional, for audio/video players.
 
 ## Updating
 

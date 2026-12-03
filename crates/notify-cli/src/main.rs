@@ -15,6 +15,7 @@ mod out;
 mod paths;
 mod payload;
 mod settings;
+mod share_watch;
 mod status;
 mod sys;
 mod units;
@@ -117,6 +118,7 @@ fn run(cli: Cli) -> Result<bool> {
         Cmd::Jobs => notify_jobs::run()?,
         Cmd::Selftest => dev::selftest()?,
         Cmd::Serve => daemon::serve(&ctx)?,
+        Cmd::ShareWatch => share_watch::run()?,
     }
     Ok(true)
 }
