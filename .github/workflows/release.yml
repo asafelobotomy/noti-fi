@@ -100,3 +100,13 @@ jobs:
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "noti-fi $TAG" --generate-notes \
             --notes "Install: extract the archive and run ./install.sh (into ~/.local), then notify takeover --dry-run. Runtime needs: quickshell, qt6-declarative, kirigami, qqc2-desktop-style, dbus, pipewire, python. Verify with the .sha256 file." \
             ./*.tar.gz ./*.sha256
+
+  # noti-fi-bin: this release prebuilt for the AUR, from the `aur` artifact (aur-bin.yml).
+  bin:
+    needs: [build, publish]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/aur-bin.yml
+    with:
+      tag: ${{ github.event.inputs.tag || github.ref_name }}
+      artifact: aur
