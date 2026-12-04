@@ -9,15 +9,21 @@ Item {
     property string styles: "none"
     property color color: "#60a5fa"
     property real cornerRadius: 12
+    // where the footer line sits: a card has room under its text, a pill has none, so there it lies on the bottom edge
+    property real lineInset: 14
+    property real lineBottom: 4
+    property real lineHeight: 3
     readonly property bool hasLine: styles.indexOf("line") >= 0
     readonly property bool hasFrame: styles.indexOf("frame") >= 0
 
+    readonly property alias line: footLine
     Rectangle {
+        id: footLine
         visible: root.hasLine
-        anchors { left: parent.left; bottom: parent.bottom; leftMargin: 14; bottomMargin: 4 }
-        width: Math.max(0, (parent.width - 28) * root.fraction)
-        height: 3
-        radius: 1.5
+        anchors { left: parent.left; bottom: parent.bottom; leftMargin: root.lineInset; bottomMargin: root.lineBottom }
+        width: Math.max(0, (parent.width - 2 * root.lineInset) * root.fraction)
+        height: root.lineHeight
+        radius: height / 2
         color: root.color
     }
 

@@ -162,6 +162,18 @@ Item {
             slot.forced = false
             tryCompare(slot, "height", 36, 1000)
         }
+        // the countdown line lies on the pill's bottom edge: higher up it read as an underline under the words
+        function test_the_countdown_line_keeps_clear_of_the_text() {
+            p.card.timerStyle = "line"; p.card.timeoutMs = 6000
+            const line = p.pill.timer.line
+            verify(line.visible)
+            const top = line.mapToItem(p.pill, 0, 0).y
+            verify(top + line.height <= p.pill.height - p.pill.border.width + 0.01, "inside the border: " + top)
+            verify(top >= p.pill.height - 4, "on the bottom edge: " + top)
+            verify(line.x >= p.pill.radius - 0.01, "clear of the round end: " + line.x)
+            // room between the words and the line
+            verify(top - (p.pill.height + p.card.fontSize * 1.4) / 2 >= 4, "gap under the text: " + top)
+        }
         function test_slot_a_full_card_is_never_a_pill() {
             slot.slim = false
             tryCompare(slot, "height", 120, 1000)

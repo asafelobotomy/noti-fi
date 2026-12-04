@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.1
+
+- **The countdown line no longer underlines a pill's text.** With popups as pills and the time left shown as a line, the line was drawn 4 px above the pill's bottom edge, straight under the words, where it looked like an underline. It now lies on the pill's bottom edge, a little thinner, and runs between the round ends. A download's progress line on a pill sits in the same place. Full cards are unchanged.
+
 ## 0.26.0
 
 - **A stack is one pile.** A collapsed stack shows the edges of up to three cards behind its front popup, and a count with a plus ("4+"). It works the same for full cards and for slim pills.
