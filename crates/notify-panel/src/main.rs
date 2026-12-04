@@ -10,8 +10,33 @@ use notify_panel_core::shell::{self, Claim};
 
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QQuickStyle, QString, QUrl};
 
+const HELP: &str = "Usage: notify-panel [OPTION]...
+
+noti-fi's settings window (the `notify` command does the same from a terminal).
+
+  --page=NAME     open on a page (overview, history, ...)
+  --background    start hidden in the tray
+  --quit-after=N  quit after N seconds
+  --report        print a JSON summary on exit
+  -V, --version   print the version
+  -h, --help      print this help
+";
+
+/// `--version` and `--help` answer on the terminal, before anything needs a display.
+fn answer_version_or_help() {
+    for a in std::env::args_os().skip(1) {
+        match a.to_str() {
+            Some("--version" | "-V") => println!("notify-panel {}", env!("CARGO_PKG_VERSION")),
+            Some("--help" | "-h") => print!("{HELP}"),
+            _ => continue,
+        }
+        std::process::exit(0);
+    }
+}
+
 fn main() {
     notify_diag::init("notify-panel", "warn");
+    answer_version_or_help();
     // only one panel: a second launch asks the first to come forward (from the tray, the launcher, or login) and exits
     match shell::instance_socket().map(|s| shell::claim_instance(&s)) {
         Some(Ok(Claim::Other)) => return,
