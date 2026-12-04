@@ -93,5 +93,6 @@ fn main() {
         .files(["src/model.rs", "src/theme.rs"])
         .cpp_file("cpp/theme.cpp")
         .cpp_file("cpp/uqkdetheme.cpp")
+        .cpp_file("cpp/uqwheel_quick.cpp")
         .build();
 }

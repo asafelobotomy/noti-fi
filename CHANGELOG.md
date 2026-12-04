@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.2
+
+- **The mouse wheel only scrolls.** In the panel, scrolling a page with the pointer passing over a drop-down box, slider or number box changed that setting. The wheel now scrolls the page and never changes a control (uQ's `uq-wheel` kit, pinned in `uq/native.toml`). An open drop-down list still scrolls. The Notifications page in uQ Settings gets the same fix with uQ 0.3.65.
+
 ## 0.26.1
 
 - **The countdown line no longer underlines a pill's text.** With popups as pills and the time left shown as a line, the line was drawn 4 px above the pill's bottom edge, straight under the words, where it looked like an underline. It now lies on the pill's bottom edge, a little thinner, and runs between the round ends. A download's progress line on a pill sits in the same place. Full cards are unchanged.

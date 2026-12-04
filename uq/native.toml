@@ -21,3 +21,7 @@ files = ["crates/notify-fs/src/uq_fs.rs"]
 [uq-pagetest]
 version = "1.0.0"
 dir = "tests/uq"
+
+[uq-wheel]
+version = "1.0.0"
+files = ["crates/notify-panel/cpp/uqwheel.h", "crates/notify-panel/cpp/uqwheel_quick.cpp"]
