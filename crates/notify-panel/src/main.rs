@@ -31,6 +31,8 @@ fn main() {
 
     // under uQ, follow its theme live (colours, icons, font); elsewhere nothing changes
     theme::ffi::notifi_follow_uq_theme();
+    // scrolling a page never changes the settings the pointer passes over
+    theme::ffi::uqwheel_guard_quick();
 
     let mut engine = QQmlApplicationEngine::new();
     if let Some(mut engine) = engine.as_mut() {
