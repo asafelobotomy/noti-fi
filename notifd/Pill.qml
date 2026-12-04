@@ -33,7 +33,6 @@ Rectangle {
     border.color: card.pinned ? card.accent : (hover.hovered ? Qt.lighter(card.accent, 1.2) : Qt.rgba(card.cBorder.r, card.cBorder.g, card.cBorder.b, card.cBorder.a * Math.max(card.bgOpacity, 0.4)))
     Behavior on border.color { ColorAnimation { duration: 100 } }
 
-
     Accessible.role: Accessible.AlertMessage
     Accessible.name: card.notif ? ((card.notif.appName || card.notif.desktopEntry || "Notification") + (card.hideText ? "" : ": " + card.notif.summary)) : "Notification"
     HoverHandler { id: hover }
@@ -52,18 +51,22 @@ Rectangle {
         else pill.card.dismissed()
     } }
 
+    readonly property alias timer: timerMarks
     TimerIndicators {
+        id: timerMarks
         anchors.fill: parent
         visible: pill.card.showTimer
         fraction: pill.card.remaining
         styles: pill.card.progress >= 0 ? pill.card.timerStyle.replace("line", "") : pill.card.timerStyle   // the foot of the pill is the progress line's
         color: pill.card.accent
         cornerRadius: pill.radius
+        // on the pill's bottom edge, clear of the text (4 px up it read as an underline under the words)
+        lineInset: pill.radius; lineBottom: pill.border.width; lineHeight: 2
     }
     // a notification with a "value" hint: its progress along the foot of the pill
     Rectangle {
         visible: pill.card.progress >= 0
-        anchors { left: parent.left; bottom: parent.bottom; leftMargin: pill.radius; bottomMargin: 3 }
+        anchors { left: parent.left; bottom: parent.bottom; leftMargin: pill.radius; bottomMargin: pill.border.width }
         width: Math.max(0, parent.width - 2 * pill.radius) * Math.max(0, pill.card.progress) / 100
         height: 2; radius: 1; color: pill.card.accent
         Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
