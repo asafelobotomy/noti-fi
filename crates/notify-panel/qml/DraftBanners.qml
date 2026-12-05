@@ -20,6 +20,7 @@ ColumnLayout {
         visible: root.model !== undefined && root.model !== null && !root.model.draftValid && !root.model.checking && root.model.draftError !== ""
         type: Kirigami.MessageType.Error
         text: root.model ? "Cannot save: " + root.model.draftError : ""
+        actions: [UqCopyAction { copyText: root.model && root.model.draftError !== "" ? "Cannot save: " + root.model.draftError : "" }]
         showCloseButton: false
     }
     Kirigami.InlineMessage {

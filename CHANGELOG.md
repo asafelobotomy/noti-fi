@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.4
+
+- Errors, codes and ids have a Copy to clipboard icon beside them that copies exactly what they say (uQ's uq-copy kit).
+
 ## 0.26.3
 
 - `notify-panel --version` and `--help` answer on the terminal. Without a display they used to abort before printing anything.

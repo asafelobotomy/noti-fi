@@ -156,6 +156,7 @@ Kirigami.Page {
             visible: page.model !== undefined && page.model !== null && !page.model.draftValid && !page.model.checking && page.model.draftError !== ""
             type: Kirigami.MessageType.Error
             text: page.model ? "Cannot save: " + page.model.draftError : ""
+            actions: [UqCopyAction { copyText: page.model && page.model.draftError !== "" ? "Cannot save: " + page.model.draftError : "" }]
             showCloseButton: false
         }
         Kirigami.InlineMessage {

@@ -38,6 +38,7 @@ Kirigami.ScrollablePage {
             visible: page.model !== undefined && page.model !== null && page.model.state !== "connected" && page.model.state !== "connecting"
             type: page.model && page.model.state === "lost" ? Kirigami.MessageType.Warning : Kirigami.MessageType.Error
             text: page.model ? page.model.stateMessage : ""
+            actions: [UqCopyAction { copyText: page.model ? page.model.stateMessage : "" }]
             showCloseButton: false
         }
 

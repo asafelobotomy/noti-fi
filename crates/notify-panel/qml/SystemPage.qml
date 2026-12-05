@@ -72,12 +72,16 @@ Kirigami.ScrollablePage {
                 Accessible.name: "Check again"
             }
         }
-        QQC2.Label {
+        RowLayout {
             visible: (page.sys.error ?? "") !== ""
-            text: page.sys.error ?? ""
-            color: Kirigami.Theme.negativeTextColor
-            wrapMode: Text.Wrap
             Layout.fillWidth: true
+            QQC2.Label {
+                text: page.sys.error ?? ""
+                color: Kirigami.Theme.negativeTextColor
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            CopyButton { copyText: page.sys.error ?? "" }
         }
         Repeater {
             model: page.checks
@@ -97,6 +101,10 @@ Kirigami.ScrollablePage {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                     Accessible.name: modelData.level + ", " + modelData.group + ": " + modelData.message
+                }
+                CopyButton {
+                    copyText: modelData.level === "fail" || modelData.level === "error"
+                        ? modelData.group + ": " + modelData.message : ""
                 }
             }
         }
