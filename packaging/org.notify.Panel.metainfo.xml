@@ -16,6 +16,9 @@
   <categories><category>Settings</category></categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.26.5" date="2026-12-05">
+      <description><p>View on a Telegram notification finds Telegram again (desktop ids that end in .desktop).</p></description>
+    </release>
     <release version="0.26.4" date="2026-12-05">
       <description><p>Errors, codes and ids have a Copy to clipboard icon beside them that copies exactly what they say (uQ's uq-copy kit).</p></description>
     </release>
