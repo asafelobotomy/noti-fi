@@ -105,6 +105,9 @@ Kirigami.ScrollablePage {
                     : page.model.updateState === "installing" ? "Downloading and installing…"
                     : page.model.updateMessage !== "" ? page.model.updateMessage : "Not checked yet. Nothing is contacted until you ask."
             }
+            CopyButton {
+                copyText: page.model && page.model.updateState === "error" ? page.model.updateMessage : ""
+            }
         }
         RowLayout {
             Kirigami.FormData.label: ""

@@ -25,3 +25,7 @@ dir = "tests/uq"
 [uq-wheel]
 version = "1.0.0"
 files = ["crates/notify-panel/cpp/uqwheel.h", "crates/notify-panel/cpp/uqwheel_quick.cpp"]
+
+[uq-copy]
+version = "1.0.0"
+files = ["crates/notify-panel/qml/UqCopyAction.qml"]

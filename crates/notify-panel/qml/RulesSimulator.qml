@@ -58,12 +58,17 @@ Kirigami.FormLayout {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
-            QQC2.Label {
+            RowLayout {
                 Layout.fillWidth: true
-                wrapMode: Text.Wrap
                 visible: sim.result.error !== undefined
-                color: Kirigami.Theme.negativeTextColor
-                text: sim.result.error !== undefined ? "Cannot simulate: " + sim.result.error : ""
+                QQC2.Label {
+                    id: simError
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    color: Kirigami.Theme.negativeTextColor
+                    text: sim.result.error !== undefined ? "Cannot simulate: " + sim.result.error : ""
+                }
+                CopyButton { copyText: simError.text }
             }
             QQC2.Label { visible: sim.result.zone !== undefined; text: "Group: " + sim.result.zone + "   (" + sim.result.zoneBy + ")"; font.bold: true }
             QQC2.Label { visible: sim.result.timeout !== undefined; text: "Timeout: " + sim.result.timeout + "   (" + sim.result.timeoutBy + ")" }
