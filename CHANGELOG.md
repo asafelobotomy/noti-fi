@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.5
+
+- **View on a Telegram notification goes to Telegram.** Telegram's desktop id is `org.telegram.desktop`, which ends in `.desktop`, and noti-fi cut that off before looking the app up, so View found neither its window (class `org.telegram.desktop`) nor its launcher. Names are now tried as written and without `.desktop`.
+
 ## 0.26.4
 
 - Errors, codes and ids have a Copy to clipboard icon beside them that copies exactly what they say (uQ's uq-copy kit).

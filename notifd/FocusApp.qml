@@ -16,10 +16,17 @@ Scope {
     property var names: []          // the lowercased candidates of the request being served
     property var launch: null       // the app to start when none of its windows is found (View without a "default" action)
 
+    // A name as written and without one ".desktop": Telegram's desktop id is org.telegram.desktop, so the suffix
+    // can't simply be cut off.
+    function forms(s) {
+        const t = String(s || "").trim()
+        const bare = t.replace(/\.desktop$/i, "")
+        return t === "" ? [] : (bare !== t && bare !== "" ? [t, bare] : [t])
+    }
     // The installed app behind a notification, or null: by its desktop entry, else by its app name.
     function appOf(notif) {
         if (!notif) return null
-        return [notif.desktopEntry, notif.appName].map(s => String(s || "").replace(/\.desktop$/, "")).filter(s => s !== "")
+        return [notif.desktopEntry, notif.appName].reduce((a, s) => a.concat(forms(s)), [])
             .map(s => DesktopEntries.heuristicLookup(s)).find(e => e && !e.noDisplay) || null
     }
     // Whether View has somewhere to go when the app sent no "default" action (a preview's sample always shows the button).
@@ -33,7 +40,7 @@ Scope {
     }
 
     function norm(list) {
-        return list.map(s => String(s || "").toLowerCase().replace(/\.desktop$/, "").trim()).filter(s => s !== "")
+        return list.reduce((a, s) => a.concat(focus.forms(String(s || "").toLowerCase())), [])
     }
 
     // `notif` is a Notification (desktopEntry, appName, appIcon); `orStart` an app to start when no window of it is found.
@@ -43,7 +50,7 @@ Scope {
         const cands = focus.norm([notif.desktopEntry, notif.appName, notif.appIcon])
         if (cands.length === 0) return
         focus.names = cands
-        const entry = String(notif.desktopEntry || "").replace(/\.desktop$/, "")
+        const entry = String(notif.desktopEntry || "").trim()
         if (/^[A-Za-z0-9._-]+$/.test(entry)) { meta.command = ["sh", "-c", focus.metaScript, "sh", entry]; meta.running = true }
         else probe.running = true
     }
@@ -51,7 +58,7 @@ Scope {
     // StartupWMClass and the executable's name from the entry's .desktop file; nothing when there is none.
     readonly property string metaScript: 'for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications ' +
         '"$HOME/.local/share/flatpak/exports/share/applications" /var/lib/flatpak/exports/share/applications; do ' +
-        'f="$d/$1.desktop"; if [ -f "$f" ]; then sed -n "s/^StartupWMClass=//p" "$f" | head -n 1; ' +
+        'f="$d/$1.desktop"; case "$1" in *.desktop) [ -f "$f" ] || f="$d/$1";; esac; if [ -f "$f" ]; then sed -n "s/^StartupWMClass=//p" "$f" | head -n 1; ' +
         'sed -n "s/^Exec=\\([^ ]*\\).*/\\1/p" "$f" | head -n 1 | sed "s|.*/||"; break; fi; done'
 
     // The address of the first window whose class or initial class equals a candidate (case-insensitive; a reverse-DNS
