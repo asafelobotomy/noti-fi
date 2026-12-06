@@ -4,12 +4,13 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import "Json.js" as Json
 
-// An event sound chosen from the installed sound themes, with ▶ to hear it first. "" = the default notification sound.
+// An event sound chosen from the installed sound themes, with ▶ to hear it first. "" = chosen by the notification
+// (urgent, email, call, device, transfer, network each have their own; an ordinary one plays message-new-instant).
 RowLayout {
     id: root
     property var model                       // the panel model (sound list, playing)
     property string value: ""
-    property string unsetLabel: "Default sound"
+    property string unsetLabel: "Matches the notification"
     signal edited(string text)
     readonly property var names: Json.parse(root.model ? root.model.soundNames() : "[]", [])
     // the usual notification sounds first, then the rest

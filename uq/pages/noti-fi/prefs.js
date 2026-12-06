@@ -9,6 +9,11 @@
 //   group    one of the file's groups         screen   the first screen, the one in use, or a screen's name
 // The CLI says each setting's type, default and allowed values (`notify config show --json`); this only names them.
 
+/// The popup sounds offered: "" picks by the notification; the rest are sound names every uQ pack has.
+var SOUNDS = ["", "message-new-instant", "message-new-email", "dialog-information", "bell", "complete"];
+var SOUND_LABELS = { "": "Matches the notification", "message-new-instant": "Message", "message-new-email": "Email",
+    "dialog-information": "Information", "bell": "Bell", "complete": "Done" };
+
 var PLACES = {
     "top-left": "Top left", "top-center": "Top centre", "top-right": "Top right",
     "middle-left": "Middle left", "center": "Centre", "middle-right": "Middle right",
@@ -33,7 +38,7 @@ var POPUPS = [
     ] },
     { id: "sound", title: "Sound", icon: "audio-volume-high", help: "The sound a popup plays as it arrives.", rows: [
         { key: "sound.enabled", label: "Play a sound", kind: "switch" },
-        { key: "sound.defaultName", label: "Sound", kind: "text", hint: "A name from your sound theme, like message-new-instant. Empty plays none.", needs: { key: "sound.enabled", value: true } }
+        { key: "sound.defaultName", label: "Sound", kind: "choice", values: SOUNDS, labels: SOUND_LABELS, hint: "Matching the notification, urgent ones, emails, calls, devices and finished downloads each sound different. Which sounds play, and how loud, is in Sound › Sounds.", needs: { key: "sound.enabled", value: true } }
     ] }
 ];
 
@@ -118,6 +123,8 @@ function choiceValues(row, pref, zones) {
         out = (zones || []).map(function (z) { return z.id; });
     else if (row.kind === "screen")
         out = ["", "focused"];
+    else if (row.values)
+        out = row.values.slice();
     else if (pref)
         out = pref.choices.slice();
     if (pref && typeof pref.value === "string" && out.indexOf(pref.value) < 0)

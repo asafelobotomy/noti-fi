@@ -78,7 +78,7 @@
         "defaultName": {
           "type": "string",
           "pattern": "^[A-Za-z0-9._-]*$",
-          "description": "Sound-theme name played for every popup ('' = none)."
+          "description": "Sound-theme name played for every popup ('' = chosen by the notification: urgent, email, call, device, transfer, network)."
         }
       }
     },

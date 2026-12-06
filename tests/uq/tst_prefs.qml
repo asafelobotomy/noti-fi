@@ -103,6 +103,15 @@ PageHarness {
             compare(root.runs("config-reset")[0][2], ["screen"], "the first screen is the default: the key leaves the file");
         }
 
+        function test_the_sound_is_picked_from_a_list() {
+            root.tab("Popups");
+            const box = root.named("choice-sound.defaultName");
+            compare(box.currentText, "Matches the notification");
+            root.choose(box, 2);
+            tryVerify(() => sent().length === 1);
+            compare(sent()[0], ["sound.defaultName", "message-new-email"]);
+        }
+
         function test_switches_tick_boxes_and_the_slider() {
             root.tab("Popups");
             const sound = root.named("switch-sound.enabled");
