@@ -57,7 +57,9 @@ impl qobject::PanelModel {
         QString::from(&json!(names).to_string())
     }
 
-    /// Play one sound by name ("" = the default notification sound), in the background, the way notifd would.
+    /// Play one sound by name, in the background, the way notifd would: "" (chosen by the
+    /// notification) plays what an ordinary notification gets, `message-new-instant`; on uQ
+    /// through `uqctl sound play`, so Settings › Sound › Sounds decides the pack and volume.
     pub fn play_sound(self: Pin<&mut Self>, name: &QString) {
         let name = name.to_string();
         let name = if name.is_empty() { "message-new-instant".to_string() } else { name };
@@ -66,6 +68,10 @@ impl qobject::PanelModel {
             return;
         }
         std::thread::spawn(move || {
+            if on_path("uqctl") {
+                let _ = std::process::Command::new("uqctl").args(["sound", "play", &name]).status();
+                return;
+            }
             if on_path("canberra-gtk-play") {
                 let _ = std::process::Command::new("canberra-gtk-play").args(["-i", &name]).status();
                 return;

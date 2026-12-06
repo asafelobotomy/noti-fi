@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.27.0
+
+- **Notifications make a sound that fits them.** The popup sound used to be off unless you typed a sound name. Now the default ("Matches the notification") picks by the notification: urgent ones, emails, calls, devices, finished or failed downloads and network changes each have their own sound, and everything else plays the new-message sound. An app's own sound-name or sound-file still wins, suppress-sound still silences, and the switch still turns it all off. You can still pick one sound for every popup.
+- **On uQ, sounds follow Settings › Sound › Sounds.** Named sounds play through `uqctl sound play`, so uQ's chosen pack, loudness and group switches decide what you hear (the Notifications group off means no popup sound). Elsewhere canberra-gtk-play plays them as before.
+- **The sound preview matches what plays.** The panel's ▶ and the daemon now agree: the default plays the new-message sound in both, through uQ where it is installed.
+- **uQ Settings' noti-fi page picks the sound from a list** (Matches the notification, Message, Email, Information, Bell, Done) instead of a text box.
+
 ## 0.26.6
 
 - **Logging out no longer leaves a noti-fi error in uQ Settings › Problems.** When the compositor closed, Quickshell stopped and `notify serve` logged NOTIFI-009 ("A noti-fi service stopped on an error") and exited 1, so systemd marked notifd failed after every logout and shutdown. When the Wayland compositor no longer answers, notifd now stops with an info line and exit 3, which its unit counts as a clean stop and doesn't restart. Quickshell stopping while the compositor is still there is NOTIFI-009 as before. The unit is rewritten on the next update.

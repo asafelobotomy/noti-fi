@@ -14,7 +14,7 @@ def main():
     player.write_text(f'#!/bin/sh\necho "$@" >> {log}\n')
     player.chmod(player.stat().st_mode | stat.S_IEXEC)
     # pw-play is tried first by the daemon's script, but only a named sound goes to canberra first on some setups: hide the others
-    for other in ("paplay", "canberra-gtk-play"):
+    for other in ("paplay", "canberra-gtk-play", "uqctl"):
         (stub / other).write_text(f'#!/bin/sh\necho "{other} $@" >> {log}\n')
         (stub / other).chmod(0o755)
     d = T.Daemon()
@@ -35,7 +35,7 @@ def main():
         T.check("a sound name with shell characters is never run", not (stub / "pwned").exists())
         # a flood plays at most two sounds at once: the player now lasts a few seconds
         player.write_text(f'#!/bin/sh\necho "$@" >> {log}\nsleep 3\n')
-        for other in ("paplay", "canberra-gtk-play"):   # a named sound goes to canberra-gtk-play
+        for other in ("paplay", "canberra-gtk-play", "uqctl"):   # a named sound goes to uqctl, else canberra-gtk-play
             (stub / other).write_text(f'#!/bin/sh\necho "{other} $@" >> {log}\nsleep 3\n')
         n = len(played())
         for i in range(5):
@@ -45,6 +45,23 @@ def main():
         time.sleep(3)
         d.send("after the flood", t=300, hints=["string:sound-name:after-flood"])
         T.check("sounds play again once the flood's players exit", d.wait_for(lambda: any("after-flood" in l for l in played()), 5), str(played()))
+        # A named sound goes through uqctl on uQ (Settings › Sound › Sounds decides what plays)
+        T.check("named sounds play through uqctl", any(l.startswith("uqctl sound play after-flood") for l in played()), str(played()))
+        # No hint and no configured sound: chosen by the notification. Quick players again, so none is skipped.
+        time.sleep(3)
+        for other in ("pw-play", "paplay", "canberra-gtk-play", "uqctl"):
+            (stub / other).write_text(f'#!/bin/sh\necho "{other} $@" >> {log}\n')
+        for summary, kw, want in (("plain", {}, "message-new-instant"),
+                                  ("urgent", {"urgency": "critical"}, "uq-notification-urgent"),
+                                  ("mail", {"hints": ["string:category:email.arrived"]}, "message-new-email"),
+                                  ("done", {"hints": ["string:category:transfer.complete"]}, "complete-download")):
+            time.sleep(0.6)
+            d.send(summary, t=300, **kw)
+            T.check(f"a {summary} notification plays {want}", d.wait_for(lambda: any(l == f"uqctl sound play {want}" for l in played()), 5), str(played()[-3:]))
+        cfg = json.loads(json.dumps(T.BASE_CONFIG)); cfg["sound"] = {"enabled": True, "defaultName": "bell"}
+        d.write_config(cfg); time.sleep(1.5)
+        d.send("configured", t=300)
+        T.check("a configured sound plays for every popup", d.wait_for(lambda: any(l == "uqctl sound play bell" for l in played()), 5), str(played()[-3:]))
         cfg = json.loads(json.dumps(T.BASE_CONFIG)); cfg["sound"] = {"enabled": False, "defaultName": ""}
         d.write_config(cfg); time.sleep(1.5)
         n = len(played())

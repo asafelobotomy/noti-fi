@@ -16,6 +16,9 @@
   <categories><category>Settings</category></categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.27.0" date="2026-12-06">
+      <description><p>Notification sounds that match the notification, played as uQ Settings › Sound › Sounds says.</p></description>
+    </release>
     <release version="0.26.6" date="2026-12-06">
       <description><p>Logging out no longer leaves a notifd error behind: notifd stops cleanly when the compositor goes away.</p></description>
     </release>
