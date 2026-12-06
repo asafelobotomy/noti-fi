@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.1
+
+- **Updates download through Hauler.** When Hauler 0.3.0 or newer is installed, `notify upgrade` and the panel's update fetch the release archive with `hauler curl`, so it shows in Hauler's list as from noti-fi (with Hauler's "From other apps" setting on; otherwise `hauler curl` runs curl itself). The `.sha256` check is unchanged. `NOTI_FI_HAULER=` (empty) turns this off.
+
 ## 0.27.0
 
 - **Notifications make a sound that fits them.** The popup sound used to be off unless you typed a sound name. Now the default ("Matches the notification") picks by the notification: urgent ones, emails, calls, devices, finished or failed downloads and network changes each have their own sound, and everything else plays the new-message sound. An app's own sound-name or sound-file still wins, suppress-sound still silences, and the switch still turns it all off. You can still pick one sound for every popup.
