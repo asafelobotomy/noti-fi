@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.6
+
+- **Logging out no longer leaves a noti-fi error in uQ Settings › Problems.** When the compositor closed, Quickshell stopped and `notify serve` logged NOTIFI-009 ("A noti-fi service stopped on an error") and exited 1, so systemd marked notifd failed after every logout and shutdown. When the Wayland compositor no longer answers, notifd now stops with an info line and exit 3, which its unit counts as a clean stop and doesn't restart. Quickshell stopping while the compositor is still there is NOTIFI-009 as before. The unit is rewritten on the next update.
+
 ## 0.26.5
 
 - **View on a Telegram notification goes to Telegram.** Telegram's desktop id is `org.telegram.desktop`, which ends in `.desktop`, and noti-fi cut that off before looking the app up, so View found neither its window (class `org.telegram.desktop`) nor its launcher. Names are now tried as written and without `.desktop`.

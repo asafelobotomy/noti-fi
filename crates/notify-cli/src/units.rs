@@ -40,6 +40,9 @@ BusName=org.freedesktop.Notifications
 ExecStart={exe} serve --payload {payload}
 Restart=always
 RestartSec=1
+# 3: the compositor went away (logout, shutdown): the session is over, so neither a failure nor a reason to restart.
+SuccessExitStatus=3
+RestartPreventExitStatus=3
 TimeoutStartSec=12
 Slice=session.slice
 # notifd needs nothing privileged: it cannot gain privileges, and files it creates (history, state) are private to you.

@@ -150,6 +150,34 @@ impl Drop for Flag {
     }
 }
 
+/// The error `serve` stops with when Quickshell stopped because the compositor went away (logout, shutdown):
+/// the session is over, nothing failed. The caller exits with [`SessionEnded::EXIT`], which the unit neither
+/// restarts nor counts as a failure.
+#[derive(Debug)]
+pub struct SessionEnded;
+
+impl SessionEnded {
+    pub const EXIT: u8 = 3;
+}
+
+impl std::fmt::Display for SessionEnded {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("the compositor went away (the session ended), so Quickshell stopped")
+    }
+}
+
+impl std::error::Error for SessionEnded {}
+
+/// Whether the Wayland compositor named by `wayland` (WAYLAND_DISPLAY: a name in `runtime`, or a path) still
+/// takes connections. After logout the variable and often the socket file outlive the compositor.
+pub fn compositor_alive(wayland: Option<&str>, runtime: &Path) -> bool {
+    let Some(name) = wayland.filter(|w| !w.is_empty()) else {
+        // no Wayland at all (X11, tests): nothing to tell
+        return true;
+    };
+    std::os::unix::net::UnixStream::connect(runtime.join(name)).is_ok()
+}
+
 fn alive(c: &mut Child) -> bool {
     matches!(c.try_wait(), Ok(None))
 }
@@ -204,6 +232,10 @@ pub fn serve(payload: &Path, qs: &Path) -> Result<()> {
     let mut bus = bus;
     loop {
         if !alive(qs_child) {
+            let wayland = std::env::var("WAYLAND_DISPLAY").ok();
+            if !compositor_alive(wayland.as_deref(), &runtime_dir()?) {
+                return Err(SessionEnded.into());
+            }
             bail!("Quickshell stopped");
         }
         if !alive(&mut bus.child) {
@@ -213,5 +245,27 @@ pub fn serve(payload: &Path, qs: &Path) -> Result<()> {
             bail!("a helper thread stopped (signals or departures are no longer followed)");
         }
         std::thread::sleep(Duration::from_millis(300));
+    }
+}
+
+#[cfg(test)]
+mod session_tests {
+    use super::compositor_alive;
+
+    #[test]
+    fn a_compositor_that_went_away_is_told_apart() {
+        let dir = std::env::temp_dir().join(format!("notifi-wl-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        // no WAYLAND_DISPLAY: nothing to tell, so not the session ending
+        assert!(compositor_alive(None, &dir));
+        assert!(compositor_alive(Some(""), &dir));
+        // the variable outlives the compositor: no socket, or a socket file nobody listens on
+        assert!(!compositor_alive(Some("wayland-1"), &dir));
+        let listener = std::os::unix::net::UnixListener::bind(dir.join("wayland-1")).unwrap();
+        assert!(compositor_alive(Some("wayland-1"), &dir));
+        assert!(compositor_alive(Some(dir.join("wayland-1").to_str().unwrap()), std::path::Path::new("/nowhere")));
+        drop(listener);
+        assert!(!compositor_alive(Some("wayland-1"), &dir));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
