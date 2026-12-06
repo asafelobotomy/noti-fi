@@ -131,6 +131,10 @@ fn main() -> ExitCode {
     match run(cli) {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::from(1),
+        Err(e) if e.downcast_ref::<notify_bus::SessionEnded>().is_some() => {
+            tracing::info!("stopping: {e:#}");
+            ExitCode::from(notify_bus::SessionEnded::EXIT)
+        }
         Err(e) => {
             if json {
                 println!("{}", serde_json::json!({"type": "result", "ok": false, "message": format!("{e:#}")}));
