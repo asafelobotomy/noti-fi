@@ -16,6 +16,8 @@ use std::process::Command;
 
 use sha2::{Digest, Sha256};
 
+mod hauler;
+
 pub const REPO: &str = "asafelobotomy/noti-fi";
 /// The version of this build (the workspace version).
 pub const CURRENT: &str = env!("CARGO_PKG_VERSION");
@@ -37,6 +39,11 @@ impl Fetch for Curl {
             return Err(format!("refusing to fetch a non-HTTPS address: {url}"));
         }
         let limit = if url.ends_with(".tar.gz") { "300" } else { "30" };
+        if url.ends_with(".tar.gz")
+            && let Some(hauler) = hauler::program()
+        {
+            return hauler::get(&hauler, url, limit);
+        }
         let out = Command::new("curl")
             .args(["--fail", "--silent", "--show-error", "--location", "--proto", "=https", "--proto-redir", "=https", "--max-time", limit])
             .args(["--max-filesize", "300000000"]) // a release archive is a few MB; never hold more in memory
