@@ -52,6 +52,15 @@ pub fn serve(ctx: &crate::ctx::Ctx) -> Result<()> {
             Ok(None) => {}
             Err(e) => tracing::warn!("[NOTIFI-016] could not update the daemon files, running the installed ones: {e:#}"),
         }
+        match crate::stock_theme::migrate(&p.rules) {
+            Ok(removed) if !removed.is_empty() => tracing::info!(
+                "removed the theme colours noti-fi 0.18 and older put in {} ({}), so the desktop's theme shows",
+                p.rules.display(),
+                removed.join(", ")
+            ),
+            Ok(_) => {}
+            Err(e) => tracing::warn!("could not remove the old stock theme colours from rules.json: {e:#}"),
+        }
     }
     let qs = crate::sys::which("qs").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/usr/bin/qs"));
     notify_bus::serve(&payload, &qs)

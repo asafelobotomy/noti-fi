@@ -17,6 +17,7 @@ mod payload;
 mod settings;
 mod share_watch;
 mod status;
+mod stock_theme;
 mod sys;
 mod units;
 mod upgrade;
