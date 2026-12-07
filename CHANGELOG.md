@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.2
+
+- **Popups follow uQ's theme on older installs.** noti-fi 0.18.1 and older wrote the daemon's six stock colours into `rules.json`, and a colour there wins over the desktop's theme, so on those installs popups and the list kept the same colours through every theme change. `notify serve` now removes each of those colours that still has its stock value (keeping `rules.json.bak`); a colour you chose is kept. Without uQ nothing looks different.
+- **serde_json 1.0.157**, which fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+- uQ kits and shared checks updated to uQ 0.3.85 (uq-theme 1.2.0).
+
 ## 0.27.1
 
 - **Updates download through Hauler.** When Hauler 0.3.0 or newer is installed, `notify upgrade` and the panel's update fetch the release archive with `hauler curl`, so it shows in Hauler's list as from noti-fi (with Hauler's "From other apps" setting on; otherwise `hauler curl` runs curl itself). The `.sha256` check is unchanged. `NOTI_FI_HAULER=` (empty) turns this off.
