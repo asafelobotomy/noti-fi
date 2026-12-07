@@ -208,7 +208,8 @@ notify update --payload notifd   # deploy the checkout's daemon files instead of
   stream of `state` events with `unread`, `dnd`, `center`, `sharing` and `latest`; `center`, `dnd` and an `osd` command
   that draws a volume, mic or brightness level (one line per key-repeat step, no process). With `theme.tokens` ("auto"
   by default) notifd takes its colours, corner radius and font from uQ's `~/.local/state/uq/theme/tokens.json` (or any
-  file in that format); your own `theme` settings still win. With uQ installed, the package also gives uQ Settings a
+  file in that format); your own `theme` settings still win. The six colours the `rules.json` of noti-fi 0.18.1 and
+  older set (the daemon's own defaults) are removed when notifd starts, so they don't hide the theme. With uQ installed, the package also gives uQ Settings a
   **Notifications** page (under Apps) with seven tabs: Overview (Do Not Disturb, focus mode, what is on screen, a test
   notification), Quiet (muting a group, automatic Do Not Disturb, urgent ones), Popups (where each group's popups show,
   how long and how many, sound), Appearance (shape, spacing, motion, the time-left indicator, colours, font and corners),
