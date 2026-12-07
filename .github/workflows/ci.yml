@@ -63,7 +63,7 @@ jobs:
       # This job stays here, on Arch, instead of calling uQ's app-page-check workflow: that one
       # runs Ubuntu 24.04's Qt 6.4, whose GridLayout crashes now and then in tst_prefs.qml
       # (qmlAttachedPropertiesObject under QGridLayoutEngine; about one run in eight).
-      UQ_TAG: v0.3.51
+      UQ_TAG: v0.3.85
     steps:
       - name: Install build tools, the QML test runner and Node
         run: pacman -Syu --noconfirm --needed base-devel git rust qt6-base qt6-declarative nodejs
