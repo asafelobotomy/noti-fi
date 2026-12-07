@@ -16,6 +16,9 @@
   <categories><category>Settings</category></categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.27.2" date="2026-12-07">
+      <description><p>On installs first set up by noti-fi 0.18.1 or older, popups and the notification list now follow uQ's theme. Colours you chose yourself are kept.</p></description>
+    </release>
     <release version="0.27.1" date="2026-12-06">
       <description><p>Updating noti-fi from its panel downloads the release through Hauler, uQ's download manager, when it is installed, so the download shows in Hauler's list. The checksum is still checked.</p></description>
     </release>
