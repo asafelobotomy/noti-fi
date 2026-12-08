@@ -7,7 +7,7 @@ use crate::apps;
 use crate::controls;
 use crate::ctx::Ctx;
 use crate::daemon;
-use crate::install::PORTAL_MARK;
+use crate::install::{self, PORTAL_MARK};
 use crate::integrations;
 use crate::out::{BAD, INFO, OK, WARN};
 use crate::paths::paths;
@@ -191,13 +191,24 @@ pub fn doctor(ctx: &Ctx) -> anyhow::Result<bool> {
             format!("job bridge for file operations (notifd-jobs.service): {}", if jobs { "installed" } else { "missing" }),
             if jobs { None } else { Some("run: notify update") },
         );
-        let portal_ok = std::fs::read_to_string(&p.portal).map(|t| t.contains(PORTAL_MARK)).unwrap_or(false);
-        add(
-            "Install",
-            if portal_ok { OK } else { WARN },
-            format!("Flatpak/portal notifications routed through notifd: {}", if portal_ok { "yes" } else { "NO" }),
-            if portal_ok { None } else { Some("run: notify portal") },
-        );
+        if install::uq_routes() {
+            let backend = install::notification_backend();
+            let ok = install::reaches_notifd(backend.as_deref());
+            add(
+                "Install",
+                if ok { OK } else { WARN },
+                format!("Flatpak/portal notifications: uQ routes them to {}", install::describe_backend(backend.as_deref())),
+                if ok { None } else { Some("check uQ's portal routing (uq-portals.conf)") },
+            );
+        } else {
+            let portal_ok = std::fs::read_to_string(&p.portal).map(|t| t.contains(PORTAL_MARK)).unwrap_or(false);
+            add(
+                "Install",
+                if portal_ok { OK } else { WARN },
+                format!("Flatpak/portal notifications routed through notifd: {}", if portal_ok { "yes" } else { "NO" }),
+                if portal_ok { None } else { Some("run: notify portal") },
+            );
+        }
         if plain {
             add(
                 "Install",

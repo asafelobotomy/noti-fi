@@ -96,9 +96,16 @@ starts with your graphical session: no plasmashell, no fallback to Plasma, no KW
 daemon first (mako, dunst, swaync); `--now` refuses and rolls back if one still holds the name. On Hyprland,
 `"screen": "focused"` puts popups and the notification list on the focused monitor, and the OSD always follows it.
 
-`takeover` also routes Flatpak/portal notifications through notifd (`notify portal`), arms an automatic
+`takeover` also routes Flatpak/portal notifications through notifd (`notify portal`, which says which portal
+backend serves them), arms an automatic
 fallback (if notifd keeps failing, notifications are handed back to Plasma instead of being lost),
 and records what it created so `restore` removes exactly that.
+
+Portal routing: elsewhere, `notify portal` writes `~/.config/xdg-desktop-portal/<desktop>-portals.conf` sending the
+Notification portal to the GTK backend (it needs `xdg-desktop-portal-gtk`), which passes notifications on to
+notifd. On uQ (`uq-portals.conf` installed, or uqd's portal serving Notification) uQ routes them itself, to uqd,
+which passes them on the same way; `notify portal` then writes nothing and does not need the GTK backend, and it
+removes a routing file an older noti-fi wrote there, since that would hide uQ's.
 
 It also installs the **job bridge** (`notifd-jobs.service`). KDE apps do not send file operations (Dolphin's
 copy, move, delete, extract) as notifications: they report them to Plasma's job tracker

@@ -21,8 +21,6 @@ use crate::payload::{self, Payload};
 use crate::sys::{atomic_write, is_notifd, notifd_owns, owner, owner_of, sh, sh_timeout, sleep_ms, which};
 use crate::units::{dbus_text, fallback_unit_text, jobs_unit_text, unit_text};
 
-pub const PORTAL_MARK: &str = "# managed by notify: routes portal notifications through notifd";
-
 // ---------------------------------------------------------------- generated files
 
 pub fn exe_path() -> String {
@@ -72,69 +70,6 @@ pub fn systemctl(ctx: &Ctx, args: &[&str]) -> i32 {
     let mut a = vec!["--user"];
     a.extend_from_slice(args);
     sh_timeout("systemctl", &a, Duration::from_secs(30)).0
-}
-
-// ---------------------------------------------------------------- portal routing
-
-pub fn portal_enable(ctx: &Ctx) -> Result<bool> {
-    let p = paths();
-    if p.portal.exists() && !fs::read_to_string(&p.portal)?.contains(PORTAL_MARK) {
-        ctx.out.text(&format!("  ! {} already exists and was not made by notify; leaving it alone", p.portal.display()));
-        return Ok(false);
-    }
-    if !Path::new("/usr/share/xdg-desktop-portal/portals/gtk.portal").exists() {
-        ctx.out.text("  ! xdg-desktop-portal-gtk is not installed (it provides the notification route notifd needs)");
-        return Ok(false);
-    }
-    let mut base = fs::read_to_string(&p.portal_system).unwrap_or_else(|_| "[preferred]\ndefault=*\n".to_string());
-    let key = "org.freedesktop.impl.portal.Notification=";
-    if base.lines().any(|l| l.starts_with(key)) {
-        base = base.lines().map(|l| if l.starts_with(key) { format!("{key}gtk") } else { l.to_string() }).collect::<Vec<_>>().join("\n") + "\n";
-    } else {
-        base = base.trim_end_matches('\n').to_string() + &format!("\n{key}gtk\n");
-    }
-    atomic_write(&p.portal, &format!("{PORTAL_MARK}\n{base}"))?;
-    systemctl(ctx, &["restart", "xdg-desktop-portal.service"]);
-    Ok(true)
-}
-
-pub fn portal_disable(ctx: &Ctx) -> Result<bool> {
-    let p = paths();
-    if p.portal.exists() && fs::read_to_string(&p.portal)?.contains(PORTAL_MARK) {
-        fs::remove_file(&p.portal)?;
-        systemctl(ctx, &["restart", "xdg-desktop-portal.service"]);
-        return Ok(true);
-    }
-    Ok(false)
-}
-
-pub fn portal(ctx: &Ctx, remove: bool, dry: bool) -> Result<()> {
-    let p = paths();
-    let title = format!("{}{} portal routing", if dry { "DRY RUN - " } else { "" }, if remove { "remove" } else { "enable" });
-    ctx.out.text(&title);
-    if remove {
-        ctx.out.text(&format!("  remove {} (if made by notify) and restart xdg-desktop-portal; Flatpak notifications go back to Plasma", p.portal.display()));
-        if !dry {
-            let done = portal_disable(ctx)?;
-            ctx.out.result(true, if done { "  done" } else { "  nothing to remove" });
-        }
-        return Ok(());
-    }
-    ctx.out.text(&format!(
-        "  write {}: Notification backend plasmanotify -> gtk (the GTK backend sends through org.freedesktop.Notifications)",
-        p.portal.display()
-    ));
-    ctx.out.text("  restart xdg-desktop-portal (apps keep running; portal dialogs may blink for a second)");
-    if dry {
-        ctx.out.result(true, "\nDry run only; nothing was changed.");
-        return Ok(());
-    }
-    if portal_enable(ctx)? {
-        ctx.out.result(true, "portal routing enabled");
-        Ok(())
-    } else {
-        bail!("portal routing was not enabled")
-    }
 }
 
 // ---------------------------------------------------------------- smoke test and health
@@ -304,7 +239,12 @@ pub fn takeover(ctx: &Ctx, now: bool, dry: bool, no_portal: bool, no_autodnd: bo
     if !no_portal {
         let d = portal_done.clone();
         let c2 = ctx.clone();
-        steps.push(Step::new(format!("route Flatpak/portal notifications through notifd ({})", p.portal.display()), move || {
+        let what = if uq_routes() {
+            "Flatpak/portal notifications: uQ routes them (nothing to write)".to_string()
+        } else {
+            format!("route Flatpak/portal notifications through notifd ({})", p.portal.display())
+        };
+        steps.push(Step::new(what, move || {
             *d.borrow_mut() = portal_enable(&c2)?;
             Ok(())
         }));
@@ -384,6 +324,8 @@ pub fn takeover(ctx: &Ctx, now: bool, dry: bool, no_portal: bool, no_autodnd: bo
 mod update;
 pub use update::update;
 mod handover;
+mod portal;
 mod restore;
 use handover::{handover_note, plain_start_timeout};
+pub use portal::{PORTAL_MARK, describe_backend, notification_backend, portal, portal_disable, portal_enable, reaches_notifd, uq_routes};
 pub use restore::{do_restore, restore};

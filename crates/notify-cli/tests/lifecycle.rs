@@ -26,6 +26,9 @@ impl Home {
             .env("XDG_CONFIG_HOME", self.root.join("config"))
             .env("XDG_DATA_HOME", self.root.join("data"))
             .env("XDG_STATE_HOME", self.root.join("state"))
+            .env("XDG_CONFIG_DIRS", self.root.join("sys/etc"))
+            .env("XDG_DATA_DIRS", self.root.join("sys/share"))
+            .env("XDG_DESKTOP_PORTAL_DIR", self.root.join("sys/portals"))
             .env("XDG_RUNTIME_DIR", self.root.join("run")) // nothing listens here: no daemon
             .env("DBUS_SESSION_BUS_ADDRESS", format!("unix:path={}", self.root.join("run/no-bus").display()))
             .env_remove("NOTIFD_SOCKET")
@@ -43,6 +46,19 @@ impl Home {
     fn p(&self, rel: &str) -> PathBuf {
         self.root.join(rel)
     }
+    fn put(&self, rel: &str, text: &str) {
+        let f = self.p(rel);
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, text).unwrap();
+    }
+    /// A backend's `.portal` file in the fake portals folder.
+    fn backend(&self, name: &str, interfaces: &[&str]) {
+        let list: String = interfaces.iter().map(|i| format!("org.freedesktop.impl.portal.{i};")).collect();
+        self.put(&format!("sys/portals/{name}.portal"), &format!("[portal]\nDBusName=org.freedesktop.impl.portal.desktop.{name}\nInterfaces={list}\n"));
+    }
+    fn routing_files(&self) -> Vec<String> {
+        self.files().into_iter().filter(|f| f.starts_with("config/xdg-desktop-portal/")).collect()
+    }
     fn files(&self) -> Vec<String> {
         fn walk(dir: &Path, root: &Path, out: &mut Vec<String>) {
             for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
@@ -56,7 +72,7 @@ impl Home {
         }
         let mut out = Vec::new();
         walk(&self.root, &self.root, &mut out);
-        out.retain(|f| !f.starts_with("run/"));
+        out.retain(|f| !f.starts_with("run/") && !f.starts_with("sys/"));
         out.sort();
         out
     }
@@ -272,5 +288,70 @@ fn on_hyprland_takeover_installs_a_plain_user_service() {
     h.desktop = "KDE".into();
     let (c, out, _) = h.run(&["takeover", "--dry-run", "--plain"]);
     k.check("--plain forces it on Plasma too", c == 0 && out.contains("plain user service") && !out.contains("fallback"), || out.clone());
+    k.finish();
+}
+
+const MARK: &str = "# managed by notify: routes portal notifications through notifd";
+
+#[test]
+fn on_uq_portal_routing_is_left_to_uq() {
+    let mut h = Home::new("uq");
+    h.desktop = "uQ:Hyprland".into();
+    let mut k = Checks::default();
+    h.put("sys/share/xdg-desktop-portal/uq-portals.conf", "[preferred]\ndefault=hyprland;uqd\norg.freedesktop.impl.portal.Notification=uqd\n");
+    h.backend("uqd", &["Background", "Notification"]);
+    h.backend("hyprland", &["Screenshot"]);
+    // an older noti-fi's routing file, which would hide uQ's
+    h.put("config/xdg-desktop-portal/uq-portals.conf", &format!("{MARK}\n[preferred]\norg.freedesktop.impl.portal.Notification=gtk\n"));
+
+    let (c, out, err) = h.run(&["portal", "--dry-run"]);
+    k.check("portal --dry-run on uQ needs no gtk.portal", c == 0 && out.contains("uQ routes portal notifications itself"), || format!("{out}{err}"));
+    k.check("...and changes nothing", h.routing_files().len() == 1, || format!("{:?}", h.files()));
+
+    let (c, out, err) = h.run(&["portal"]);
+    k.check("portal on uQ succeeds without writing routing", c == 0 && h.routing_files().is_empty(), || format!("{out}{err}{:?}", h.files()));
+    k.check("...says uqd serves Notification", out.contains("Notification is served by uqd"), || out.clone());
+
+    let (c, out, err) = h.run(&["takeover"]);
+    k.check("takeover on uQ succeeds", c == 0 && out.contains("uQ routes them"), || format!("{out}{err}"));
+    k.check("...and writes no routing file", h.routing_files().is_empty(), || format!("{:?}", h.files()));
+    let state: Value = serde_json::from_str(&std::fs::read_to_string(h.p("state/notifd/takeover.json")).unwrap()).unwrap();
+    k.check("...nor records one for restore", state["portal"].is_null(), || state.to_string());
+    let (_, out, _) = h.run(&["doctor"]);
+    k.check("doctor says uQ routes portal notifications to uqd", out.contains("uQ routes them to uqd"), || out.clone());
+
+    // uqd serving Notification is enough, even before uq-portals.conf is installed
+    std::fs::remove_file(h.p("sys/share/xdg-desktop-portal/uq-portals.conf")).unwrap();
+    let (c, out, err) = h.run(&["portal"]);
+    k.check("uqd.portal listing Notification marks uQ too", c == 0 && out.contains("served by uqd") && h.routing_files().is_empty(), || format!("{out}{err}"));
+
+    // neither: today's behaviour, which needs the GTK backend
+    h.backend("uqd", &["Background"]);
+    let (c, out, err) = h.run(&["portal"]);
+    k.check("without uQ's routing, portal still needs gtk.portal", c != 0 && out.contains("xdg-desktop-portal-gtk is not installed"), || format!("{out}{err}"));
+    k.finish();
+}
+
+#[test]
+fn elsewhere_portal_routes_notification_to_gtk() {
+    let mut h = Home::new("gtk");
+    h.desktop = "Hyprland".into();
+    let mut k = Checks::default();
+    h.backend("uqd", &["Background", "Notification"]);
+    h.backend("hyprland", &["Screenshot"]);
+    let (c, out, err) = h.run(&["portal"]);
+    k.check("without gtk.portal, portal fails and writes nothing", c != 0 && h.routing_files().is_empty(), || format!("{out}{err}"));
+
+    h.backend("gtk", &["FileChooser", "Notification"]);
+    let (c, out, err) = h.run(&["portal"]);
+    let conf = std::fs::read_to_string(h.p("config/xdg-desktop-portal/hyprland-portals.conf")).unwrap_or_default();
+    k.check(
+        "portal writes the desktop's routing file, marked, with Notification=gtk",
+        c == 0 && conf.starts_with(MARK) && conf.contains("\norg.freedesktop.impl.portal.Notification=gtk\n"),
+        || format!("{out}{err}{conf}"),
+    );
+    k.check("...and says gtk serves Notification", out.contains("Notification is served by gtk"), || out.clone());
+    let (c, _, _) = h.run(&["portal", "--remove"]);
+    k.check("portal --remove takes it away", c == 0 && h.routing_files().is_empty(), || format!("{:?}", h.files()));
     k.finish();
 }
