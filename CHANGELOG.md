@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.3
+
+- **On uQ, `notify portal` and `takeover` leave portal routing to uQ.** uQ routes the Notification portal itself (its own `uq-portals.conf`, or a `uqd.portal` that serves Notification), so in a uQ session noti-fi writes no routing file and no longer needs xdg-desktop-portal-gtk. A `~/.config/xdg-desktop-portal/uq-portals.conf` left by an older noti-fi is removed, because it would hide uQ's. `takeover` records no portal file there, so `restore` has nothing to undo. Elsewhere nothing changes.
+- **`notify portal` says who serves Notification.** Every run ends with "Notification is served by …", worked out the way xdg-desktop-portal does it (`XDG_DESKTOP_PORTAL_DIR` is honoured). On uQ, `notify doctor` reports that uQ routes notifications to uqd instead of asking you to run `notify portal`.
+
 ## 0.27.2
 
 - **Popups follow uQ's theme on older installs.** noti-fi 0.18.1 and older wrote the daemon's six stock colours into `rules.json`, and a colour there wins over the desktop's theme, so on those installs popups and the list kept the same colours through every theme change. `notify serve` now removes each of those colours that still has its stock value (keeping `rules.json.bak`); a colour you chose is kept. Without uQ nothing looks different.
