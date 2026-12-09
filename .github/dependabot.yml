@@ -8,6 +8,10 @@ updates:
       # same version, or the bridge symbols (cxxbridge1$<ver>$...) fail to link
       cxx:
         patterns: ["cxx", "cxx-*", "cxxbridge-*"]
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}
+    cooldown:
+      default-days: 7
