@@ -16,6 +16,9 @@
   <categories><category>Settings</category></categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.28.0" date="2026-12-10">
+      <description><p>Ideas from macOS: popups show when they arrived, cards with many buttons keep one row with the rest under Options, and the notification list stacks each app's notifications, with Show less and Clear.</p></description>
+    </release>
     <release version="0.27.5" date="2026-12-10">
       <description><p>Slim pill popups keep their View and close buttons in view: a long title or app name is cut short instead of pushing them off the pill. Popup buttons with long labels are cut short too.</p></description>
     </release>

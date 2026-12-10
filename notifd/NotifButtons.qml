@@ -8,6 +8,14 @@ import QtQml
 //  - Then the app's own buttons in its order. "default" is never a button of its own (it is View), a button without a label is
 //    left out, a label is shown once, and an app's own "View" stands in for ours.
 QtObject {
+    // how long ago `t` was, in the words the popups and the list use: "now", "4 min", "2 h", "3 d"
+    function ago(t, now) {
+        const s = Math.max(0, Math.round((now - t) / 1000))
+        if (s < 90) return "now"
+        if (s < 5400) return Math.round(s / 60) + " min"
+        if (s < 129600) return Math.round(s / 3600) + " h"
+        return Math.round(s / 86400) + " d"
+    }
     function list(notif, canOpenApp) {
         const all = notif && notif.actions ? notif.actions : []
         const seen = {}, own = []

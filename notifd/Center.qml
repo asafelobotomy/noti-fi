@@ -4,7 +4,8 @@ import Quickshell
 import Quickshell.Wayland
 
 // The notification center: recent notifications by group, opened from the tray icon (or `notify center`), in the corner set by
-// center.anchor. Each group is listed under its own heading in its colour, and folds into a stack with a click on the heading.
+// center.anchor. Each group is listed under its own heading in its colour, and folds away with a click on the heading. Within a
+// group each app's notifications are a stack, as in macOS: a click opens it, and its heading has Show less and Clear (CenterRows.qml).
 // "Mark all read" and "Clear all" act on the whole history. Escape, or a click anywhere else, closes it.
 Scope {
     id: center
@@ -15,10 +16,11 @@ Scope {
     readonly property var theme: cfg.theme
     readonly property string corner: (cfg.center && cfg.center.anchor) || "bottom-right"
     readonly property var screenObj: shell.screens.popups
-    property var folded: ({})            // group -> true while it is folded into a stack
+    property var folded: ({})            // group -> true while it is folded away
+    property var openStacks: ({})        // an app's stack (CenterRows.stackKey) -> true while it is opened
     property real now: Date.now()
     Timer { interval: 30000; repeat: true; running: center.open; triggeredOnStart: true; onTriggered: center.now = Date.now() }
-    onOpenChanged: { if (!open) folded = ({}); list.currentIndex = -1; if (open) panel.forceActiveFocus() }
+    onOpenChanged: { if (!open) { folded = ({}); openStacks = ({}) } list.currentIndex = -1; if (open) panel.forceActiveFocus() }
 
     function close() { shell.api.center("close") }
     // the keyboard (see CenterNav.qml): move the selection, or act on the selected row
@@ -38,8 +40,9 @@ Scope {
         if (a.what === "") return
         event.accepted = true
         if (a.what === "fold") toggleFold(row.zone)
+        else if (a.what === "stack") toggleStack(row.stackKey)
         else if (a.what === "open") open_(row.entry)
-        else if (a.what === "remove") shell.api.removeHistory(row.entry.id, row.entry.t)
+        else if (a.what === "remove") { if (row.stackCount > 1) clearStack(row.entries); else shell.api.removeHistory(row.entry.id, row.entry.t) }
         else if (a.what === "button" && card && a.n < card.buttons.length) { const b = card.buttons[a.n]; if (b.view) view(row.entry.id); else press(row.entry.id, b.identifier) }
     }
     // press a notification's button and close the list; its app may have closed it a moment ago (then just mark it read)
@@ -57,20 +60,13 @@ Scope {
     function accent(z) { return (cfg.zones[z] && cfg.zones[z].accent) || "#60a5fa" }
     function label(z) { return (cfg.zones[z] && cfg.zones[z].label) || z }
     function toggleFold(z) { const f = Object.assign({}, folded); if (f[z]) delete f[z]; else f[z] = true; folded = f }
+    function toggleStack(k) { const o = Object.assign({}, openStacks); if (o[k]) delete o[k]; else o[k] = true; openStacks = o }
+    // Clear on an app's heading: all of that app's notifications in the group leave the list
+    function clearStack(entries) { for (const h of entries) shell.api.removeHistory(h.id, h.t) }
 
-    // what the list shows: a heading per group (in the config's order, then any group no longer configured), then its notifications
-    readonly property var rows: {
-        const by = {}
-        for (const h of shell.history) (by[h.zone] = by[h.zone] || []).push(h)
-        const order = Object.keys(cfg.zones).filter(z => by[z]).concat(Object.keys(by).filter(z => !(z in cfg.zones)))
-        const out = []
-        for (const z of order) {
-            const list = by[z]
-            out.push({ kind: "group", zone: z, count: list.length, unread: list.filter(h => h.read !== true).length })
-            if (!folded[z]) for (const h of list) out.push({ kind: "item", zone: z, entry: h })
-        }
-        return out
-    }
+    // what the list shows: group headings, then each app's stack (see CenterRows.qml)
+    readonly property CenterRows rowMaker: CenterRows {}
+    readonly property var rows: rowMaker.build(shell.history, cfg.zones, folded, openStacks)
     readonly property int unread: shell.api.unread.all
 
     // a click outside the list closes it
@@ -164,7 +160,15 @@ Scope {
                     required property int index
                     readonly property bool current: ListView.isCurrentItem && panel.activeFocus
                     width: ListView.view.width
-                    sourceComponent: modelData.kind === "group" ? groupHead : itemCard
+                    sourceComponent: modelData.kind === "group" ? groupHead : modelData.kind === "app" ? appHead : itemCard
+                    Component {
+                        id: appHead
+                        CenterAppHead {
+                            row: row.modelData; theme: center.theme; current: row.current
+                            onCollapse: center.toggleStack(row.modelData.stackKey)
+                            onClear: center.clearStack(row.modelData.entries)
+                        }
+                    }
                     Component {
                         id: groupHead
                         Item {
@@ -203,14 +207,17 @@ Scope {
                             accent: center.accent(row.modelData.zone)
                             theme: center.theme
                             now: center.now
+                            stackCount: row.modelData.stackCount
+                            stackUnread: row.modelData.unread ?? 0
+                            inStack: row.modelData.inStack === true
                             live: { center.shell.kept.rev; return center.shell.kept.live(row.modelData.entry) }
                             hideText: center.shell.sharing
                             current: row.current
                             canOpenApp: live !== null && center.shell.focusApp.hasApp(live)
-                            onOpened: center.open_(row.modelData.entry)
+                            onOpened: row.modelData.stackCount > 1 ? center.toggleStack(row.modelData.stackKey) : center.open_(row.modelData.entry)
                             onViewed: center.view(row.modelData.entry.id)
                             onInvoked: key => center.press(row.modelData.entry.id, key)
-                            onRemoved: center.shell.api.removeHistory(row.modelData.entry.id, row.modelData.entry.t)
+                            onRemoved: row.modelData.stackCount > 1 ? center.clearStack(row.modelData.entries) : center.shell.api.removeHistory(row.modelData.entry.id, row.modelData.entry.t)
                           }
                         }
                     }

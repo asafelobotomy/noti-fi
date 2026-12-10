@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.28.0
+
+Three ideas taken from how macOS shows notifications:
+
+- **The list stacks each app's notifications.** In the notification list, an app with more than one notification in a group shows its newest, with the others' edges peeking out below and "N more". A click (or Enter) opens the stack under a heading with **Show less** and **Clear**; the stack's × clears all of it. Groups still fold away from their heading.
+- **Options for the rest of the buttons.** A popup with more than three buttons shows View, the app's first button and **Options**, which opens the others as a list in the card. The card stays open while the list is open.
+- **When it arrived.** A popup's app line ends with "now", "4 min" and so on, as the list's rows already did. A replaced notification counts as new.
+- Release: merging a release PR starts the release build again (the tag job now passes the tag to it).
+
 ## 0.27.5
 
 - **Pills keep their buttons in view.** A pill's title had no limit on its width, so a long title (a browser's "@someone liked your video…", a group chat's name) pushed View, the close button and a stack's "3+" off the end of the pill, where they were cut off. Now the words take only the room the buttons leave, as a macOS banner does: the title is cut short with "…", and the start of the text shows only when there is room for a few words of it. App names take at most a quarter of the pill.
