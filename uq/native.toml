@@ -29,3 +29,7 @@ files = ["crates/notify-panel/cpp/uqwheel.h", "crates/notify-panel/cpp/uqwheel_q
 [uq-copy]
 version = "1.0.0"
 files = ["crates/notify-panel/qml/UqCopyAction.qml"]
+
+[uq-page]
+version = "1.0.0"
+files = ["uq/pages/noti-fi/uq-page.js"]

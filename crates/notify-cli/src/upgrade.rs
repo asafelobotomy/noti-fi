@@ -13,15 +13,32 @@ use crate::ctx::Ctx;
 use crate::out::{INFO, OK, Step, run_plan, slot};
 use crate::paths::paths;
 
+/// What a copy the package manager owns is told: uQ's one rule, the same words in every app.
+const PACKAGED: &str = "It arrives with your system updates: run bindleup, or your AUR helper.";
+
+/// The package that owns this program (`pacman -Qqo`), if one does. Such a copy never replaces
+/// itself: that would put files under pacman that pacman doesn't know.
+fn owning_package(exe: &std::path::Path) -> Option<String> {
+    let out = Command::new("pacman").arg("-Qqo").arg(exe).env("LC_ALL", "C").output().ok()?;
+    let name = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    (out.status.success() && !name.is_empty()).then_some(name)
+}
+
+fn this_exe() -> Result<PathBuf> {
+    let exe = std::env::current_exe().context("cannot tell where this program is")?;
+    Ok(fs::canonicalize(&exe).unwrap_or(exe))
+}
+
 /// Where this program is installed, as a folder the user can write to.
 fn writable_prefix() -> Result<PathBuf> {
-    let exe = std::env::current_exe().context("cannot tell where this program is")?;
-    let exe = fs::canonicalize(&exe).unwrap_or(exe);
+    let exe = this_exe()?;
+    if let Some(pkg) = owning_package(&exe) {
+        bail!("this noti-fi is the {pkg} package, so it doesn't update itself. {PACKAGED}");
+    }
     let prefix = install_prefix(&exe).ok_or_else(|| anyhow!("{} is not in a `bin` folder, so it looks like a build rather than an installed copy. Install from a release archive first (see the README), then run this from there.", exe.display()))?;
     let probe = prefix.join("bin").join(".notify-upgrade-probe");
-    fs::write(&probe, b"").map_err(|e| {
-        anyhow!("cannot write to {} ({e}). For a system-wide install, update with your package tool or run this with run0.", prefix.join("bin").display())
-    })?;
+    fs::write(&probe, b"")
+        .map_err(|e| anyhow!("cannot write to {} ({e}). A system-wide copy updates with your package tool: {PACKAGED}", prefix.join("bin").display()))?;
     let _ = fs::remove_file(&probe);
     Ok(prefix)
 }
@@ -78,6 +95,10 @@ pub fn upgrade(ctx: &Ctx, apply: bool, plan_only: bool) -> Result<()> {
             out.document(&json!({"current": CURRENT, "latest": rel.version, "newer": true, "page": rel.page, "notes": rel.notes}));
         } else {
             out.line(INFO, &describe(&rel), None);
+            if this_exe().ok().and_then(|e| owning_package(&e)).is_some() {
+                out.text(&format!("  {PACKAGED}"));
+                return Ok(());
+            }
             out.text("  `notify upgrade --apply` will: download it, check its checksum, replace notify and notify-panel here, then refresh the daemon");
             out.text("  (notifications pause for about a second). Restart the panel afterwards to use the new version.");
         }

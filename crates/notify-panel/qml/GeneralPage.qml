@@ -155,7 +155,7 @@ Kirigami.ScrollablePage {
             wrapMode: Text.Wrap
             opacity: 0.7
             font: Kirigami.Theme.smallFont
-            text: "Updates come from this project's GitHub releases and are checked against their published checksum before anything is replaced. Notifications pause for about a second while the daemon restarts. System-wide installs are updated with your package tool."
+            text: "Updates come from this project's GitHub releases and are checked against their published checksum before anything is replaced. Notifications pause for about a second while the daemon restarts. A packaged copy (pacman, the AUR) arrives with your system updates: run bindleup, or your AUR helper."
         }
 
     }

@@ -37,7 +37,7 @@ notify upgrade           # look for a newer release (contacts github.com, only w
 notify upgrade --apply   # download it, verify its checksum, replace notify (and the panel when its Qt matches), refresh the daemon
 ```
 
-The panel's General page does the same, and can check once a day if you tick the box (off by default). It works for a copy installed in a folder you can write to (such as `~/.local`); a system-wide install is updated with your package tool.
+The panel's General page does the same, and can check once a day if you tick the box (off by default). It works for a copy installed in a folder you can write to (such as `~/.local`); a packaged copy (pacman, the AUR) never replaces itself: it arrives with your system updates (run `bindleup`, or your AUR helper).
 
 ## Releasing
 
