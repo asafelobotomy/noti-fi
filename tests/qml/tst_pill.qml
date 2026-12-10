@@ -99,6 +99,25 @@ Item {
             compare(host.dismissed, 0)
             compare(host.expanded, 0)
         }
+        function test_long_words_never_push_the_buttons_out() {
+            p.card.canOpenApp = true
+            p.card.stackCount = 3
+            p.card.notif = ({ appName: "A very long application name indeed", summary: "A title far too long to fit on one slim line next to the pill's buttons, and then some more", body: "and a body that is long as well", actions: [], hints: {}, image: "", appIcon: "", desktopEntry: "", resident: false })
+            wait(50)
+            for (const b of [p.pill.viewButton, p.pill.closeButton]) {
+                verify(b.visible)
+                const r = p.pill.mapFromItem(b, 0, 0)
+                verify(r.x >= 0 && r.x + b.width <= p.pill.width, "button inside the pill: " + r.x + "+" + b.width + " of " + p.pill.width)
+                verify(b.width >= b.implicitWidth - 1, "button kept its size")
+            }
+            verify(p.pill.titleText.truncated, "the title is cut short instead")
+            verify(!p.pill.bodyText.visible, "no room left for the text")
+        }
+        function test_short_title_leaves_room_for_the_text() {
+            verify(!p.pill.titleText.truncated)
+            verify(p.pill.bodyText.visible)
+            verify(p.pill.bodyText.x >= p.pill.titleText.width)
+        }
         function test_click_through_pills_take_no_clicks() {
             p.card.clickThrough = true
             mouseClick(p.pill, textX, p.pill.height / 2)

@@ -15,8 +15,9 @@ Flow {
             required property var modelData
             radius: Math.max(0, (row.popup.theme.radius ?? 12) - 2)
             color: btn.hovered ? row.popup.cButtonHover : row.popup.cButton
-            implicitWidth: btnLabel.implicitWidth + 20
-            implicitHeight: 26
+            // a label too long for the row is cut short, and the button grows with the font: its words are never clipped
+            implicitWidth: Math.min(btnLabel.implicitWidth + 20, row.width)
+            implicitHeight: Math.max(26, btnLabel.implicitHeight + 10)
             HoverHandler { id: btn }
             TapHandler {
                 enabled: row.popup.active
@@ -31,6 +32,8 @@ Flow {
             Text {
                 id: btnLabel
                 anchors.centerIn: parent
+                width: Math.min(implicitWidth, btnRect.width - 20)
+                elide: Text.ElideRight
                 text: btnRect.modelData.text
                 textFormat: Text.PlainText
                 color: row.popup.cText

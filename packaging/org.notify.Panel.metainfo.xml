@@ -16,6 +16,9 @@
   <categories><category>Settings</category></categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.27.5" date="2026-12-10">
+      <description><p>Slim pill popups keep their View and close buttons in view: a long title or app name is cut short instead of pushing them off the pill. Popup buttons with long labels are cut short too.</p></description>
+    </release>
     <release version="0.27.4" date="2026-12-10">
       <description><p>Apps started from a notification's View button run on your session bus again, so they find the tray and the desktop portal. notifd no longer logs a portal warning at login.</p></description>
     </release>
