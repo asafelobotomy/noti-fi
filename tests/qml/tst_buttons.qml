@@ -142,5 +142,37 @@ Item {
             row.hideText = true
             compare(row.buttons.length, 0)
         }
-    }
+    
+        function test_more_than_three_buttons_fold_into_options() {
+            const card = createTemporaryObject(cardComp, host)
+            let ran = []
+            const act = (id, text) => ({ identifier: id, text: text, invoke: () => { ran = ran.concat([id]) } })
+            card.notif = host.notif([act("default", "Open"), act("reply", "Reply"), act("mute", "Mute"), act("read", "Mark read"), act("block", "Block")])
+            wait(50)
+            verify(host.button(card, "View") !== null && host.button(card, "Reply") !== null, "View and the first app button stay on the row")
+            const opts = host.button(card, "Options")
+            verify(opts !== null && opts.visible, "the rest are under Options")
+            verify(host.button(card, "Mute") === null, "not shown until Options is opened")
+            let p = card.mapFromItem(opts, opts.width / 2, opts.height / 2)
+            mouseMove(card, p.x, p.y); mouseClick(card, p.x, p.y)
+            compare(host.dismissed, 0, "opening Options keeps the card")
+            verify(card.busy, "an open Options list holds the card open")
+            card.height = card.implicitHeight; wait(50)
+            const mute = host.button(card, "Mute")
+            verify(mute !== null && host.button(card, "Block") !== null)
+            p = card.mapFromItem(mute, mute.width / 2, mute.height / 2)
+            mouseMove(card, p.x, p.y); mouseClick(card, p.x, p.y)
+            compare(ran, ["mute"])
+            compare(host.dismissed, 1)
+        }
+        function test_three_buttons_need_no_options() {
+            const card = createTemporaryObject(cardComp, host)
+            const act = (id, text) => ({ identifier: id, text: text, invoke: () => {} })
+            card.notif = host.notif([act("default", "Open"), act("reply", "Reply"), act("mute", "Mute")])
+            wait(50)
+            verify(host.button(card, "Mute") !== null)
+            const opts = host.button(card, "Options")
+            verify(opts === null || !opts.visible)
+        }
+}
 }

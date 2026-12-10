@@ -33,7 +33,7 @@ Rectangle {
     property bool stackExpanded: false
     property bool held: false           // the pointer is on this popup's pill (see Pill.qml): the time left waits, as it does for the card
     property bool collapsible: false    // opened from a pill by a click: a button beside Pin makes it a pill again
-    readonly property bool busy: replyBox.focused || mediaPlaying || graphOpen || gripArea.pressed   // in use: a card opened from a pill stays open
+    readonly property bool busy: replyBox.focused || mediaPlaying || graphOpen || gripArea.pressed || actionsRow.menuOpen   // in use: a card opened from a pill stays open
 
     signal dismissed()
     signal actionRan()      // one of the buttons ran: the daemon may bring the app's window forward
@@ -144,7 +144,10 @@ Rectangle {
     // timeoutMs 0 means "never expire" (the app asked for a persistent notification). `remaining` (1 to 0) drives the timer indicators.
     property real elapsed: 0
     readonly property real remaining: timeoutMs > 0 ? Math.max(0, 1 - elapsed / timeoutMs) : 1
-    onGenChanged: elapsed = 0
+    onGenChanged: { elapsed = 0; since = Date.now() }
+    // when it arrived, on the app line as macOS shows it ("now", "2 min"); a replaced notification counts as new
+    property real since: Date.now(); property real now: Date.now()
+    Timer { interval: 30000; repeat: true; running: card.active; onTriggered: card.now = Date.now() }
     Timer {
         id: clock
         property real last: 0
@@ -186,7 +189,7 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 2
                 Text {
-                    text: (card.notif ? (card.notif.appName || card.notif.desktopEntry) : "") + (card.label !== "" ? "  ·  " + card.label : "")
+                    text: (card.notif ? (card.notif.appName || card.notif.desktopEntry) : "") + (card.label !== "" ? "  ·  " + card.label : "") + "  ·  " + buttonList.ago(card.since, card.now)
                     textFormat: Text.PlainText
                     color: card.accent
                     font.pixelSize: Math.max(6, card.fontSize - 1)

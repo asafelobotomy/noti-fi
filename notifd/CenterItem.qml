@@ -2,7 +2,9 @@ import QtQuick
 
 // One notification in the notification center: who sent it and when, its title and text, an unread dot in the group's colour,
 // and its buttons while the app still holds it (`live`): View, then the app's own (NotifButtons.qml). A click marks it read; the × forgets it.
-Rectangle {
+// The front of a closed app stack (stackCount > 1) has the others' edges peeking out below and "N more"; a click opens the stack
+// and its × clears all of them (see CenterRows.qml).
+Item {
     id: item
     required property var entry          // a history entry: { id, t, app, summary, body, zone, shown, why, read }
     required property color accent
@@ -16,33 +18,52 @@ Rectangle {
     signal invoked(string key)
     signal viewed()
     property bool canOpenApp: false      // the daemon knows an app to bring forward or start for this one
+    property int stackCount: 1           // >1: the front of a closed stack of this app's notifications
+    property int stackUnread: 0
+    property bool inStack: false         // listed in an opened stack, under its heading
+    readonly property bool stacked: stackCount > 1
+    readonly property real peek: stacked ? (stackCount > 2 ? 10 : 5) : 0
 
     readonly property var buttons: live && !hideText ? buttonList.list(live, canOpenApp) : []
     NotifButtons { id: buttonList }
 
-    readonly property bool unread: entry.read !== true
+    readonly property bool unread: stacked ? stackUnread > 0 : entry.read !== true
     readonly property string fontFamily: theme.fontFamily ?? ""
     readonly property int fontSize: theme.fontSize ?? 12
 
-    function ago(ms) {
-        const s = Math.max(0, Math.round((now - ms) / 1000))
-        if (s < 90) return "now"
-        if (s < 5400) return Math.round(s / 60) + " min"
-        if (s < 129600) return Math.round(s / 3600) + " h"
-        return Math.round(s / 86400) + " d"
-    }
+    function ago(ms) { return buttonList.ago(ms, now) }
     // history keeps the body as the app sent it (it may be markup): show it as plain text
     function plain(t) {
         return String(t || "").replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&").trim()
     }
 
-    implicitHeight: col.implicitHeight + 16
-    radius: Math.max(0, (theme.radius ?? 12) - 2)
-    color: hover.hovered ? (theme.buttonHover ?? "#323646") : (theme.button ?? "#272a36")
-    border.width: current ? 2 : 1
-    border.color: current ? accent : unread ? Qt.rgba(accent.r, accent.g, accent.b, 0.55) : "transparent"
+    implicitHeight: col.implicitHeight + 16 + peek
+    readonly property real cardRadius: Math.max(0, (theme.radius ?? 12) - 2)
+    readonly property color cardColor: theme.button ?? "#272a36"
     Accessible.role: Accessible.Button
-    Accessible.name: (unread ? "Unread: " : "") + entry.app + (hideText ? "" : ": " + entry.summary)
+    Accessible.name: (unread ? "Unread: " : "") + entry.app + (hideText ? "" : ": " + entry.summary) + (stacked ? ", and " + (stackCount - 1) + " more" : "")
+
+    // the edges of the notifications behind the front one, a little narrower each
+    Repeater {
+        model: item.stacked ? Math.min(2, item.stackCount - 1) : 0
+        delegate: Rectangle {
+            required property int index
+            x: 8 * (index + 1); width: item.width - 16 * (index + 1)
+            y: body.height - item.cardRadius + 5 * (index + 1); height: item.cardRadius + 1
+            z: -1 - index
+            radius: item.cardRadius
+            color: Qt.darker(item.cardColor, 1.15 + 0.12 * index)
+            border.width: 1; border.color: item.theme.border ?? "#2c2f3a"
+        }
+    }
+    Rectangle {
+        id: body
+        width: parent.width; height: parent.height - item.peek
+        radius: item.cardRadius
+        color: hover.hovered ? (item.theme.buttonHover ?? "#323646") : item.cardColor
+        border.width: item.current ? 2 : 1
+        border.color: item.current ? item.accent : item.unread ? Qt.rgba(item.accent.r, item.accent.g, item.accent.b, 0.55) : "transparent"
+    }
 
     HoverHandler { id: hover }
     TapHandler { onTapped: item.opened() }
@@ -65,7 +86,8 @@ Rectangle {
             Text {
                 width: parent.width - 13
                 elide: Text.ElideRight
-                text: item.entry.app + "  ·  " + item.ago(item.entry.t) + (item.entry.shown === false ? "  ·  held (" + item.entry.why + ")" : "")
+                text: (item.inStack ? "" : item.entry.app + "  ·  ") + item.ago(item.entry.t) + (item.stacked ? "  ·  " + (item.stackCount - 1) + " more" : "")
+                      + (item.entry.shown === false ? "  ·  held (" + item.entry.why + ")" : "")
                 textFormat: Text.PlainText      // app-supplied text: never rich text (it could load remote images)
                 color: item.theme.subtext ?? "#b9bccb"
                 font.family: item.fontFamily
@@ -97,7 +119,7 @@ Rectangle {
         }
         Flow {
             width: parent.width
-            visible: item.buttons.length > 0
+            visible: item.buttons.length > 0 && !item.stacked
             spacing: 6
             topPadding: 4
             Repeater {
@@ -119,7 +141,7 @@ Rectangle {
         color: closeHover.hovered ? (item.theme.text ?? "#f2f3f7") : (item.theme.subtext ?? "#b9bccb")
         font.pixelSize: item.fontSize + 2
         Accessible.role: Accessible.Button
-        Accessible.name: "Remove from the list"
+        Accessible.name: item.stacked ? "Clear all " + item.stackCount + " from the list" : "Remove from the list"
         HoverHandler { id: closeHover }
         MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: item.removed() }   // keeps the click from the card
     }
