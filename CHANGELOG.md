@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.4
+
+- **View starts an app on the session bus.** notifd's Quickshell runs on its own private bus, and an app that View started (a notification with no "default" action, from an app with no window open) inherited that bus. It then found no tray, no desktop portal and none of its own services: Hauler, for one, logged "SNI unavailable" and "Failed to register with host portal" and never got its tray icon. `notify serve` now hands Quickshell the session bus's address, and View starts apps with it (and with the session's own `QT_LOGGING_RULES`).
+- **No portal warning from notifd at login.** Qt registers every app with the desktop portal; on notifd's private bus there is none by design, so that warning is turned off for notifd's Quickshell.
+- **`view` on the control socket**, as on `qs ipc call notifd`: what the View button does.
+
 ## 0.27.3
 
 - **On uQ, `notify portal` and `takeover` leave portal routing to uQ.** uQ routes the Notification portal itself (its own `uq-portals.conf`, or a `uqd.portal` that serves Notification), so in a uQ session noti-fi writes no routing file and no longer needs xdg-desktop-portal-gtk. A `~/.config/xdg-desktop-portal/uq-portals.conf` left by an older noti-fi is removed, because it would hide uQ's. `takeover` records no portal file there, so `restore` has nothing to undo. Elsewhere nothing changes.

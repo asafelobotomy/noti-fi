@@ -39,6 +39,25 @@ Scope {
         raise(notif, a ? null : appOf(notif))
     }
 
+    // Start an app on the session bus. Quickshell itself runs on notifd's private bus, and an app started with that
+    // address (app.execute()) finds no tray, no portal and none of its own services there.
+    function start(app) {
+        const bus = Quickshell.env("NOTIFD_SESSION_BUS_ADDRESS")
+        const rules = Quickshell.env("NOTIFD_SESSION_QT_LOGGING_RULES")
+        Quickshell.execDetached({
+            command: app.command,
+            workingDirectory: app.workingDirectory,
+            environment: {
+                DBUS_SESSION_BUS_ADDRESS: bus ? String(bus) : null,
+                NOTIFD_SESSION_BUS_ADDRESS: null,
+                NOTIFD_BEHIND_PROXY: null,
+                NOTIFI_BIN: null,
+                NOTIFD_SESSION_QT_LOGGING_RULES: null,
+                QT_LOGGING_RULES: rules ? String(rules) : null     // the session's, not notifd's quieter ones
+            }
+        })
+    }
+
     function norm(list) {
         return list.reduce((a, s) => a.concat(focus.forms(String(s || "").toLowerCase())), [])
     }
@@ -94,7 +113,7 @@ Scope {
                 const app = focus.launch
                 focus.launch = null
                 // the address comes from Hyprland; refuse anything that isn't 0x and hex before it goes into a command
-                if (!/^0x[0-9a-f]+$/i.test(addr)) { if (app) app.execute(); return }
+                if (!/^0x[0-9a-f]+$/i.test(addr)) { if (app) focus.start(app); return }
                 go.command = ["sh", "-c", 'hyprctl dispatch "hl.dsp.focus({ window = \\"address:$1\\" })" | grep -qi "^ok" || hyprctl dispatch focuswindow "address:$1"', "sh", addr]
                 go.running = true
             }
