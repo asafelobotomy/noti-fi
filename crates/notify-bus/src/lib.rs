@@ -56,6 +56,26 @@ fn a11y_address(session: &Connection) -> Option<String> {
     r.body().deserialize::<String>().ok()
 }
 
+/// The variable that hands Quickshell the session bus's address (notifd/FocusApp.qml reads it).
+pub const SESSION_ENV: &str = "NOTIFD_SESSION_BUS_ADDRESS";
+
+/// The session bus's address, as the session gives it (systemd's default when unset).
+fn session_address() -> Option<String> {
+    match std::env::var("DBUS_SESSION_BUS_ADDRESS") {
+        Ok(a) if !a.is_empty() => Some(a),
+        _ => runtime_dir().ok().map(|d| format!("unix:path={}", d.join("bus").display())),
+    }
+}
+
+/// `rules` with Qt's "Failed to register with host portal" warning turned off.
+fn quiet_portal_rules(rules: Option<String>) -> String {
+    let quiet = "qt.qpa.services.warning=false";
+    match rules {
+        Some(r) if !r.trim().is_empty() => format!("{};{quiet}", r.trim_end_matches(';')),
+        _ => quiet.to_owned(),
+    }
+}
+
 fn owner_on(conn: &Connection, name: &str) -> bool {
     conn.call_method(Some("org.freedesktop.DBus"), "/org/freedesktop/DBus", Some("org.freedesktop.DBus"), "NameHasOwner", &(name,))
         .ok()
@@ -204,6 +224,18 @@ pub fn serve(payload: &Path, qs: &Path) -> Result<()> {
     if let Some(a) = a11y_address(&session) {
         cmd.env("AT_SPI_BUS_ADDRESS", a);
     }
+    // Apps that notifd starts (View on a notification of an app with no window) go on the real session bus, not
+    // Quickshell's private one: there they would find no tray, no portal and none of their own services.
+    if let Some(a) = session_address() {
+        cmd.env(SESSION_ENV, a);
+    }
+    // Qt registers every app with the desktop portal at start; on the private bus there is none, by design.
+    // The session's own rules go along too, for the apps notifd starts.
+    let rules = std::env::var("QT_LOGGING_RULES").ok();
+    if let Some(r) = &rules {
+        cmd.env("NOTIFD_SESSION_QT_LOGGING_RULES", r);
+    }
+    cmd.env("QT_LOGGING_RULES", quiet_portal_rules(rules));
     let mut qs = KillOnDrop(cmd.spawn().with_context(|| format!("starting {}", qs.display()))?);
     let qs_child = &mut qs.0;
     let deadline = Instant::now() + Duration::from_secs(20);
@@ -250,7 +282,14 @@ pub fn serve(payload: &Path, qs: &Path) -> Result<()> {
 
 #[cfg(test)]
 mod session_tests {
-    use super::compositor_alive;
+    use super::{compositor_alive, quiet_portal_rules};
+
+    #[test]
+    fn the_portal_warning_is_added_to_rules_already_set() {
+        assert_eq!(quiet_portal_rules(None), "qt.qpa.services.warning=false");
+        assert_eq!(quiet_portal_rules(Some(" ".into())), "qt.qpa.services.warning=false");
+        assert_eq!(quiet_portal_rules(Some("qt.qml=true;".into())), "qt.qml=true;qt.qpa.services.warning=false");
+    }
 
     #[test]
     fn a_compositor_that_went_away_is_told_apart() {

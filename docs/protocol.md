@@ -59,6 +59,7 @@ server -> client   {"id":1,"result":{...}}
 | `osd` | `{kind: volume\|mic\|brightness, value, max?, muted?}` (`max` defaults to 100) | `{ok}`: shows the level on the focused monitor (Hyprland) or the configured screen for 1.5 s; cheap enough for key repeat |
 | `inhibit` | `{by: [{app, reason}]}` | `Status`: replaces the list of apps holding notifications. `notify serve` sends this; it answers `Inhibit`/`UnInhibit` on the session bus |
 | `invoke` | `{id, key}` | `Status`: presses a live notification's button (the app receives `ActionInvoked`; it is marked read). `not_found` once its app closed it |
+| `view` | `{id}` | `Status`: what the View button does: runs the `default` action, else brings the app's window forward or starts the app (on the session bus). `bad_params` when there is nothing to view, `not_found` once its app closed it |
 | `reply` | `{id, text}` | `{ok}` (the app receives `NotificationReplied`) |
 | `validate` | `{config: {...}}` or `{text: "..."}` | `{ok, error?, rules?, zones?}`; never applies anything |
 | `simulate` | `{config?, notification:{appName,desktopEntry,origin,category,channel,summary,body,urgency,expireTimeout}, ignoreState?}` | `{ok, zone, timeout, silent, wouldShow, hold, matched[], decidedBy{zone,timeout,silent,+style keys}, style{opacity,clickThrough,noFocus,width,fontFamily,fontSize,group}}` |
@@ -93,7 +94,7 @@ whose `seq` is greater than the returned `seq`.
 
 `qs ipc call notifd <fn>` keeps working unchanged (`status`, `configStatus`, `dnd`, `mute`, `focus`, `stack`, `samples`,
 `setAuto`, `reply`, `validate`, `simulate`, `preview`, `endPreview`, `history`, `seenApps`, `clearHistory`, `dismissAll`,
-`center`, `markAllRead`, `invoke`);
+`center`, `markAllRead`, `invoke`, `view`);
 it shares the same implementation.
 Adding methods or event fields is not a protocol change; renaming or removing them, or changing a meaning, bumps `protocol`.
 

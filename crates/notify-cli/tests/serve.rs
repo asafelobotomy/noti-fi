@@ -48,6 +48,14 @@ fn setup() -> Setup {
             std::fs::copy(e.path(), payload.join(&n)).unwrap();
         }
     }
+    // an installed app for View to start: it writes down the session bus it was given
+    let apps = dir.join("data/applications");
+    std::fs::create_dir_all(&apps).unwrap();
+    let probe = dir.join("busprobe.sh");
+    std::fs::write(&probe, format!("#!/bin/sh\nprintf %s \"$DBUS_SESSION_BUS_ADDRESS\" > {}.tmp && mv {0}.tmp {0}\n", dir.join("probe-bus").display()))
+        .unwrap();
+    std::fs::set_permissions(&probe, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    std::fs::write(apps.join("busprobe.desktop"), format!("[Desktop Entry]\nType=Application\nName=Bus probe\nExec={}\n", probe.display())).unwrap();
     let conf = dir.join("session.conf");
     std::fs::write(&conf, format!(
         "<busconfig><type>session</type><listen>unix:path={}</listen><auth>EXTERNAL</auth><policy context=\"default\"><allow send_destination=\"*\" eavesdrop=\"true\"/><allow eavesdrop=\"true\"/><allow own=\"*\"/></policy></busconfig>",
@@ -73,6 +81,7 @@ fn setup() -> Setup {
         .env("DBUS_SESSION_BUS_ADDRESS", &address)
         .env("XDG_RUNTIME_DIR", &run)
         .env("XDG_STATE_HOME", &state)
+        .env("XDG_DATA_HOME", dir.join("data"))
         .env("NOTIFD_SOCKET", run.join("notifd.sock"))
         .env("QT_NO_XDG_DESKTOP_PORTAL", "1")
         .process_group(0)
@@ -188,6 +197,24 @@ fn notify_serve_forwards_everything_and_answers_inhibit() {
         got.contains(&"ActionInvoked".into()) && got.contains(&"NotificationClosed".into()),
         || format!("{got:?}"),
     );
+
+    // View on a notification whose app sent no "default" action starts the app: on the session bus, not notifd's own
+    let mut hints: HashMap<String, OwnedValue> = HashMap::new();
+    hints.insert("desktop-entry".into(), zbus::zvariant::Value::from("busprobe").try_into().unwrap());
+    let pid: u32 = app
+        .call_method(Some(NAME), PATH, Some(NAME), "Notify", &("busprobe", 0u32, "", "done", "x", Vec::<String>::new(), hints, 60000))
+        .unwrap()
+        .body()
+        .deserialize()
+        .unwrap();
+    wait_until(5, || control(&s, "history", json!({"limit": 5})).as_array().is_some_and(|h| h.iter().any(|e| e["id"] == pid)));
+    let viewed = control(&s, "view", json!({"id": pid}));
+    let file = s.dir.join("probe-bus");
+    let started = wait_until(10, || file.exists());
+    let given = std::fs::read_to_string(&file).unwrap_or_default();
+    k.check("View starts an app on the session bus, not notifd's private one", started && given == s.address, || {
+        format!("view: {viewed}; the app got {given:?}, the session bus is {:?}", s.address)
+    });
 
     // Inhibit holds popups until UnInhibit, or until the app leaves the bus
     let presenter = connect(&s);

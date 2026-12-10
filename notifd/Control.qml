@@ -57,6 +57,7 @@ Scope {
         case "removeHistory": return a.removeHistory(p.id, p.t)
         case "reply": return a.reply(p.id, String(p.text ?? ""))
         case "invoke": return a.invoke(p.id, String(p.key ?? ""))
+        case "view": return a.view(p.id)
         case "inhibit": return a.inhibit(p.by)
         case "osd": return a.osd(p)
         case "validate": return a.validate(p.config !== undefined ? JSON.stringify(p.config) : String(p.text ?? ""))
