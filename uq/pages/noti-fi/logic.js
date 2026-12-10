@@ -1,4 +1,5 @@
 .pragma library
+.import "uq-page.js" as UqPage
 // The Notifications page's pure logic: no Qt calls, so Node can test it too (tests/uq/logic.test.mjs).
 // Everything that comes from `notify` is untrusted: it is parsed defensively here, capped, and shown only through
 // UqLabel and the components of org.uq.settings. No notification text (summaries, bodies) is ever read.
@@ -72,7 +73,7 @@ function clip(value) {
 }
 
 function isObject(v) {
-    return v !== null && typeof v === "object" && !Array.isArray(v);
+    return UqPage.isObject(v);
 }
 
 function matches(pattern, text) {
@@ -348,7 +349,7 @@ function holdingText(holding) {
 }
 
 function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
+    return UqPage.plural(n, one, many);
 }
 
 // ------------------------------------------------------------ preferences (`notify config show --json`)
@@ -435,15 +436,6 @@ function prefResetArgs(pref) {
 
 // ------------------------------------------------------------ notes under a row
 
-/// A copy of `notes` with the note for `key` set (null removes it).
 function withNote(notes, key, note) {
-    var out = {};
-    for (var k in notes)
-        if (Object.prototype.hasOwnProperty.call(notes, k))
-            out[k] = notes[k];
-    if (note === null)
-        delete out[key];
-    else
-        out[key] = note;
-    return out;
+    return UqPage.withNote(notes, key, note);
 }
