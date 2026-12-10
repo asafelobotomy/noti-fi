@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.5
+
+- **Pills keep their buttons in view.** A pill's title had no limit on its width, so a long title (a browser's "@someone liked your video…", a group chat's name) pushed View, the close button and a stack's "3+" off the end of the pill, where they were cut off. Now the words take only the room the buttons leave, as a macOS banner does: the title is cut short with "…", and the start of the text shows only when there is room for a few words of it. App names take at most a quarter of the pill.
+- **Popup buttons never clip their labels.** A button grows with the font size, and a label longer than the popup is cut short with "…".
+
 ## 0.27.4
 
 - **View starts an app on the session bus.** notifd's Quickshell runs on its own private bus, and an app that View started (a notification with no "default" action, from an app with no window open) inherited that bus. It then found no tray, no desktop portal and none of its own services: Hauler, for one, logged "SNI unavailable" and "Failed to register with host portal" and never got its tray icon. `notify serve` now hands Quickshell the session bus's address, and View starts apps with it (and with the session's own `QT_LOGGING_RULES`).

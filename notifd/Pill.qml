@@ -17,6 +17,8 @@ Rectangle {
     signal expand()
     readonly property alias viewButton: viewBtn
     readonly property alias closeButton: closeBtn
+    readonly property alias titleText: titleLine
+    readonly property alias bodyText: bodyLine
 
     readonly property var viewAct: {
         for (const a of card.acts)
@@ -92,31 +94,45 @@ Rectangle {
             font.family: pill.card.fontFamily
             font.weight: Font.DemiBold
             elide: Text.ElideRight
-            Layout.maximumWidth: pill.width * 0.3
+            Layout.maximumWidth: pill.width * 0.25
         }
-        Text {
-            text: pill.card.hideText ? "Hidden while your screen is shared" : pill.card.notif ? pill.card.notif.summary : ""
-            textFormat: Text.PlainText
-            color: pill.card.cText
-            font.pixelSize: pill.card.fontSize
-            font.family: pill.card.fontFamily
-            font.weight: Font.DemiBold
-            elide: Text.ElideRight
-            maximumLineCount: 1
-            Layout.fillWidth: !bodyLine.visible
-        }
-        // the start of the text, as far as the line has room for it
-        Text {
-            id: bodyLine
-            text: pill.card.notif && !pill.card.hideText ? pill.card.safeBody(pill.card.notif.body).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : ""
-            visible: text !== ""
-            textFormat: Text.PlainText
-            color: pill.card.cSub
-            font.pixelSize: pill.card.fontSize
-            font.family: pill.card.fontFamily
-            elide: Text.ElideRight
-            maximumLineCount: 1
+        // the title, then the start of the text, in whatever room the buttons leave: words are cut short, the buttons never are
+        // (as on macOS, where a banner's text truncates and its controls keep their size). The title comes first; the text
+        // shows only when there is room for a few words of it.
+        Item {
+            id: words
             Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            implicitHeight: titleLine.implicitHeight
+            clip: true
+            Text {
+                id: titleLine
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, parent.width)
+                text: pill.card.hideText ? "Hidden while your screen is shared" : pill.card.notif ? pill.card.notif.summary : ""
+                textFormat: Text.PlainText
+                color: pill.card.cText
+                font.pixelSize: pill.card.fontSize
+                font.family: pill.card.fontFamily
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+                maximumLineCount: 1
+            }
+            Text {
+                id: bodyLine
+                readonly property real room: parent.width - x
+                x: titleLine.width + (titleLine.text !== "" ? 8 : 0)
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(0, room)
+                text: pill.card.notif && !pill.card.hideText ? pill.card.safeBody(pill.card.notif.body).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : ""
+                visible: text !== "" && room >= Math.min(implicitWidth, 4 * pill.card.fontSize)
+                textFormat: Text.PlainText
+                color: pill.card.cSub
+                font.pixelSize: pill.card.fontSize
+                font.family: pill.card.fontFamily
+                elide: Text.ElideRight
+                maximumLineCount: 1
+            }
         }
         // how many notifications this pill stands for (its close button closes them all)
         StackBadge { front: pill.card; withClose: false }
