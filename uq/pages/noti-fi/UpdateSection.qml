@@ -62,6 +62,7 @@ ColumnLayout {
     SettingRow {
         settingId: "updates"
         label: section.info && section.info.ok ? (section.info.newer ? "noti-fi " + section.info.latest + " is available (you have " + section.info.current + ")" : "noti-fi " + section.info.current + " is up to date") : "Version"
+        iconName: "system-software-update"
         highlight: section.host ? section.host.highlight : ""
         Layout.fillWidth: true
 

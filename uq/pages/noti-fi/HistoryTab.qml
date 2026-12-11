@@ -31,6 +31,7 @@ SettingsTab {
             id: historyRow
             settingId: "history"
             label: "Remember at most"
+            iconName: "view-history"
             highlight: host.highlight
             enabled: host.known && host.idle
             Layout.fillWidth: true
@@ -44,6 +45,7 @@ SettingsTab {
         }
         SwitchRow {
             label: "Keep after restart"
+            iconName: "document-save"
             value: host.prefOn("history.persist", false)
             enabled: host.known && host.idle
             onChosen: (isOn) => host.setPref("history.persist", Logic.boolWord(isOn), "Couldn't change whether history is kept after a restart")

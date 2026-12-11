@@ -60,6 +60,7 @@ ColumnLayout {
     SettingRow {
         settingId: row.settingId
         label: row.def.label
+        iconName: row.def.icon || ""
         highlight: row.host ? row.host.highlight : ""
         enabled: row.usable
         Layout.fillWidth: true

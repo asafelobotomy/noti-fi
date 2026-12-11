@@ -25,59 +25,59 @@ var PLACES = {
 var POPUPS = [
     { id: "place", title: "Where popups show", icon: "view-grid", help: "Each group of notifications has its own place on the screen. Rules decide which group a notification joins.", rows: [
         { key: "zones", kind: "place" },
-        { key: "screen", label: "Screen", kind: "screen" },
-        { key: "margin", label: "Gap from the screen edge", kind: "number", unit: "px", from: 0, to: 200, step: 2 },
-        { key: "spacing", label: "Gap between popups", kind: "number", unit: "px", from: 0, to: 100, step: 2 }
+        { key: "screen", label: "Screen", icon: "video-display", kind: "screen" },
+        { key: "margin", label: "Gap from the screen edge", icon: "transform-move", kind: "number", unit: "px", from: 0, to: 200, step: 2 },
+        { key: "spacing", label: "Gap between popups", icon: "distribute-vertical", kind: "number", unit: "px", from: 0, to: 100, step: 2 }
     ] },
     { id: "popups", title: "How long and how many", icon: "window", help: "An app can ask for its own time, and a rule can set one.", rows: [
-        { key: "defaultTimeout", label: "A popup stays for", kind: "seconds", hint: "0 keeps it until you close it." },
-        { key: "maxVisible", label: "Popups at once, per group", kind: "number", from: 0, to: 20, step: 1, hint: "The rest wait their turn. 0 shows them all." },
-        { key: "theme.stack", label: "Stack popups from the same app", kind: "switch", hint: "They share one place with a count. Click the stack to see them all." },
-        { key: "width", label: "Popup width", kind: "number", unit: "px", from: 200, to: 1200, step: 10 },
-        { key: "defaultZone", label: "Group for anything no rule places", kind: "group" }
+        { key: "defaultTimeout", label: "A popup stays for", icon: "chronometer", kind: "seconds", hint: "0 keeps it until you close it." },
+        { key: "maxVisible", label: "Popups at once, per group", icon: "view-list-details", kind: "number", from: 0, to: 20, step: 1, hint: "The rest wait their turn. 0 shows them all." },
+        { key: "theme.stack", label: "Stack popups from the same app", icon: "view-group", kind: "switch", hint: "They share one place with a count. Click the stack to see them all." },
+        { key: "width", label: "Popup width", icon: "zoom-fit-width", kind: "number", unit: "px", from: 200, to: 1200, step: 10 },
+        { key: "defaultZone", label: "Group for anything no rule places", icon: "view-grid", kind: "group" }
     ] },
     { id: "sound", title: "Sound", icon: "audio-volume-high", help: "The sound a popup plays as it arrives.", rows: [
-        { key: "sound.enabled", label: "Play a sound", kind: "switch" },
-        { key: "sound.defaultName", label: "Sound", kind: "choice", values: SOUNDS, labels: SOUND_LABELS, hint: "Matching the notification, urgent ones, emails, calls, devices and finished downloads each sound different. Which sounds play, and how loud, is in Sound › Sounds.", needs: { key: "sound.enabled", value: true } }
+        { key: "sound.enabled", label: "Play a sound", icon: "audio-volume-high", kind: "switch" },
+        { key: "sound.defaultName", label: "Sound", icon: "audio-x-generic", kind: "choice", values: SOUNDS, labels: SOUND_LABELS, hint: "Matching the notification, urgent ones, emails, calls, devices and finished downloads each sound different. Which sounds play, and how loud, is in Sound › Sounds.", needs: { key: "sound.enabled", value: true } }
     ] }
 ];
 
 /// The Appearance tab: shape, motion, colours and text.
 var APPEARANCE = [
     { id: "shape", title: "Shape and layout", icon: "view-list-details", help: "A pill is one slim line: the icon, the app, the title, View and a close button. It opens into the full card.", rows: [
-        { key: "theme.popupStyle", label: "Show popups as", kind: "choice", labels: { card: "Full cards", pill: "Slim pills" } },
-        { key: "theme.pillExpand", label: "A pill opens", kind: "choice", labels: { hover: "When the pointer rests on it", click: "When you click it" }, needs: { key: "theme.popupStyle", value: "pill" } },
-        { key: "theme.stackOpenPills", label: "Open a stack of pills as full cards", kind: "switch", hint: "When you open a stack, its pills show their full cards. Open all and Pills on the stack switch between the two.", needs: { key: "theme.popupStyle", value: "pill" } },
-        { key: "theme.density", label: "Spacing", kind: "choice", labels: { comfortable: "Comfortable", compact: "Compact" }, hint: "Compact uses a smaller icon and less room around the text." },
-        { key: "theme.bodyLines", label: "Lines of text", kind: "number", from: 0, to: 10, step: 1, hint: "How much of a notification's text a popup shows. 0 shows the title only." }
+        { key: "theme.popupStyle", label: "Show popups as", icon: "preferences-desktop-notification", kind: "choice", labels: { card: "Full cards", pill: "Slim pills" } },
+        { key: "theme.pillExpand", label: "A pill opens", icon: "zoom-in", kind: "choice", labels: { hover: "When the pointer rests on it", click: "When you click it" }, needs: { key: "theme.popupStyle", value: "pill" } },
+        { key: "theme.stackOpenPills", label: "Open a stack of pills as full cards", icon: "view-group", kind: "switch", hint: "When you open a stack, its pills show their full cards. Open all and Pills on the stack switch between the two.", needs: { key: "theme.popupStyle", value: "pill" } },
+        { key: "theme.density", label: "Spacing", icon: "format-line-spacing-normal", kind: "choice", labels: { comfortable: "Comfortable", compact: "Compact" }, hint: "Compact uses a smaller icon and less room around the text." },
+        { key: "theme.bodyLines", label: "Lines of text", icon: "format-justify-left", kind: "number", from: 0, to: 10, step: 1, hint: "How much of a notification's text a popup shows. 0 shows the title only." }
     ] },
     { id: "motion", title: "Motion and time left", icon: "chronometer", help: "How a popup arrives, and how it shows the time it has left.", rows: [
-        { key: "theme.motion", label: "A popup arrives by", kind: "choice", labels: { slide: "Sliding in", fade: "Fading in", none: "Appearing at once" } },
-        { key: "theme.timerStyle", label: "Show the time left as", kind: "timer" }
+        { key: "theme.motion", label: "A popup arrives by", icon: "media-playback-start", kind: "choice", labels: { slide: "Sliding in", fade: "Fading in", none: "Appearing at once" } },
+        { key: "theme.timerStyle", label: "Show the time left as", icon: "chronometer", kind: "timer" }
     ] },
     { id: "appearance", title: "Colours", icon: "preferences-desktop-theme", help: "Popups and the list follow uQ's theme. A colour you set here wins over the theme until you reset it.", rows: [
-        { key: "theme.tokens", label: "Follow uQ's theme", kind: "follow" },
-        { key: "theme.opacity", label: "Background opacity", kind: "percent", hint: "Text stays solid." },
-        { key: "theme.card", label: "Background", kind: "color" },
-        { key: "theme.border", label: "Border", kind: "color" },
-        { key: "theme.text", label: "Text", kind: "color" },
-        { key: "theme.subtext", label: "Secondary text", kind: "color" },
-        { key: "theme.button", label: "Buttons", kind: "color" },
-        { key: "theme.buttonHover", label: "Buttons under the pointer", kind: "color" }
+        { key: "theme.tokens", label: "Follow uQ's theme", icon: "preferences-desktop-theme", kind: "follow" },
+        { key: "theme.opacity", label: "Background opacity", icon: "contrast", kind: "percent", hint: "Text stays solid." },
+        { key: "theme.card", label: "Background", icon: "preferences-desktop-color", kind: "color" },
+        { key: "theme.border", label: "Border", icon: "draw-rectangle", kind: "color" },
+        { key: "theme.text", label: "Text", icon: "format-text-color", kind: "color" },
+        { key: "theme.subtext", label: "Secondary text", icon: "format-text-color", kind: "color" },
+        { key: "theme.button", label: "Buttons", icon: "preferences-desktop-color", kind: "color" },
+        { key: "theme.buttonHover", label: "Buttons under the pointer", icon: "input-mouse", kind: "color" }
     ] },
     { id: "text", title: "Text and corners", icon: "preferences-desktop-font", help: "Left alone, these follow uQ's theme too.", rows: [
-        { key: "theme.fontFamily", label: "Font", kind: "text", hint: "A font's name. Empty uses the theme's font." },
-        { key: "theme.fontSize", label: "Text size", kind: "number", unit: "px", from: 6, to: 48, step: 1 },
-        { key: "theme.radius", label: "Corner radius", kind: "number", unit: "px", from: 0, to: 40, step: 1 }
+        { key: "theme.fontFamily", label: "Font", icon: "preferences-desktop-font", kind: "text", hint: "A font's name. Empty uses the theme's font." },
+        { key: "theme.fontSize", label: "Text size", icon: "format-font-size-more", kind: "number", unit: "px", from: 6, to: 48, step: 1 },
+        { key: "theme.radius", label: "Corner radius", icon: "draw-rectangle", kind: "number", unit: "px", from: 0, to: 40, step: 1 }
     ] }
 ];
 
 /// The card on the History tab for the list the tray icon opens.
 var LIST = [
     { id: "list", title: "Notification list", icon: "view-list-text", help: "The list that the tray icon opens.", rows: [
-        { key: "center.anchor", label: "The list opens at", kind: "choice", labels: PLACES },
-        { key: "center.keep", label: "Notifications it keeps ready", kind: "number", from: 0, to: 1000, step: 10, hint: "Their buttons still work from the list. 0 keeps none." },
-        { key: "transfer.chart", label: "Download and transfer chart", kind: "choice", labels: { bars: "Bars", line: "Line", heatmap: "Heat map" } }
+        { key: "center.anchor", label: "The list opens at", icon: "transform-move", kind: "choice", labels: PLACES },
+        { key: "center.keep", label: "Notifications it keeps ready", icon: "view-list-details", kind: "number", from: 0, to: 1000, step: 10, hint: "Their buttons still work from the list. 0 keeps none." },
+        { key: "transfer.chart", label: "Download and transfer chart", icon: "view-statistics", kind: "choice", labels: { bars: "Bars", line: "Line", heatmap: "Heat map" } }
     ] }
 ];
 
@@ -105,7 +105,7 @@ function rowsOf(card, byKey) {
         }
         var ks = Object.keys(byKey || {}).filter(function (k) { return k.indexOf("zones.") === 0; }).sort();
         for (var j = 0; j < ks.length; ++j)
-            out.push({ key: ks[j], label: (byKey[ks[j]].label || capital(ks[j].split(".")[1])) + " popups", kind: "choice", labels: PLACES, fixed: true });
+            out.push({ key: ks[j], label: (byKey[ks[j]].label || capital(ks[j].split(".")[1])) + " popups", icon: "transform-move", kind: "choice", labels: PLACES, fixed: true });
     }
     return out;
 }

@@ -36,6 +36,7 @@ SettingsTab {
             id: dndRow
             settingId: "dnd"
             label: "Do not disturb"
+            iconName: "notifications-disabled"
             highlight: host.highlight
             value: host.status.dnd
             enabled: host.ready && host.idle
@@ -46,6 +47,7 @@ SettingsTab {
             id: focusRow
             settingId: "focus"
             label: "Focus mode"
+            iconName: "view-visible"
             highlight: host.highlight
             enabled: host.ready && host.idle
             Layout.fillWidth: true
@@ -73,6 +75,7 @@ SettingsTab {
         SettingRow {
             settingId: "now"
             label: tab.counts[0].label
+            iconName: "preferences-desktop-notification"
             highlight: host.highlight
             Layout.fillWidth: true
 
@@ -83,6 +86,7 @@ SettingsTab {
         }
         SettingRow {
             label: tab.counts[1].label
+            iconName: "view-history"
             Layout.fillWidth: true
 
             UqLabel {
@@ -101,6 +105,7 @@ SettingsTab {
         }
         SettingRow {
             label: "Check that popups work"
+            iconName: "dialog-ok"
             Layout.fillWidth: true
 
             QQC2.Button {

@@ -58,6 +58,7 @@ ColumnLayout {
     SettingRow {
         settingId: "check-up"
         label: section.report ? Reports.summaryLine(section.report) : "Not run yet"
+        iconName: "dialog-information"
         highlight: section.host ? section.host.highlight : ""
         Layout.fillWidth: true
 

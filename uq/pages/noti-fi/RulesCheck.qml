@@ -15,6 +15,7 @@ ColumnLayout {
     SettingRow {
         settingId: "rules-check"
         label: "Result"
+        iconName: "dialog-ok"
         highlight: section.host ? section.host.highlight : ""
         Layout.fillWidth: true
 

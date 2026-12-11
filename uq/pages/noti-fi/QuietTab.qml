@@ -24,6 +24,7 @@ SettingsTab {
             id: groupsRow
             settingId: "groups"
             label: "Muted now"
+            iconName: "audio-volume-muted"
             highlight: host.highlight
             Layout.fillWidth: true
 
@@ -48,6 +49,7 @@ SettingsTab {
             SwitchRow {
                 required property var modelData
                 label: modelData.label
+                iconName: "chronometer"
                 value: modelData.muted
                 enabled: host.ready && host.idle && modelData.changeable
                 onChosen: (isOn) => host.change(Logic.muteCommand(isOn), [modelData.id], "Couldn't change " + modelData.label, host.takeStatus)
@@ -67,6 +69,7 @@ SettingsTab {
             settingId: "auto-dnd"
             highlight: host.highlight
             label: "When an app is full screen"
+            iconName: "view-fullscreen"
             value: host.prefOn("autoDnd.fullscreen", true)
             enabled: host.known && host.idle
             onChosen: (isOn) => host.setPref("autoDnd.fullscreen", Logic.boolWord(isOn), "Couldn't change Do not disturb for full screen")
@@ -74,6 +77,7 @@ SettingsTab {
         }
         SwitchRow {
             label: "When you share your screen"
+            iconName: "video-display"
             value: host.prefOn("autoDnd.screenShare", true)
             enabled: host.known && host.idle
             onChosen: (isOn) => host.setPref("autoDnd.screenShare", Logic.boolWord(isOn), "Couldn't change Do not disturb for screen sharing")
@@ -98,6 +102,7 @@ SettingsTab {
             id: urgentRow
             settingId: "urgent"
             label: "Let urgent notifications through Do not disturb"
+            iconName: "dialog-warning"
             highlight: host.highlight
             value: host.prefOn("dnd.allowCritical", true)
             enabled: host.known && host.idle
