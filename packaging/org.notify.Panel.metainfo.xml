@@ -16,6 +16,9 @@
   <categories><category>Settings</category></categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.28.1" date="2026-12-11">
+      <description><p>An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.</p></description>
+    </release>
     <release version="0.28.0" date="2026-12-10">
       <description><p>Ideas from macOS: popups show when they arrived, cards with many buttons keep one row with the rest under Options, and the notification list stacks each app's notifications, with Show less and Clear.</p></description>
     </release>
