@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.28.1] - 2026-12-11
+## 0.28.1
 
 - **Settings page looks like uQ's own.** An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.
 
