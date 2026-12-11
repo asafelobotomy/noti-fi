@@ -20,6 +20,7 @@ ColumnLayout {
         id: heading
         settingId: "rules"
         label: section.names.length === 1 ? "1 rule" : section.names.length + " rules"
+        iconName: "view-list-details"
         highlight: section.highlight
         Layout.fillWidth: true
 

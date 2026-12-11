@@ -57,6 +57,7 @@ ColumnLayout {
     SettingRow {
         settingId: "recent"
         label: "Show"
+        iconName: "view-filter"
         highlight: section.host ? section.host.highlight : ""
         Layout.fillWidth: true
 
