@@ -1,5 +1,5 @@
 """Rule validation, simulation, preview, schema and CLI tests. Run through test_notifd.py, which passes in its `check`, BASE_CONFIG and paths."""
-import json, os, shutil, signal, socket, subprocess, sys, tempfile, time
+import json, shutil, subprocess, tempfile
 from pathlib import Path
 
 
