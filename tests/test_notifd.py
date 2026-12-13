@@ -8,7 +8,7 @@ daemon's IPC interface. Popups do appear briefly on screen while it runs.
     python3 tests/test_notifd.py            # run everything
     python3 tests/test_notifd.py -k markup  # only tests whose name contains "markup"
 """
-import argparse, concurrent.futures, http.server, json, os, shutil, signal, socket, subprocess, sys, tempfile, threading, time
+import argparse, json, os, shutil, signal, socket, subprocess, sys, tempfile, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

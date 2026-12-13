@@ -2,8 +2,9 @@
 
 *noti-fi* stands for **notification fidelity**. The command is still called `notify`, and the daemon `notifd`.
 
-A notification daemon for KDE Plasma on Wayland, built on [Quickshell](https://quickshell.org),
-and the Rust command-line tool and control panel that install and run it.
+A notification daemon for uQ, Hyprland and KDE Plasma on Wayland, built on [Quickshell](https://quickshell.org),
+and the Rust command-line tool and control panel that install and run it. On uQ it is the notification
+service, and its settings are uQ Settings' Notifications page.
 
 - **notifd** owns `org.freedesktop.Notifications`, replacing Plasma's built-in notification service.
   Popups are routed into named **groups** (each shown in its own corner of the screen; the config key is still `zones`)

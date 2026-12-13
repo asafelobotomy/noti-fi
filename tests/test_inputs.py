@@ -1,5 +1,5 @@
 """Input-handling tests: markup, bad config, automatic Do Not Disturb, inline reply. Run through test_notifd.py, which passes in its `check`, BASE_CONFIG and paths."""
-import http.server, json, os, re, signal, socket, subprocess, sys, tempfile, threading, time
+import http.server, json, os, subprocess, tempfile, threading, time
 
 
 def make_tests(check, BASE_CONFIG, ROOT, SRC):
