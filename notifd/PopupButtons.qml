@@ -35,6 +35,7 @@ Column {
         implicitWidth: fill ? row.width : Math.min(btnLabel.implicitWidth + 20 + (glyph.visible ? glyph.width + 6 : 0), row.width)
         implicitHeight: Math.max(26, btnLabel.implicitHeight + 10)
         HoverHandler { id: btn }
+        // uq-nav: popups never take the keyboard; the notification centre has every notification: 1-9 on its row press these buttons
         TapHandler { enabled: row.popup.active; onTapped: btnRect.pressed() }
         Accessible.role: Accessible.Button
         Accessible.name: btnRect.label

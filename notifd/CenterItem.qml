@@ -66,6 +66,7 @@ Item {
     }
 
     HoverHandler { id: hover }
+    // uq-nav: Enter or Space on the selected row opens it (CenterNav.qml)
     TapHandler { onTapped: item.opened() }
 
 
@@ -143,6 +144,7 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: item.stacked ? "Clear all " + item.stackCount + " from the list" : "Remove from the list"
         HoverHandler { id: closeHover }
+        // uq-nav: Delete on the selected row removes it (CenterNav.qml)
         MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: item.removed() }   // keeps the click from the card
     }
 }

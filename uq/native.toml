@@ -33,3 +33,7 @@ files = ["crates/notify-panel/qml/UqCopyAction.qml"]
 [uq-page]
 version = "1.0.0"
 files = ["uq/pages/noti-fi/uq-page.js"]
+
+[uq-nav]
+version = "1.0.0"
+files = ["crates/notify-panel/qml/UqTapArea.qml", "crates/notify-panel/qml/UqFocusRing.qml", "scripts/check-uq-nav.sh"]

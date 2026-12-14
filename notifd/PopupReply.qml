@@ -53,6 +53,7 @@ Rectangle {
         font.pixelSize: r.fontSize
         font.family: r.fontFamily
         font.weight: Font.DemiBold
+        // uq-nav: Enter in the reply box sends (TextInput.onAccepted)
         TapHandler { enabled: r.active; onTapped: r.submitted(replyInput.text) }
     }
 }

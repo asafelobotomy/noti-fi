@@ -21,6 +21,8 @@ Rectangle {
     Accessible.name: text
 
     // a MouseArea (not a TapHandler) so the click is not also taken by the notification card around it; disabled with the button
+    // uq-nav: Tab-reachable buttons take Return/Enter/Space above; a notification's own buttons are 1-9 on its row,
+    // and an app heading's Show less and Clear are Enter and Delete on it (CenterNav.qml)
     MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: btn.clicked() }
     Text {
         id: label

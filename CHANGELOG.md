@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.30.0
+
+- **Every click has a keyboard path.** A mouse alone, a keyboard alone and a controller alone (which uQ turns into arrows, Return, Escape and Tab) now do the same things:
+  - In the notification list, **Delete on an app's heading clears that app** (its **Clear** button), as Enter there already closed the stack (**Show less**).
+  - In the settings window, Tab reaches the colour swatches and, while a group is selected, the nine places on the zone map; Return or Space picks one. A History row takes Tab, and Return, Enter or Space opens and closes it. Each shows uQ's focus ring.
+- CI: uQ's uq-nav kit (`scripts/check-uq-nav.sh`) fails the build on a click target the keyboard can't reach. Popups never take the keyboard, so their clicks are marked with the list's keys that do the same; a media clip's Play and a transfer's graph stay popup-only for now.
+
 ## 0.29.0
 
 - **Stacks point away from the nearest edge.** A collapsed stack's pile of cards now peeks out on the side away from the screen edge its zone is closest to: down from the top, up from the bottom, inwards from the middle of a side. A free zone measures its distance to each edge.

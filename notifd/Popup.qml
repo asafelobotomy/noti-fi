@@ -134,6 +134,7 @@ Rectangle {
     Accessible.name: notif ? ((notif.appName || notif.desktopEntry || "Notification") + (hideText ? "" : ": " + notif.summary)) : "Notification"
     Accessible.description: notif && !hideText ? card.safeBody(notif.body).replace(/<[^>]*>/g, "") : ""
     HoverHandler { id: hover }
+    // uq-nav: popups never take the keyboard; the notification centre has every notification: Delete there dismisses it, Enter on a stack opens it
     TapHandler { enabled: card.active && !card.clickThrough; onTapped: {
         if (actionsRow.hovered || replyBox.hovered || pinPill.hovered || stackBadge.hovered || collapseBtn.hovered || mediaHover.hovered || graphBox.hovered || gripArea.containsMouse || gripArea.pressed) return
         // a collapsed stack opens when clicked; anything else is dismissed, and nothing more: "View" is the way to its source
