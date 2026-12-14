@@ -30,16 +30,28 @@ Variants {
         // the window is as wide as the widest popup it shows (popups can have their own width, or be resized by hand)
         readonly property real zw: { root.topo; return root.layout.zoneWidth(modelData) }
         readonly property real baseW: zone.width ?? root.cfg.width
+        // which way a collapsed stack's pile points: away from the screen edge the zone is closest to (down from the top,
+        // up from the bottom, inwards from the middle of a side). A free zone measures its distance to each edge.
+        readonly property string pileDir: {
+            if (!free) return atBottom ? "up" : atTop ? "down" : atLeft ? "right" : atRight ? "left" : "down"
+            const l = fx * Math.max(0, screenW - baseW), d = [
+                { dir: "down", gap: fy * screenH }, { dir: "up", gap: (1 - fy) * screenH },
+                { dir: "right", gap: l }, { dir: "left", gap: Math.max(0, screenW - baseW - l) }]
+            return d.reduce((a, b) => b.gap < a.gap ? b : a).dir
+        }
+        readonly property real pileRoom: 17     // how far the pile reaches past its card: 5 px for each of up to three cards, and 2
+        readonly property real padL: pileDir === "left" ? pileRoom : 0
+        readonly property real padR: pileDir === "right" ? pileRoom : 0
 
         // an edge left unanchored means "centred on that axis"
         anchors { top: atTop; bottom: atBottom; left: atLeft; right: atRight }
         margins {
             top: free ? Math.round(fy * screenH) : root.cfg.margin
             bottom: free ? Math.round((1 - fy) * screenH) : root.cfg.margin
-            left: free ? Math.round(fx * Math.max(0, screenW - baseW)) : root.cfg.margin
+            left: free ? Math.max(0, Math.round(fx * Math.max(0, screenW - baseW)) - padL) : root.cfg.margin
             right: root.cfg.margin
         }
-        implicitWidth: zw
+        implicitWidth: zw + padL + padR
         implicitHeight: Math.max(1, stack.height)
         exclusionMode: ExclusionMode.Normal   // respect panels (taskbar)
         WlrLayershell.layer: WlrLayer.Overlay
@@ -126,7 +138,8 @@ Variants {
                     readonly property real headH: head ? 20 : 0
                     readonly property bool stackFirst: expanded && shown && !leaving && sinfo.idx === sinfo.offset
                     readonly property real stackHeaderH: stackFirst ? 26 : 0
-                    readonly property real shadowH: stacked && !expanded && shown ? 5 * Math.min(3, sinfo.count - 1) + 2 : 0
+                    readonly property real shadowH: stacked && !expanded && shown && (win.pileDir === "down" || win.pileDir === "up")
+                        ? 5 * Math.min(3, sinfo.count - 1) + 2 : 0
                     readonly property alias popupItem: popup
                     // A pill (popupStyle "pill") is the popup drawn as one slim line; `open` shows its full card instead. See PillSlot.qml.
                     readonly property bool slim: popupStyle === "pill"
@@ -213,8 +226,9 @@ Variants {
                         collapsible: slot.slim && pillState.byClick && !pillState.forced
                         onCollapse: pillState.open = false
                         width: slot.userWidth > 0 ? slot.userWidth : slot.cardWidth
-                        x: win.atRight ? stack.width - width : (win.atCenter ? (stack.width - width) / 2 : 0)
-                        y: slot.headH + slot.stackHeaderH
+                        x: win.atRight ? stack.width - win.padR - width
+                            : (win.atCenter ? win.padL + (stack.width - win.padL - win.padR - width) / 2 : win.padL)
+                        y: slot.headH + slot.stackHeaderH + (win.pileDir === "up" ? slot.shadowH : 0)   // a pile pointing up sits above
                         notif: { root.rev; return root.byId[slot.nid] ?? null }
                         theme: root.cfg.theme
                         accent: win.zone.accent
@@ -265,6 +279,7 @@ Variants {
                     anchors {
                         right: win.atRight ? parent.right : undefined
                         left: win.atLeft ? parent.left : undefined
+                        leftMargin: win.padL
                         horizontalCenter: win.atCenter ? parent.horizontalCenter : undefined
                     }
                     width: moreText.implicitWidth + 24

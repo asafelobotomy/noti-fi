@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.0
+
+- **Stacks point away from the nearest edge.** A collapsed stack's pile of cards now peeks out on the side away from the screen edge its zone is closest to: down from the top, up from the bottom, inwards from the middle of a side. A free zone measures its distance to each edge.
+
 ## 0.28.1
 
 - **Settings page looks like uQ's own.** An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.
