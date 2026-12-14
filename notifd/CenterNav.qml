@@ -1,8 +1,8 @@
 import QtQml
 
 // Keyboard use of the notification list, kept apart from its window so it can be tested on its own (tests/qml/tst_centernav.qml).
-// Up/Down/Home/End/PageUp/PageDown move; Enter or Space opens a notification or an app's stack, or folds a group's heading; Delete removes a
-// notification; 1-9 press its buttons. Tab reaches "Mark all read" and "Clear all"; Escape closes the list.
+// Up/Down/Home/End/PageUp/PageDown move; Enter or Space opens a notification or an app's stack (and closes it again from the app's heading),
+// or folds a group's heading; Delete removes a notification, or on an app's heading clears that app's notifications; 1-9 press its buttons. Tab reaches "Mark all read" and "Clear all"; Escape closes the list.
 QtObject {
     // the row to select after moving `delta` rows from `i` (Infinity = the last, -Infinity = the first); -1 when there are none
     function step(count, i, delta) {
@@ -30,6 +30,7 @@ QtObject {
         if (!row) return { what: "" }
         if (key === Qt.Key_Return || key === Qt.Key_Enter || key === Qt.Key_Space)
             return { what: row.kind === "group" ? "fold" : row.kind === "app" || row.stackCount > 1 ? "stack" : "open" }
+        if (row.kind === "app" && (key === Qt.Key_Delete || key === Qt.Key_Backspace)) return { what: "clear" }
         if (row.kind !== "item") return { what: "" }
         if (key === Qt.Key_Delete || key === Qt.Key_Backspace) return { what: "remove" }
         if (key >= Qt.Key_1 && key <= Qt.Key_9) return { what: "button", n: key - Qt.Key_1 }

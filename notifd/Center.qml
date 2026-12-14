@@ -42,6 +42,7 @@ Scope {
         if (a.what === "fold") toggleFold(row.zone)
         else if (a.what === "stack") toggleStack(row.stackKey)
         else if (a.what === "open") open_(row.entry)
+        else if (a.what === "clear") clearStack(row.entries)
         else if (a.what === "remove") { if (row.stackCount > 1) clearStack(row.entries); else shell.api.removeHistory(row.entry.id, row.entry.t) }
         else if (a.what === "button" && card && a.n < card.buttons.length) { const b = card.buttons[a.n]; if (b.view) view(row.entry.id); else press(row.entry.id, b.identifier) }
     }
@@ -78,6 +79,7 @@ Scope {
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "notifd-center-backdrop"
         color: "transparent"
+        // uq-nav: Escape closes the list too (Keys.onEscapePressed on the panel)
         MouseArea { anchors.fill: parent; onClicked: center.close() }
     }
 
@@ -174,6 +176,7 @@ Scope {
                         Item {
                             implicitHeight: 26
                             HoverHandler { id: gh }
+                            // uq-nav: Enter or Space on the selected heading folds it (CenterNav.qml)
                             TapHandler { onTapped: center.toggleFold(row.modelData.zone) }
                             Row {
                                 anchors.verticalCenter: parent.verticalCenter

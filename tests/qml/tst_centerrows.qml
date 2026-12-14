@@ -39,7 +39,7 @@ TestCase {
         const nav = Qt.createQmlObject('import "../../notifd"; CenterNav {}', this)
         compare(nav.action({ kind: "item", stackCount: 3, entry: {} }, Qt.Key_Return).what, "stack", "Enter opens a closed stack")
         compare(nav.action({ kind: "app" }, Qt.Key_Space).what, "stack", "Enter on an app heading closes its stack")
-        compare(nav.action({ kind: "app" }, Qt.Key_Delete).what, "", "a heading cannot be removed")
+        compare(nav.action({ kind: "app" }, Qt.Key_Delete).what, "clear", "Delete on an app heading clears it, like its Clear button")
         compare(nav.action({ kind: "item", stackCount: 1, entry: {} }, Qt.Key_Return).what, "open")
     }
 }

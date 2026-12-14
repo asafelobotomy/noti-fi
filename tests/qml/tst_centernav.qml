@@ -29,6 +29,10 @@ TestCase {
         compare(nav.action(item, Qt.Key_Return).what, "open", "Enter on a notification opens it")
         compare(nav.action(item, Qt.Key_Delete).what, "remove")
         compare(nav.action(group, Qt.Key_Delete).what, "", "a heading cannot be removed")
+        const app = { kind: "app", stackKey: "k", entries: [] }
+        compare(nav.action(app, Qt.Key_Return).what, "stack", "Enter on an app's heading closes its stack (Show less)")
+        compare(nav.action(app, Qt.Key_Delete).what, "clear", "Delete on an app's heading clears it (Clear)")
+        compare(nav.action(app, Qt.Key_2).what, "", "an app's heading has no buttons")
         const b = nav.action(item, Qt.Key_2)
         compare(b.what, "button"); compare(b.n, 1, "2 presses the second button")
         compare(nav.action(null, Qt.Key_Return).what, "", "nothing selected: nothing happens")

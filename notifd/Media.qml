@@ -59,6 +59,7 @@ Item {
                     color: "#1a1a1a"
                     font.pixelSize: 11
                 }
+                // uq-nav: not yet: a clip plays from the popup only (input-parity follow-up; the centre opens its source)
                 TapHandler { enabled: !root.failed; onTapped: root.playing ? player.pause() : player.play() }
                 Accessible.name: root.playing ? "Pause" : "Play"
             }

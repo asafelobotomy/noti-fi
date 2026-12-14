@@ -80,6 +80,7 @@ Item {
                     font.family: pile.place.fontFamily
                     Accessible.role: Accessible.Button
                     Accessible.name: text
+// uq-nav: popups never take the keyboard; the notification centre has every notification: Enter opens or closes an app's stack, Delete on its heading clears it
                     TapHandler {
                         id: tap
                         onTapped: {

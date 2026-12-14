@@ -46,6 +46,7 @@ Rectangle {
         }
         return false
     }
+    // uq-nav: popups never take the keyboard; the notification centre has every notification: Enter on a stack opens it, Delete dismisses
     TapHandler { enabled: pill.usable; onTapped: point => {
         if (pill.onButton(point.position)) return
         if (pill.card.stackCount > 1 && !pill.card.stackExpanded) pill.card.stackToggled()

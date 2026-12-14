@@ -83,12 +83,22 @@ Kirigami.ScrollablePage {
             readonly property bool expanded: page.expandedKey === page.keyOf(modelData)
             width: ListView.view.width
             Accessible.name: (expanded ? "Close " : "Open ") + modelData.app + ": " + modelData.summary
+            function toggle() { page.expandedKey = row.expanded ? "" : page.keyOf(row.modelData) }
+            focusPolicy: Qt.StrongFocus
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                    event.accepted = true
+                    row.toggle()
+                }
+            }
+            UqFocusRing { inset: -2; shown: row.visualFocus }
             contentItem: ColumnLayout {
                 spacing: 2
                 RowLayout {
                     Layout.fillWidth: true
                     // only the entry's own line opens and closes it, so clicks inside the opened editor never close it
-                    TapHandler { onTapped: page.expandedKey = row.expanded ? "" : page.keyOf(row.modelData) }
+                    // uq-nav: the row itself takes Tab, and Return, Enter or Space opens and closes it (Keys.onPressed below)
+                    TapHandler { onTapped: row.toggle() }
                     Kirigami.Icon { source: row.expanded ? "arrow-down" : "arrow-right"; Layout.preferredWidth: Kirigami.Units.iconSizes.small; Layout.preferredHeight: Layout.preferredWidth; opacity: 0.6 }
                     QQC2.Label {
                         Layout.fillWidth: true

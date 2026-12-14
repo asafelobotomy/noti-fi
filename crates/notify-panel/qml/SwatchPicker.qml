@@ -37,7 +37,7 @@ RowLayout {
             color: modelData
             border.width: picked ? 3 : 1
             border.color: picked ? Kirigami.Theme.textColor : Qt.rgba(0, 0, 0, 0.25)
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.edited(sw.modelData) }
+            UqTapArea { anchors.fill: parent; name: sw.Accessible.name; ringInset: 1; onActivated: root.edited(sw.modelData) }
             Accessible.role: Accessible.Button
             Accessible.name: root.accessibleName + " " + (index === 0 ? "Plasma accent" : modelData)
             QQC2.ToolTip.visible: hoverArea.containsMouse

@@ -18,6 +18,7 @@ Rectangle {
     color: on ? popup.accent : (hover.hovered ? popup.cButtonHover : popup.cButton)
     Behavior on color { ColorAnimation { duration: 100 } }
     HoverHandler { id: hover }
+    // uq-nav: Pin and Show less only change a popup on screen; the centre keeps every notification without them
     TapHandler { onTapped: btn.clicked() }
     Accessible.role: Accessible.Button
     Accessible.name: btn.text

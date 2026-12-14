@@ -18,6 +18,7 @@ Item {
     property bool onDark: false                 // drawn on a dark backdrop: the caption is light
     signal partClicked(string part)
     property string hoverPart: ""
+    // uq-nav: a shortcut to the editor's own fields beside it, which Tab reaches with the same names
     component Part: MouseArea {
         property string part
         hoverEnabled: true

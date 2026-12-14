@@ -42,14 +42,15 @@ Rectangle {
                 border.width: 1
                 border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, page.selectedFree ? 0.07 : 0.22)
             }
-            MouseArea {
+            UqTapArea {
                 id: cellArea
                 anchors.fill: parent
-                hoverEnabled: true
+                // Tab reaches the nine places only while a group that sits in one is selected
+                keys: page.selectedId !== "" && !page.selectedFree
+                ringInset: -3
                 cursorShape: page.selectedFree ? Qt.ArrowCursor : Qt.PointingHandCursor
-                onClicked: if (page.selectedId !== "" && !page.selectedFree) page.model.zoneSet(page.selectedId, "anchor", cell.modelData)
-                Accessible.role: Accessible.Button
-                Accessible.name: "Move the selected group to " + page.anchorNames[cell.modelData]
+                name: "Move the selected group to " + page.anchorNames[cell.modelData]
+                onActivated: if (page.selectedId !== "" && !page.selectedFree) page.model.zoneSet(page.selectedId, "anchor", cell.modelData)
             }
         }
     }
