@@ -25,8 +25,8 @@ Scope {
                  radius: 12, tokens: "auto" },      // tokens: a desktop's design tokens as the base (see Tokens.qml)
         // Focus modes (like Apple's): while one is on, only notifications at or above `minPriority`, or matching an `allow` entry, are shown.
         focus: { modes: { urgent: { label: "Urgent only", minPriority: "urgent" } } },
-        // how the graph of a download / transfer popup is drawn by default: bars, line or heatmap
-        transfer: { chart: "line" },
+        // how the graph of a download / transfer popup is drawn by default: bars, line or heatmap; open: shown without a click
+        transfer: { chart: "line", open: false },
         // the notification center (the list the tray icon opens) sits in this corner, next to the tray
         center: { anchor: "bottom-right", keep: 50 },
         zones: { personal: { anchor: "top-right", accent: "#60a5fa", label: "Personal" } },

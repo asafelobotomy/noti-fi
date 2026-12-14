@@ -28,12 +28,13 @@ Rectangle {
     property string chartDefault: "line"; property bool hideText: false   // the screen is being shared: app name and icon only
     property string chartMode: ""       // this popup's own choice; empty = the default
     property bool graphOpen: false
+    property bool graphHeld: false       // opened by hand: holds the popup like a hover (one open by the transfer.open setting does not)
     property string priority: "normal"   // low / normal / high / urgent; shown as a small badge when above normal
     property int stackCount: 1          // >1: this popup stands for a stack of that many notifications
     property bool stackExpanded: false
     property bool held: false           // the pointer is on this popup's pill (see Pill.qml): the time left waits, as it does for the card
     property bool collapsible: false    // opened from a pill by a click: a button beside Pin makes it a pill again
-    readonly property bool busy: replyBox.focused || mediaPlaying || graphOpen || gripArea.pressed || actionsRow.menuOpen   // in use: a card opened from a pill stays open
+    readonly property bool busy: replyBox.focused || mediaPlaying || graphHeld || gripArea.pressed || actionsRow.menuOpen   // in use: a card opened from a pill stays open
 
     signal dismissed()
     signal actionRan()      // one of the buttons ran: the daemon may bring the app's window forward
@@ -154,7 +155,7 @@ Rectangle {
         property real last: 0
         interval: 40
         repeat: true
-        running: card.active && !card.pinned && !card.mediaPlaying && !card.graphOpen && card.timeoutMs > 0 && !hover.hovered && !card.held && !replyBox.focused && card.notif !== null
+        running: card.active && !card.pinned && !card.mediaPlaying && !card.graphHeld && card.timeoutMs > 0 && !hover.hovered && !card.held && !replyBox.focused && card.notif !== null
         onRunningChanged: last = Date.now()
         onTriggered: { const n = Date.now(); card.elapsed += n - last; last = n; if (card.elapsed >= card.timeoutMs) card.expired() }
     }
@@ -326,7 +327,7 @@ Rectangle {
             accent: card.accent; cardColor: card.cCard; cText: card.cText; cSub: card.cSub; cButton: card.cButton; cBorder: card.cBorder
             fontFamily: card.fontFamily; fontSize: card.fontSize
             onModeChosen: m => card.chartMode = m
-            onToggled: card.graphOpen = !card.graphOpen
+            onToggled: { card.graphOpen = !card.graphOpen; card.graphHeld = card.graphOpen }
         }
 
         // inline reply (chat apps): type and press Enter, Escape dismisses

@@ -44,6 +44,7 @@ Scope {
         else if (a.what === "open") open_(row.entry)
         else if (a.what === "clear") clearStack(row.entries)
         else if (a.what === "remove") { if (row.stackCount > 1) clearStack(row.entries); else shell.api.removeHistory(row.entry.id, row.entry.t) }
+        else if (a.what === "play") { Qt.openUrlExternally(row.entry.media); shell.api.markRead([row.entry.id]); close() }
         else if (a.what === "button" && card && a.n < card.buttons.length) { const b = card.buttons[a.n]; if (b.view) view(row.entry.id); else press(row.entry.id, b.identifier) }
     }
     // press a notification's button and close the list; its app may have closed it a moment ago (then just mark it read)

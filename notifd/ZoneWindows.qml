@@ -251,6 +251,7 @@ Variants {
                         players: slot.players
                         samples: { tx.rev; return tx.samplesFor(slot.nid) }
                         chartDefault: root.cfg.transfer.chart
+                        graphOpen: root.cfg.transfer.open === true
                         hideText: root.sharing
                         stackCount: slot.stacked ? slot.sinfo.count : 1
                         stackExpanded: slot.expanded

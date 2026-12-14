@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.0
+
+- **The last two mouse-only spots have keyboard paths:**
+  - **P in the notification list plays a notification's audio or video clip** (in the default player), for notifications a rule gives a player. The clip is kept with the notification in the history.
+  - **Settings › Appearance › "show the graph as soon as the popup opens"** (`transfer.open`, off by default) shows a download's rate graph without a click, drawn as **Graph shown as** says. A graph opened this way doesn't hold the popup open; one opened by hand still does.
+
 ## 0.30.0
 
 - **Every click has a keyboard path.** A mouse alone, a keyboard alone and a controller alone (which uQ turns into arrows, Return, Escape and Tab) now do the same things:

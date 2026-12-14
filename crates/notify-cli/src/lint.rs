@@ -208,6 +208,11 @@ pub fn lint_config(cfg: &Value) -> Vec<String> {
     {
         errs.push(format!("transfer.chart must be {}", CHARTS.join(", ")));
     }
+    if let Some(t) = obj.get("transfer")
+        && !t.get("open").is_none_or(Value::is_boolean)
+    {
+        errs.push("transfer.open must be true or false".into());
+    }
     let ad = obj.get("autoDnd");
     if let Some(a) = ad {
         let ok = a.as_object().map(|m| ["fullscreen", "screenShare"].iter().all(|k| m.get(*k).map(Value::is_boolean).unwrap_or(true))).unwrap_or(false);

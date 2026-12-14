@@ -37,5 +37,7 @@ TestCase {
         compare(b.what, "button"); compare(b.n, 1, "2 presses the second button")
         compare(nav.action(null, Qt.Key_Return).what, "", "nothing selected: nothing happens")
         compare(nav.action(item, Qt.Key_X).what, "")
+        compare(nav.action(item, Qt.Key_P).what, "", "P does nothing without a clip")
+        compare(nav.action({ kind: "item", entry: { id: 2, media: "file:///tmp/a.ogg" } }, Qt.Key_P).what, "play", "P plays a notification's clip")
     }
 }
