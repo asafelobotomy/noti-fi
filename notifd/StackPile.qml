@@ -15,15 +15,23 @@ Item {
     readonly property color accent: zoneWin.zone.accent ?? theme.text
     anchors.fill: parent
 
-    // the cards behind: as many as wait behind the front one, at most three, each a little narrower and fainter
+    // the cards behind: as many as wait behind the front one, at most three, each a little smaller and fainter. The pile points
+    // away from the screen edge the zone is closest to (zoneWin.pileDir: down, up, left or right); each card peeks out 5 px further.
+    readonly property string dir: zoneWin.pileDir
+    readonly property bool across: dir === "left" || dir === "right"
     Repeater {
         model: pile.place.stacked && !pile.place.expanded && pile.place.shown ? Math.min(3, pile.place.sinfo.count - 1) : 0
         delegate: Rectangle {
             required property int index
-            x: pile.front.x + 8 * (index + 1)
-            y: pile.front.y + pile.place.bodyH - 12 + 5 * (index + 1)
-            width: pile.front.width - 16 * (index + 1)
-            height: 14
+            readonly property real inset: 8 * (index + 1)
+            readonly property real reach: 5 * (index + 1)
+            readonly property real bodyH: pile.place.bodyH
+            x: pile.dir === "right" ? pile.front.x + pile.front.width - 12 + reach
+                : pile.dir === "left" ? pile.front.x - 2 - reach : pile.front.x + inset
+            y: pile.dir === "down" ? pile.front.y + bodyH - 12 + reach
+                : pile.dir === "up" ? pile.front.y - 2 - reach : pile.front.y + inset
+            width: pile.across ? 14 : pile.front.width - 2 * inset
+            height: pile.across ? Math.max(14, bodyH - 2 * inset) : 14
             radius: Math.min(height / 2, pile.r)
             color: pile.theme.button
             opacity: 0.95 - 0.2 * index

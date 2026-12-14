@@ -16,6 +16,9 @@
   <categories><category>Settings</category></categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.29.0" date="2026-12-14">
+      <description><p>A collapsed stack's pile points away from the screen edge its zone is closest to.</p></description>
+    </release>
     <release version="0.28.1" date="2026-12-11">
       <description><p>An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.</p></description>
     </release>
