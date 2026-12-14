@@ -113,13 +113,20 @@ ShellRoot {
         }
     }
 
+    // The local audio or video file a notification names, when a rule lets it have a player ("" otherwise): see MediaFile.qml.
+    function mediaOf(n, r) {
+        if (!r.style || r.style.players !== true) return ""
+        const m = mediaFiles.fileFor(n.hints || {})
+        return m ? m.url : ""
+    }
+
     function record(f, n, r, why) {
         const limit = cfg.history.limit || 200
         const h = history.slice(0, limit - 1)
         h.unshift({
             t: Date.now(), id: n.id, app: String(f.appName || "").slice(0, 200), icon: String(n.appIcon || "").slice(0, 500), summary: String(f.summary || "").slice(0, 300), body: (f.body || "").slice(0, 300),
             zone: r.zone, origin: f.origin, urgency: f.urgency, shown: why === "", why: why, desktopEntry: f.desktopEntry || "", category: f.category || "", channel: f.channel || "app",
-            read: false
+            read: false, media: mediaOf(n, r)
         })
         history = h
         noteSeen(f, n)
@@ -209,6 +216,7 @@ ShellRoot {
     ListModel { id: rows }
     function touch() { topo++; scheduleState() }
 
+    MediaFile { id: mediaFiles }     // a clip a notification names (kept in history so the notification centre can play it: P)
     Transfers { id: tx }       // samples of downloads and transfers (rate over time), see Transfers.qml
 
     property var keepUnread: ({})          // ids closed with their whole stack (the stack's X): not marked read
@@ -360,7 +368,7 @@ ShellRoot {
     Timer { id: osdTimer; interval: 1600; onTriggered: root.osdShown = false }
 
     // Versions the control socket reports (`notify` checks daemonVersion agrees with its own).
-    readonly property string daemonVersion: "0.30.0"
+    readonly property string daemonVersion: "0.31.0"
     readonly property int protocolVersion: 1
     property string rawConfig: ""          // the text of rules.json as last read (configGet)
 

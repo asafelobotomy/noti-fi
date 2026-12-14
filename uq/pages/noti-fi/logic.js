@@ -15,7 +15,7 @@ var PREF_KEYS = [
     "theme.card", "theme.border", "theme.text", "theme.subtext", "theme.button", "theme.buttonHover", "theme.opacity",
     "theme.fontFamily", "theme.fontSize", "theme.timerStyle", "theme.popupStyle", "theme.stack", "theme.stackOpenPills", "theme.pillExpand", "theme.density", "theme.bodyLines",
     "theme.motion", "theme.radius", "theme.tokens",
-    "transfer.chart", "center.anchor", "center.keep"
+    "transfer.chart", "transfer.open", "center.anchor", "center.keep"
 ];
 
 /// PREF_KEYS as one alternation, a section's settings together (`theme\.(card|border|...)`): uQ takes a pattern of at most 512 characters.

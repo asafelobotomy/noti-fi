@@ -94,6 +94,7 @@ QtObject {
         const fe = focusError(c.focus)
         if (fe !== "") return "focus: " + fe
         if (!c.transfer || charts.indexOf(c.transfer.chart) < 0) return "transfer.chart must be " + charts.join(", ")
+        if (typeof c.transfer.open !== "boolean") return "transfer.open must be true or false"
         if (!c.center || corners.indexOf(c.center.anchor) < 0) return "center.anchor must be " + corners.join(", ")
         if (!Number.isInteger(c.center.keep) || c.center.keep < 0 || c.center.keep > 1000) return "center.keep must be a whole number from 0 to 1000"
         for (const k of ["fullscreen", "screenShare"])

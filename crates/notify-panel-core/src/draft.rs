@@ -322,6 +322,7 @@ const SETTING_DEFAULTS: &[(&str, Kind)] = &[
     ("theme.radius", Kind::Num(12.0)),
     ("theme.tokens", Kind::Text("auto")),
     ("transfer.chart", Kind::Text("line")),
+    ("transfer.open", Kind::Bool(false)),
     ("center.anchor", Kind::Text("bottom-right")),
     ("center.keep", Kind::Num(50.0)),
 ];

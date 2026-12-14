@@ -268,6 +268,13 @@
       ]
     },
     {
+      "key": "transfer.open",
+      "type": "bool",
+      "default": false,
+      "value": false,
+      "set": false
+    },
+    {
       "key": "center.anchor",
       "type": "text",
       "default": "bottom-right",

@@ -240,6 +240,7 @@ Kirigami.Page {
                         onActivated: index => page.model.settingSet("transfer.chart", ["line", "bars", "heatmap"][index])
                         Accessible.name: "Default graph style"
                     }
+                    Toggle { text: "show the graph as soon as the popup opens"; path: "transfer.open" }
                     QQC2.Label {
                         Kirigami.FormData.label: ""
                         wrapMode: Text.Wrap

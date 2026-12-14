@@ -53,7 +53,7 @@ ColumnLayout {
                     font.pixelSize: Math.max(6, g.fontSize - 2)
                     font.family: g.fontFamily
                 }
-                // uq-nav: not yet: the graph is popup-only (input-parity follow-up); hauler shows the same transfer
+                // uq-nav: transfer.open (Settings › Appearance) shows the graph without a click; transfer.chart picks how
                 TapHandler { onTapped: g.modeChosen(modePill.modelData) }
                 Accessible.name: "Show as " + modelData
             }
@@ -71,7 +71,7 @@ ColumnLayout {
                 font.pixelSize: Math.max(6, g.fontSize - 2)
                 font.family: g.fontFamily
             }
-            // uq-nav: not yet: the graph is popup-only (input-parity follow-up); hauler shows the same transfer
+            // uq-nav: transfer.open (Settings › Appearance) shows the graph without a click; transfer.chart picks how
             TapHandler { onTapped: g.toggled() }
             Accessible.name: g.open ? "Hide the graph" : "Show the graph"
         }

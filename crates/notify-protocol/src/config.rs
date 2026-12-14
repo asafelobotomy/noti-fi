@@ -256,10 +256,12 @@ impl Default for FocusSettings {
 pub struct TransferSettings {
     /// bars, line or heatmap.
     pub chart: String,
+    /// The graph shows as soon as the popup does (no click needed to open it).
+    pub open: bool,
 }
 impl Default for TransferSettings {
     fn default() -> Self {
-        Self { chart: "line".into() }
+        Self { chart: "line".into(), open: false }
     }
 }
 

@@ -77,7 +77,8 @@ var LIST = [
     { id: "list", title: "Notification list", icon: "view-list-text", help: "The list that the tray icon opens.", rows: [
         { key: "center.anchor", label: "The list opens at", icon: "transform-move", kind: "choice", labels: PLACES },
         { key: "center.keep", label: "Notifications it keeps ready", icon: "view-list-details", kind: "number", from: 0, to: 1000, step: 10, hint: "Their buttons still work from the list. 0 keeps none." },
-        { key: "transfer.chart", label: "Download and transfer chart", icon: "view-statistics", kind: "choice", labels: { bars: "Bars", line: "Line", heatmap: "Heat map" } }
+        { key: "transfer.chart", label: "Download and transfer chart", icon: "view-statistics", kind: "choice", labels: { bars: "Bars", line: "Line", heatmap: "Heat map" } },
+        { key: "transfer.open", label: "Show the chart as soon as a popup opens", icon: "view-statistics", kind: "switch", hint: "Without it, the chart button on a download's popup shows it." }
     ] }
 ];
 
