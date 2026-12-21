@@ -13,6 +13,8 @@ Rectangle {
     required property var card           // the Popup this is the slim form of
     property bool expandOnClick: false   // pillExpand "click": a click opens the card, and a chevron shows that it does
     readonly property real pad: 6
+    property bool bare: false            // it is turning into its card, or back: the card draws the frame
+    property real wordsOpacity: 1        // and its line fades out, or in
 
     signal expand()
     readonly property alias viewButton: viewBtn
@@ -30,10 +32,10 @@ Rectangle {
     implicitHeight: Math.max(36, Math.round(card.fontSize * 1.5) + 18)
     // uQ's islands: the theme's corner, never more than a half circle
     radius: Math.min(height / 2, card.radius)
-    color: card.color
-    border.width: card.pinned ? 2 : 1
+    color: bare ? "transparent" : card.color
+    border.width: bare ? 0 : card.pinned ? 2 : 1
     border.color: card.pinned ? card.accent : (hover.hovered ? Qt.lighter(card.accent, 1.2) : Qt.rgba(card.cBorder.r, card.cBorder.g, card.cBorder.b, card.cBorder.a * Math.max(card.bgOpacity, 0.4)))
-    Behavior on border.color { ColorAnimation { duration: 100 } }
+    Behavior on border.color { ColorAnimation { duration: pill.card.hoverMs } }
 
     Accessible.role: Accessible.AlertMessage
     Accessible.name: card.notif ? ((card.notif.appName || card.notif.desktopEntry || "Notification") + (card.hideText ? "" : ": " + card.notif.summary)) : "Notification"
@@ -58,7 +60,8 @@ Rectangle {
     TimerIndicators {
         id: timerMarks
         anchors.fill: parent
-        visible: pill.card.showTimer
+        visible: pill.card.showTimer && !pill.bare
+        opacity: pill.card.paused ? 0.45 : 1
         fraction: pill.card.remaining
         styles: pill.card.progress >= 0 ? pill.card.timerStyle.replace("line", "") : pill.card.timerStyle   // the foot of the pill is the progress line's
         color: pill.card.accent
@@ -68,16 +71,17 @@ Rectangle {
     }
     // a notification with a "value" hint: its progress along the foot of the pill
     Rectangle {
-        visible: pill.card.progress >= 0
+        visible: pill.card.progress >= 0 && !pill.bare
         anchors { left: parent.left; bottom: parent.bottom; leftMargin: pill.radius; bottomMargin: pill.border.width }
         width: Math.max(0, parent.width - 2 * pill.radius) * Math.max(0, pill.card.progress) / 100
         height: 2; radius: 1; color: pill.card.accent
-        Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: pill.card.moveMs; easing.type: Easing.OutCubic } }
     }
 
     RowLayout {
         anchors { fill: parent; leftMargin: pill.pad + 4; rightMargin: pill.pad }
         spacing: 8
+        opacity: pill.wordsOpacity
 
         Image {
             source: pill.card.notif ? pill.card.smallIconSource(pill.card.notif.image !== "" && !pill.card.hideText ? pill.card.notif.image : pill.card.notif.appIcon) : ""
@@ -147,7 +151,7 @@ Rectangle {
         PillButton {
             id: viewBtn
             popup: pill.card
-            visible: pill.viewAct !== null && pill.usable && !pill.card.hideText
+            visible: pill.viewAct !== null && !pill.card.clickThrough && !pill.card.hideText; enabled: pill.usable      // (the buttons keep their room while the pill leaves)
             text: "View"
             onClicked: {
                 if (pill.viewAct.view) pill.card.viewed()
@@ -157,14 +161,14 @@ Rectangle {
         }
         // "click" mode: the whole pill opens the card, and this says so (it is not a button of its own)
         PillGlyph {
-            visible: pill.expandOnClick && pill.usable
+            visible: pill.expandOnClick && !pill.card.clickThrough
             kind: "down"
             color: pill.card.cSub
         }
         PillButton {
             id: closeBtn
             popup: pill.card
-            visible: pill.usable
+            visible: !pill.card.clickThrough; enabled: pill.usable
             glyph: "close"
             Accessible.name: pill.card.stackCount > 1 && !pill.card.stackExpanded ? "Close all " + pill.card.stackCount + " (they stay unread)" : "Close"
             onClicked: pill.card.stackCount > 1 && !pill.card.stackExpanded ? pill.card.stackClosed() : pill.card.dismissed()

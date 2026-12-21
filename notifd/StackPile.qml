@@ -20,21 +20,26 @@ Item {
     readonly property string dir: zoneWin.pileDir
     readonly property bool across: dir === "left" || dir === "right"
     Repeater {
-        model: pile.place.stacked && !pile.place.expanded && pile.place.shown ? Math.min(3, pile.place.sinfo.count - 1) : 0
+        model: pile.place.stackKey !== "" ? 3 : 0
         delegate: Rectangle {
             required property int index
+            readonly property bool behind: pile.place.piled && index < pile.place.sinfo.count - 1
             readonly property real inset: 8 * (index + 1)
             readonly property real reach: 5 * (index + 1)
             readonly property real bodyH: pile.place.bodyH
-            x: pile.dir === "right" ? pile.front.x + pile.front.width - 12 + reach
-                : pile.dir === "left" ? pile.front.x - 2 - reach : pile.front.x + inset
-            y: pile.dir === "down" ? pile.front.y + bodyH - 12 + reach
-                : pile.dir === "up" ? pile.front.y - 2 - reach : pile.front.y + inset
+            x: pile.dir === "right" ? pile.place.restX + pile.front.width - 12 + reach
+                : pile.dir === "left" ? pile.place.restX - 2 - reach : pile.place.restX + inset
+            y: pile.dir === "down" ? pile.place.restY + bodyH - 12 + reach
+                : pile.dir === "up" ? pile.place.restY - 2 - reach : pile.place.restY + inset
             width: pile.across ? 14 : pile.front.width - 2 * inset
             height: pile.across ? Math.max(14, bodyH - 2 * inset) : 14
             radius: Math.min(height / 2, pile.r)
             color: pile.theme.button
-            opacity: 0.95 - 0.2 * index
+            // they stay where they are while a new popup slides in over the stack, and fade when it opens or runs out
+            property real strength: behind ? 0.95 - 0.2 * index : 0
+            opacity: strength * (pile.place.leaving ? pile.place.fade : 1)
+            visible: opacity > 0
+            Behavior on strength { NumberAnimation { duration: pile.daemon.motion.base } }
             border.width: 1
             border.color: pile.theme.border
             z: -1 - index
@@ -42,9 +47,11 @@ Item {
     }
 
     Rectangle {
-        visible: pile.place.stackFirst
-        x: pile.front.x
-        y: pile.place.headH
+        visible: pile.place.headerNow > 0
+        opacity: pile.place.headerNow / 26
+        enabled: pile.place.stackFirst
+        x: pile.place.restX
+        y: 0
         width: pile.front.width
         height: 22
         radius: Math.min(height / 2, pile.r)

@@ -31,6 +31,7 @@ Column {
         signal pressed()
         radius: row.radius
         color: btn.hovered || on ? row.popup.cButtonHover : row.popup.cButton
+        Behavior on color { ColorAnimation { duration: row.popup.hoverMs ?? 100 } }
         // a label too long for the row is cut short, and the button grows with the font: its words are never clipped
         implicitWidth: fill ? row.width : Math.min(btnLabel.implicitWidth + 20 + (glyph.visible ? glyph.width + 6 : 0), row.width)
         implicitHeight: Math.max(26, btnLabel.implicitHeight + 10)

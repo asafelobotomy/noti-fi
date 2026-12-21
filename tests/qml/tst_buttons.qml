@@ -157,7 +157,7 @@ Item {
             mouseMove(card, p.x, p.y); mouseClick(card, p.x, p.y)
             compare(host.dismissed, 0, "opening Options keeps the card")
             verify(card.busy, "an open Options list holds the card open")
-            card.height = card.implicitHeight; wait(50)
+            card.height = Qt.binding(() => card.implicitHeight); wait(50)      // (its place in the zone does this; what is past its height is not drawn)
             const mute = host.button(card, "Mute")
             verify(mute !== null && host.button(card, "Block") !== null)
             p = card.mapFromItem(mute, mute.width / 2, mute.height / 2)

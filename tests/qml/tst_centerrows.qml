@@ -26,6 +26,13 @@ TestCase {
         verify(out[2].inStack)
         compare(out[1].count, 3)
     }
+    function test_each_row_has_its_own_key_and_keeps_it() {
+        const open = { [rows.stackKey("personal", "Signal")]: true }
+        const keys = rows.build(history, zones, {}, open).map(r => r.key)
+        compare(new Set(keys).size, keys.length, keys.join(" "))
+        const more = rows.build([h(0, "News")].concat(history), zones, {}, open).map(r => r.key)
+        compare(more.filter(k => keys.indexOf(k) >= 0).join(), keys.join(), "a new notification only adds its own row")
+    }
     function test_a_folded_group_shows_only_its_heading() {
         const out = rows.build(history, zones, { personal: true }, {})
         compare(kinds(out), "group:personal group:system item:5x1")

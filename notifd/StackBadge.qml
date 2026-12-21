@@ -31,7 +31,7 @@ Row {
         id: closeBtn
         objectName: "stackClose"
         anchors.verticalCenter: parent.verticalCenter
-        visible: badge.withClose && badge.front.active && !badge.front.clickThrough
+        visible: badge.withClose && !badge.front.clickThrough; enabled: badge.front.active
         popup: badge.front; small: true; glyph: "close"
         Accessible.name: "Close all " + badge.front.stackCount + " (they stay unread)"
         onClicked: badge.front.stackClosed()

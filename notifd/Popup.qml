@@ -33,6 +33,8 @@ Rectangle {
     property int stackCount: 1          // >1: this popup stands for a stack of that many notifications
     property bool stackExpanded: false
     property bool held: false           // the pointer is on this popup's pill (see Pill.qml): the time left waits, as it does for the card
+    property real contentOpacity: 1     // the card's contents while it grows out of its pill (its frame is always solid)
+    property int moveMs: 220; property int hoverMs: 100     // see Motion.qml
     property bool collapsible: false    // opened from a pill by a click: a button beside Pin makes it a pill again
     readonly property bool busy: replyBox.focused || mediaPlaying || graphHeld || gripArea.pressed || actionsRow.menuOpen   // in use: a card opened from a pill stays open
 
@@ -123,13 +125,14 @@ Rectangle {
     readonly property real pad: compact ? 8 : 12
     readonly property real iconSize: compact ? 28 : 40
     implicitHeight: content.implicitHeight + 2 * pad
-    radius: theme.radius ?? 12
+    radius: Math.min(height / 2, theme.radius ?? 12)
+    clip: height < implicitHeight       // growing or shrinking (see PillSlot.qml): what doesn't fit yet waits
     // uQ's rule for controls inside a card: the theme radius minus 2 (pills cap it at half their height)
     readonly property real controlRadius: Math.max(0, (theme.radius ?? 12) - 2)
     color: Qt.rgba(cCard.r, cCard.g, cCard.b, cCard.a * bgOpacity)
     border.width: pinned ? 2 : 1
-    border.color: pinned ? accent : (hover.hovered ? Qt.lighter(accent, 1.2) : Qt.rgba(cBorder.r, cBorder.g, cBorder.b, cBorder.a * Math.max(bgOpacity, 0.4)))
-
+    border.color: pinned ? accent : (hover.hovered || held ? Qt.lighter(accent, 1.2) : Qt.rgba(cBorder.r, cBorder.g, cBorder.b, cBorder.a * Math.max(bgOpacity, 0.4)))
+    Behavior on border.color { ColorAnimation { duration: card.hoverMs } }
 
     Accessible.role: Accessible.AlertMessage      // read out by screen readers
     Accessible.name: notif ? ((notif.appName || notif.desktopEntry || "Notification") + (hideText ? "" : ": " + notif.summary)) : "Notification"
@@ -153,17 +156,21 @@ Rectangle {
     Timer {
         id: clock
         property real last: 0
-        interval: 40
+        // about one pixel of the countdown a tick (a short time moves smoothly, a long one redraws no more than it has to), and
+        // when nothing shows the time, only a few ticks a second
+        interval: Math.max(16, Math.min(card.showTimer ? Math.min(100, card.timeoutMs / Math.max(1, card.width)) : 250, card.timeoutMs - card.elapsed))
         repeat: true
-        running: card.active && !card.pinned && !card.mediaPlaying && !card.graphHeld && card.timeoutMs > 0 && !hover.hovered && !card.held && !replyBox.focused && card.notif !== null
+        running: card.active && !card.pinned && !card.paused && card.timeoutMs > 0 && card.notif !== null
         onRunningChanged: last = Date.now()
         onTriggered: { const n = Date.now(); card.elapsed += n - last; last = n; if (card.elapsed >= card.timeoutMs) card.expired() }
     }
     // which indicators to show: timerStyle holds any of "line", "circle", "frame" (comma separated), or "none"
-    readonly property bool showTimer: active && !pinned && timeoutMs > 0 && timerStyle !== "" && timerStyle !== "none"
+    readonly property bool paused: hover.hovered || held || replyBox.focused || mediaPlaying || graphHeld     // the time left is waiting: its marks go faint
+    readonly property bool showTimer: !pinned && timeoutMs > 0 && timerStyle !== "" && timerStyle !== "none"
     TimerIndicators {
         anchors.fill: parent
         visible: card.showTimer
+        opacity: card.contentOpacity * (card.paused ? 0.45 : 1)
         fraction: card.remaining
         styles: card.timerStyle
         color: card.accent
@@ -174,6 +181,7 @@ Rectangle {
         id: content
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: card.pad }
         spacing: card.compact ? 4 : 6
+        opacity: card.contentOpacity
 
         RowLayout {
             spacing: 8
@@ -218,6 +226,7 @@ Rectangle {
             TimerRing {
                 Layout.alignment: Qt.AlignTop
                 visible: card.showTimer && card.timerStyle.indexOf("circle") >= 0
+                opacity: card.paused ? 0.45 : 1
                 fraction: card.remaining
                 color: card.accent
                 track: card.cBorder
@@ -246,7 +255,7 @@ Rectangle {
             PillButton {
                 id: collapseBtn
                 Layout.alignment: Qt.AlignTop
-                visible: card.collapsible && card.active && !card.clickThrough
+                visible: card.collapsible && !card.clickThrough; enabled: card.active      // (they keep their room while the popup leaves)
                 popup: card; small: true; glyph: "up"
                 Accessible.name: "Show less"
                 onClicked: card.collapse()
@@ -254,7 +263,7 @@ Rectangle {
             PillButton {
                 id: pinPill
                 Layout.alignment: Qt.AlignTop
-                visible: card.active && !card.clickThrough
+                visible: !card.clickThrough; enabled: card.active
                 popup: card; small: true; on: card.pinned
                 text: card.pinned ? "Pinned" : "Pin"
                 onClicked: card.pinToggled()
@@ -313,7 +322,7 @@ Rectangle {
                 height: parent.height
                 radius: 3
                 color: card.accent
-                Behavior on width { NumberAnimation { duration: 150 } }
+                Behavior on width { NumberAnimation { duration: card.moveMs; easing.type: Easing.OutCubic } }
             }
         }
 
@@ -362,6 +371,7 @@ Rectangle {
             width: 3; height: Math.min(parent.height, 28); radius: 1.5
             color: card.cSub
             opacity: gripArea.containsMouse || gripArea.pressed ? 0.8 : 0.0
+            Behavior on opacity { NumberAnimation { duration: card.hoverMs } }
         }
         MouseArea {
             id: gripArea
