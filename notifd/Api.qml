@@ -219,7 +219,7 @@ Scope {
     // "View" of a notification, on screen or kept for the center: go to its source (its "default" action, else its app)
     function view(nid) {
         const s = api.shell
-        const n = s.kept.byId[nid] || s.byId[nid]
+        const n = s.kept.held(nid)
         if (!n) fail("not_found", "that notification is no longer live (closed by its app, or from before notifd restarted)")
         if (!(n.actions || []).some(x => x.identifier === "default") && !s.focusApp.hasApp(n)) fail("bad_params", "that notification has nothing to view")
         markRead([nid])
@@ -229,7 +229,7 @@ Scope {
     // press one of a notification's buttons (key "default" = what View does when the app sent one), on screen or kept for the center
     function invoke(nid, key) {
         const s = api.shell
-        const n = s.kept.byId[nid] || s.byId[nid]
+        const n = s.kept.held(nid)
         if (!n) fail("not_found", "that notification is no longer live (closed by its app, or from before notifd restarted)")
         const a = (n.actions || []).find(x => x.identifier === key)
         if (!a) fail("bad_params", "that notification has no button '" + key + "'")

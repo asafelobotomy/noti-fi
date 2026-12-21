@@ -312,7 +312,10 @@ def make_tests(check, BASE_CONFIG):
         d.wait_for(lambda: kept() == 1, 6)
         notify("replaced", t=3000, replace=nid)
         check("an app replacing a kept notification shows it again", d.wait_for(lambda: d.active() == 1 and kept() == 0, 4), f"{nid} {d.ipc('status')} {d.ipc('history', 3)}")
+        nid = notify("fading out", [("open", "Open")], t=30000)
+        d.wait_for(lambda: entry(nid).get("live") is True, 4)
         d.ipc("dismissAll")
+        check("a closed notification is not live while its popup fades out", entry(nid).get("live") is False, str(entry(nid)))
         for bad in (-1, 1.5, "lots"):
             r = d.ipc("validate", json.dumps({**BASE_CONFIG, "center": {"anchor": "bottom-center", "keep": bad}}))
             check(f"center.keep {bad!r} is refused", isinstance(r, dict) and r.get("ok") is False, str(r))

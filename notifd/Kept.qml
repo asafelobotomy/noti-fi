@@ -18,7 +18,13 @@ QtObject {
     function live(entry) {
         rev; shell.topo
         if (!entry || !(entry.t >= startedAt)) return null
-        return byId[entry.id] || shell.byId[entry.id] || null
+        return held(entry.id)
+    }
+    // By id. One that was closed is gone at once, though its popup is still fading out (shell.byId has it until then).
+    function held(id) {
+        if (byId[id]) return byId[id]
+        const i = shell.layout.rowIndex(id)
+        return i >= 0 && !shell.rowList.get(i).leaving ? shell.byId[id] || null : null
     }
     // Keep it; false when it cannot be kept (then the caller closes it as before).
     function keep(n) {
