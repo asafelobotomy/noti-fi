@@ -11,6 +11,7 @@ Scope {
     required property var shell          // cfg; reapply() when the tokens change
 
     property var theme: ({})             // the theme keys taken from the tokens: card, border, text, ... (empty = none)
+    property bool still: false           // the desktop is set to reduce motion (tokens' motion.reduce): see Motion.qml
     property string lastText: ""
     readonly property string setting: { const t = shell.cfg.theme; return t && typeof t.tokens === "string" ? t.tokens : "auto" }
     readonly property string path: {
@@ -19,7 +20,7 @@ Scope {
         const state = Quickshell.env("XDG_STATE_HOME") || ((Quickshell.env("HOME") ?? "") + "/.local/state")
         return state + "/uq/theme/tokens.json"
     }
-    onPathChanged: { lastText = ""; if (path === "" && Object.keys(theme).length > 0) { theme = ({}); shell.reapply() } else file.reload() }
+    onPathChanged: { lastText = ""; still = false; if (path === "" && Object.keys(theme).length > 0) { theme = ({}); shell.reapply() } else file.reload() }
 
     // uQ's token names -> notifd's theme keys; anything that is not a plain colour, size or name is ignored
     function map(t) {
@@ -42,6 +43,7 @@ Scope {
         try { parsed = JSON.parse(text) } catch (e) { return }       // half-written or broken: keep the last good tokens
         if (parsed === null || typeof parsed !== "object") return
         lastText = text
+        still = parsed.motion !== null && typeof parsed.motion === "object" && parsed.motion.reduce === true
         theme = map(parsed)
         shell.reapply()
     }

@@ -5,6 +5,7 @@ import QtQml
 // form a stack, as in macOS's Notification Center: an app with one notification shows it; an app with more shows its newest with
 // the others peeking out behind it ("item" with stackCount > 1). Opening a stack lists all of them under an "app" heading with
 // Show less and Clear. A folded group shows only its heading. Rows keep the history's order (newest first), by each app's newest.
+// `key` says which row is which from one build to the next: the list animates what came, went or moved, and keeps the rest.
 QtObject {
     // the key of an app's stack in a group: the app's name as the history has it
     function stackKey(zone, app) { return zone + "\u0001" + (app || "") }
@@ -17,7 +18,7 @@ QtObject {
         const out = []
         for (const z of order) {
             const list = by[z]
-            out.push({ kind: "group", zone: z, count: list.length, unread: list.filter(h => h.read !== true).length })
+            out.push({ key: "group|" + z, kind: "group", zone: z, count: list.length, unread: list.filter(h => h.read !== true).length })
             if (folded[z]) continue
             const apps = [], of = {}
             for (const h of list) {
@@ -27,12 +28,12 @@ QtObject {
             }
             for (const k of apps) {
                 const mine = of[k]
-                if (mine.length === 1) out.push({ kind: "item", zone: z, entry: mine[0], stackCount: 1, stackKey: k })
+                if (mine.length === 1) out.push({ key: "item|" + k, kind: "item", zone: z, entry: mine[0], stackCount: 1, stackKey: k })
                 else if (openStacks[k]) {
-                    out.push({ kind: "app", zone: z, app: mine[0].app, count: mine.length, stackKey: k, entries: mine })
-                    for (const h of mine) out.push({ kind: "item", zone: z, entry: h, stackCount: 1, stackKey: k, inStack: true })
+                    out.push({ key: "app|" + k, kind: "app", zone: z, app: mine[0].app, count: mine.length, stackKey: k, entries: mine })
+                    mine.forEach((h, i) => out.push({ key: "one|" + h.id + "|" + h.t + "|" + (h.id === undefined ? i : ""), kind: "item", zone: z, entry: h, stackCount: 1, stackKey: k, inStack: true }))
                 } else
-                    out.push({ kind: "item", zone: z, entry: mine[0], stackCount: mine.length, stackKey: k,
+                    out.push({ key: "item|" + k, kind: "item", zone: z, entry: mine[0], stackCount: mine.length, stackKey: k,
                                unread: mine.filter(h => h.read !== true).length, entries: mine })
             }
         }

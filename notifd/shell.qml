@@ -40,7 +40,6 @@ ShellRoot {
     property var compiled: []          // [{ r: rule, tests: [[field, RegExp], ...] }]
     property string cfgError: ""
 
-
     // =====================================================================
     // Runtime state: DND, muted zones, history
     // =====================================================================
@@ -213,6 +212,7 @@ ShellRoot {
     property var byId: ({})
     property int rev: 0        // bumps when a notification's content is replaced
     property int topo: 0       // bumps whenever rows change; popups re-rank on it
+    readonly property Motion motion: Motion { shell: root }        // how fast things move, or not at all
     ListModel { id: rows }
     function touch() { topo++; scheduleState() }
 
@@ -319,18 +319,20 @@ ShellRoot {
 
     // fade out first, remove once the animation is done
     property var reapQueue: []
-    function drop(nid) {
-        const i = layout.rowIndex(nid)
-        if (i < 0 || rows.get(i).leaving) return          // already going (timed out, then closed by its app): one closed event
-        rows.setProperty(i, "leaving", true)
-        if (nid > 0) emit("closed", { id: nid })
+    function drop(nid) { dropAll([nid]) }
+    // several at once leave together: a stack's next one doesn't come forward only to go as well
+    function dropAll(nids) {
+        const going = nids.filter(nid => { const i = layout.rowIndex(nid); return i >= 0 && !rows.get(i).leaving })     // not one already going (timed out, then closed by its app): one closed event
+        if (going.length === 0) return
+        for (const nid of going.slice().reverse()) rows.setProperty(layout.rowIndex(nid), "leaving", true)     // the ones behind first: a change of a row shows at once
+        for (const nid of going) if (nid > 0) emit("closed", { id: nid })
         touch()
-        reapQueue.push(nid)
+        reapQueue = reapQueue.concat(going)
         reaper.restart()
     }
     Timer {
         id: reaper
-        interval: 200
+        interval: root.motion.slow + 80
         onTriggered: {
             for (const nid of root.reapQueue) {
                 const i = root.layout.rowIndex(nid)
@@ -368,7 +370,7 @@ ShellRoot {
     Timer { id: osdTimer; interval: 1600; onTriggered: root.osdShown = false }
 
     // Versions the control socket reports (`notify` checks daemonVersion agrees with its own).
-    readonly property string daemonVersion: "0.31.0"
+    readonly property string daemonVersion: "0.32.0"
     readonly property int protocolVersion: 1
     property string rawConfig: ""          // the text of rules.json as last read (configGet)
 

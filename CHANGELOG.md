@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.32.0
+
+Every animation reviewed on 60 fps recordings, and the ones that were slow, broken or missing redone:
+
+- **Closing a notification is one movement.** The popup fades out while its neighbours close the gap, in about 0.2 s. Before, it vanished at once, then the others moved in two steps over half a second and were cut off on the way.
+- **Popups arrive cleanly.** They fade as they slide, from the screen edge their place is on, and are no longer cut off at the window's side. Top and bottom centre slide down and up instead of sideways.
+- **Stacks open, close and grow smoothly.** A new notification slides onto the front of its pile, and the heading stays put when the first one is dismissed.
+- **Pills turn into cards without a see-through flash**, doubled text or cutting into the popup next to them.
+- **Popups at the bottom and middle of the screen no longer jump** for a frame when one arrives or leaves. The `center` place is in the centre again; it had moved to the right edge.
+- **The notification list opens and closes with a fade**, stays on its edge as notifications arrive, and moves its rows when one goes. The keyboard selection survives opening a stack, and Delete moves on to the next row.
+- **Volume, brightness and Do not disturb** slide in from their edge; the bar starts at the level being shown, not the last one.
+- **The countdown is smooth and says when it waits:** it dims while the pointer holds a popup open. With no countdown shown, the daemon no longer redraws for it.
+- **uQ's Reduce motion is followed**, and `theme.motion: "none"` now covers closing, stacks, pills, the list and the volume popup too.
+- The download heatmap takes its colours from the theme, so it reads on light ones.
+
 ## 0.31.0
 
 - **The last two mouse-only spots have keyboard paths:**

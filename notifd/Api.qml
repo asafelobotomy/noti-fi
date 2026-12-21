@@ -243,6 +243,7 @@ Scope {
         // only notifications that are still live: one that is already fading out is closed and must not be closed again
         const ids = []
         for (let i = 0; i < rows.count; i++) { const x = rows.get(i); if (!x.leaving) ids.push(x.nid) }
+        s.dropAll(ids)          // off the screen as one, before each is closed
         for (const id of ids) { const n = s.byId[id]; if (n) { try { n.dismiss() } catch (e) {} } }
         return status()
     }

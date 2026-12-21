@@ -187,7 +187,7 @@
         "motion": {
           "type": "string",
           "enum": ["slide", "fade", "none"],
-          "description": "How a popup arrives: slide (in from its edge), fade, or none."
+          "description": "How a popup arrives: slide (in from its edge), fade, or none (no animation anywhere)."
         },
         "timerStyle": {
           "type": "string",

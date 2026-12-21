@@ -43,16 +43,72 @@ Variants {
         readonly property real padL: pileDir === "left" ? pileRoom : 0
         readonly property real padR: pileDir === "right" ? pileRoom : 0
 
-        // an edge left unanchored means "centred on that axis"
-        anchors { top: atTop; bottom: atBottom; left: atLeft; right: atRight }
-        margins {
-            top: free ? Math.round(fy * screenH) : root.cfg.margin
-            bottom: free ? Math.round((1 - fy) * screenH) : root.cfg.margin
-            left: free ? Math.max(0, Math.round(fx * Math.max(0, screenW - baseW)) - padL) : root.cfg.margin
-            right: root.cfg.margin
+        // which way a popup comes in: from the screen edge its zone is on (a free zone's: the one it is closest to); a zone in
+        // the very centre has no edge, and its popups only fade
+        readonly property int slideX: free ? (pileDir === "right" ? -1 : pileDir === "left" ? 1 : 0) : atLeft ? -1 : atRight ? 1 : 0
+        readonly property int slideY: free ? (pileDir === "down" ? -1 : pileDir === "up" ? 1 : 0) : !atCenter ? 0 : atTop ? -1 : atBottom ? 1 : 0
+        // The room between the zone and its screen edges is part of the window (clicks there pass through: see `mask`), so a popup
+        // sliding in is cut off by the edge of the screen and not by the window.
+        readonly property real edge: root.cfg.margin
+        readonly property real freeX: Math.max(0, Math.round(fx * Math.max(0, screenW - baseW)) - padL)
+        readonly property real roomL: free ? Math.min(24, freeX) : atLeft ? edge : 0
+        readonly property real roomR: free ? 24 : atRight ? edge : 0
+        readonly property real roomT: free ? (atTop ? Math.min(24, Math.round(fy * screenH)) : 0) : atTop ? edge : 0
+        readonly property real roomB: free ? (atBottom ? Math.min(24, Math.round((1 - fy) * screenH)) : 0) : atBottom ? edge : 0
+
+        // While a zone has popups its window is as tall as the screen, and otherwise 1 px: a window that is resized as its popups
+        // move cuts them off, stops for a few frames, or (held at the bottom or the right) shows its old picture in the wrong place
+        // for one. Clicks beside the popups pass through (see `mask`). For the same reason one at the right or in the middle
+        // widens in big steps.
+        readonly property real needH: {
+            let h = more.finalH
+            for (let i = 0; i < rep.count; i++) { const s = rep.itemAt(i); if (s) h += s.finalH }
+            return h
         }
-        implicitWidth: zw + padL + padR
-        implicitHeight: Math.max(1, stack.height)
+        property real heldH: 0
+        property real heldW: 1
+        onNeedHChanged: Qt.callLater(hold)       // (once a change of the rows is complete, before the next frame)
+        onZwChanged: Qt.callLater(hold)
+        function hold() {
+            heldH = Math.max(heldH, wantH)       // (it goes once the last popup has faded out: giveBack)
+            if (zw > heldW) heldW = atLeft || heldW <= 1 ? zw : Math.max(zw, Math.min(screenW - roomL - roomR - padL - padR, Math.ceil(zw / 320) * 320))
+            if (heldH > wantH || (heldW > zw && (atLeft || needH === 0))) giveBack.restart(); else giveBack.stop()
+        }
+        readonly property real wantH: needH === 0 ? 0 : Math.max(needH, screenH - roomT - roomB)
+        Component.onCompleted: hold()
+        Timer { id: giveBack; interval: root.motion.slow + 180; onTriggered: { win.heldH = win.wantH; if (win.atLeft || win.needH === 0) win.heldW = win.zw } }
+
+        // the popup now in front of `s`'s collapsed stack, when `s` can take its place over: nothing else is between the two
+        function frontOf(s) {
+            let at = -1, front = -1
+            for (let i = 0; i < rep.count; i++) {
+                const o = rep.itemAt(i)
+                if (o === s) at = i
+                else if (o && o.onStage && o.cover === null && o.mine && o.stackKey === s.stackKey && s.stackKey !== "" && !o.stackFirst && o.seenNow > 0.3
+                    && (front < 0 || !o.leaving)) front = i
+            }
+            if (front < 0) return null
+            if (at < 0) at = 0                       // it is being created, and is not in the list yet
+            for (let i = Math.min(at, front) + 1; i < Math.max(at, front); i++) {
+                const o = rep.itemAt(i)
+                if (o && o.onStage && o.stackKey !== s.stackKey) return null
+            }
+            return rep.itemAt(front)
+        }
+        // `s` has slid in: what it covers is done
+        function covered(s) { for (let i = 0; i < rep.count; i++) { const o = rep.itemAt(i); if (o && o.cover === s) o.uncover() } }
+
+        // an edge left unanchored means "centred on that axis"
+        // (the very centre holds on to the top: a window with no edge at all ended up at the right of the screen. While it has
+        // popups it is as tall as the screen, with them in its middle.)
+        anchors { top: atTop || zone.anchor === "center"; bottom: atBottom; left: atLeft; right: atRight }
+        margins {
+            top: free && atTop ? Math.round(fy * screenH) - roomT : 0
+            bottom: free && atBottom ? Math.round((1 - fy) * screenH) - roomB : 0
+            left: free ? freeX - roomL : 0
+        }
+        implicitWidth: heldW + padL + padR + roomL + roomR
+        implicitHeight: Math.max(1, 2 * Math.ceil((heldH + (heldH > 0 ? roomT + roomB : 0)) / 2))      // even, so a centred zone never sits on half a pixel
         exclusionMode: ExclusionMode.Normal   // respect panels (taskbar)
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "notifd-" + modelData
@@ -68,7 +124,7 @@ Variants {
             for (let i = 0; i < rep.count; i++) {
                 const sl = rep.itemAt(i)
                 if (!sl || !sl.shown || !sl.clickThrough) continue
-                out.push({ i: i, x: sl.x + sl.popupItem.x, y: sl.y + sl.popupItem.y, w: sl.popupItem.width, h: sl.bodyH })   // `i` keeps equal rectangles distinct (Variants drops duplicates)
+                out.push({ i: i, x: stack.x + sl.x + sl.restX, y: stack.y + sl.y + sl.restY, w: sl.popupItem.width, h: sl.bodyH })   // `i` keeps equal rectangles distinct (Variants drops duplicates)
             }
             return out
         }
@@ -89,193 +145,29 @@ Variants {
 
         Column {
             id: stack
-            width: parent.width
-            anchors.top: win.atBottom ? undefined : parent.top
-            anchors.bottom: win.atBottom ? parent.bottom : undefined
-            spacing: 0
-
-            // a pill growing into its card moves the popups after it itself, frame by frame: sliding them as well would make them lag
-            property int pillMoves: 0
-            move: Transition { enabled: stack.pillMoves === 0; NumberAnimation { properties: "y"; duration: 180; easing.type: Easing.OutCubic } }
+            x: win.roomL
+            width: parent.width - win.roomL - win.roomR
+            // (positions worked out here, not anchors: the window's own height changes only before and after a movement)
+            y: win.atBottom ? parent.height - win.roomB - height : win.atTop ? win.roomT : Math.round((parent.height - height) / 2)
 
             Repeater {
                 id: rep
-                model: rows
-
-                delegate: Item {
-                    id: slot
-                    required property int nid
-                    required property string zone
-                    required property int timeout
-                    required property bool leaving
-                    required property int gen
-                    required property bool pinned
-                    required property int userWidth
-                    required property int cardWidth
-                    required property real bgOpacity
-                    required property bool clickThrough
-                    required property bool noFocus
-                    required property string fontFamily
-                    required property real fontSize
-                    required property string timerStyle
-                    required property string popupStyle
-                    required property string group
-                    required property string priority
-                    required property bool media
-                    required property bool players
-                    required property bool stack
-                    required property string stackKey
-                    readonly property bool mine: zone === win.modelData
-                    readonly property int rank: { root.topo; return root.layout.rankOf(nid, zone) }
-                    // a stack of notifications takes one place; expanded, it shows one list's worth (the rest scroll with the mouse wheel)
-                    readonly property var sinfo: { root.topo; return root.layout.stackInfo(nid) }
-                    readonly property bool stacked: stackKey !== "" && sinfo.count > 1
-                    readonly property bool expanded: stacked && sinfo.expanded
-                    // newest N places per zone are shown; older ones wait their turn
-                    readonly property bool shown: mine && (leaving || (rank < root.layout.cap() && (!stacked
-                        || (expanded ? (sinfo.idx >= sinfo.offset && sinfo.idx < sinfo.offset + sinfo.listMax) : sinfo.idx === 0))))
-                    readonly property bool head: { root.topo; return root.layout.isGroupHead(nid, zone, group) }
-                    readonly property real headH: head ? 20 : 0
-                    readonly property bool stackFirst: expanded && shown && !leaving && sinfo.idx === sinfo.offset
-                    readonly property real stackHeaderH: stackFirst ? 26 : 0
-                    readonly property real shadowH: stacked && !expanded && shown && (win.pileDir === "down" || win.pileDir === "up")
-                        ? 5 * Math.min(3, sinfo.count - 1) + 2 : 0
-                    readonly property alias popupItem: popup
-                    // A pill (popupStyle "pill") is the popup drawn as one slim line; `open` shows its full card instead. See PillSlot.qml.
-                    readonly property bool slim: popupStyle === "pill"
-                    readonly property bool compact: slim && !pillState.shownOpen
-                    readonly property real bodyH: pillState.height
-                    PillSlot {
-                        id: pillState
-                        slim: slot.slim; live: slot.shown && !slot.leaving; forced: slot.sinfo.full === true
-                        byClick: root.cfg.theme.pillExpand === "click"
-                        hovered: slot.pointerOn; busy: popup.busy || popup.pinned
-                        pillHeight: pillLoader.item ? pillLoader.item.implicitHeight : 0; cardHeight: popup.implicitHeight
-                        onMovingChanged: stack.pillMoves += moving ? 1 : -1
-                        Component.onDestruction: if (moving) stack.pillMoves--
-                    }
-
-                    width: stack.width
-                    height: shown ? headH + stackHeaderH + bodyH + shadowH + root.cfg.spacing : 0
-                    clip: slim          // while a pill grows into its card, the card shows only as far as its place has grown
-                    visible: shown
-                    // how it arrives (theme.motion): sliding in from its edge, fading in, or at once; one waiting its turn arrives when it shows
-                    readonly property string motion: root.cfg.theme.motion ?? "slide"
-                    property real arrived: 0
-                    NumberAnimation on arrived { id: arrive; to: 1; duration: slot.motion === "none" ? 0 : 220; easing.type: Easing.OutCubic }
-                    onShownChanged: if (shown && !leaving) { arrived = 0; arrive.restart() }
-                    transform: Translate { x: slot.motion === "slide" ? (1 - slot.arrived) * (win.atLeft ? -24 : 24) : 0 }
-                    opacity: leaving ? 0 : (motion === "fade" ? arrived : 1)
-                    Behavior on opacity { enabled: slot.leaving; NumberAnimation { duration: 160 } }
-
-                    // the heading of a group of notifications (same app/site, same kind) that are kept together
-                    Text {
-                        visible: slot.head && slot.shown
-                        x: popup.x + 4
-                        y: 2
-                        width: Math.max(0, popup.width - 8)
-                        text: slot.group
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                        color: win.zone.accent ?? root.cfg.theme.subtext
-                        font.pixelSize: 11
-                        font.weight: Font.DemiBold
-                        font.family: slot.fontFamily
-                    }
-
-                    // the edges of the cards behind a collapsed stack, and the header of an opened one (see StackPile.qml)
-                    StackPile { place: slot; front: popup; daemon: root; zoneWin: win }
-                    // the mouse wheel over an expanded stack scrolls through its notifications
-                    WheelHandler {
-                        enabled: slot.expanded
-                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                        onWheel: event => root.layout.scrollStack(slot.zone, slot.stackKey, event.angleDelta.y > 0 ? -1 : 1)
-                    }
-
-                    // the pointer is "on this popup" when it is over the pill or the card, whichever is showing
-                    HoverHandler { id: slotHover; enabled: slot.slim }
-                    readonly property bool pointerOn: {
-                        const p = slotHover.point.position
-                        return slotHover.hovered && p.x >= popup.x && p.x <= popup.x + popup.width && p.y >= popup.y && p.y <= popup.y + bodyH
-                    }
-                    Loader {
-                        id: pillLoader
-                        active: slot.slim
-                        x: popup.x; y: popup.y; width: popup.width
-                        opacity: slot.compact ? 1 : 0
-                        visible: opacity > 0
-                        // it gets out of the opening card's way at once, and comes back as the card leaves
-                        Behavior on opacity { NumberAnimation { duration: slot.compact ? pillState.fast : pillState.fast / 2; easing.type: Easing.OutCubic } }
-                        sourceComponent: Pill {
-                            card: popup
-                            expandOnClick: pillState.byClick
-                            onExpand: pillState.open = true
-                        }
-                    }
-
-                    Popup {
-                        id: popup
-                        // opened from a pill, the card fades in and grows from the edge the pill sits on (uQ's popup motion)
-                        opacity: slot.compact ? 0 : 1
-                        visible: opacity > 0
-                        scale: slot.compact ? pillState.popScale : 1
-                        transformOrigin: win.atBottom ? Item.Bottom : Item.Top
-                        Behavior on opacity { enabled: slot.slim; NumberAnimation { duration: slot.compact ? pillState.fast : pillState.base; easing.type: slot.compact ? Easing.InCubic : Easing.OutCubic } }
-                        Behavior on scale { enabled: slot.slim; NumberAnimation { duration: slot.compact ? pillState.fast : pillState.base; easing.type: slot.compact ? Easing.InCubic : Easing.OutCubic } }
-                        held: slot.slim && slot.pointerOn
-                        collapsible: slot.slim && pillState.byClick && !pillState.forced
-                        onCollapse: pillState.open = false
-                        width: slot.userWidth > 0 ? slot.userWidth : slot.cardWidth
-                        x: win.atRight ? stack.width - win.padR - width
-                            : (win.atCenter ? win.padL + (stack.width - win.padL - win.padR - width) / 2 : win.padL)
-                        y: slot.headH + slot.stackHeaderH + (win.pileDir === "up" ? slot.shadowH : 0)   // a pile pointing up sits above
-                        notif: { root.rev; return root.byId[slot.nid] ?? null }
-                        theme: root.cfg.theme
-                        accent: win.zone.accent
-                        label: win.zone.label
-                        timeoutMs: slot.timeout
-                        gen: slot.gen
-                        active: slot.shown && !slot.leaving
-                        pinned: slot.pinned
-                        bgOpacity: slot.bgOpacity
-                        fontFamily: slot.fontFamily
-                        fontSize: slot.fontSize
-                        timerStyle: slot.timerStyle
-                        noFocus: slot.noFocus
-                        clickThrough: slot.clickThrough
-                        handleOnLeft: win.atRight
-                        centered: win.atCenter
-                        maxWidth: win.screenW - 2 * root.cfg.margin
-                        priority: slot.priority
-                        media: slot.media
-                        players: slot.players
-                        samples: { tx.rev; return tx.samplesFor(slot.nid) }
-                        chartDefault: root.cfg.transfer.chart
-                        graphOpen: root.cfg.transfer.open === true
-                        hideText: root.sharing
-                        stackCount: slot.stacked ? slot.sinfo.count : 1
-                        stackExpanded: slot.expanded
-                        onStackToggled: root.layout.toggleStack(slot.zone, slot.stackKey)
-                        onStackClosed: root.layout.dismissStack(slot.zone, slot.stackKey)
-                        onDismissed: { const n = root.byId[slot.nid]; if (n && !slot.leaving) n.dismiss() }
-                        onActionRan: root.focusApp.raise(root.byId[slot.nid])
-                        hasIcon: name => Quickshell.iconPath(name, true) !== ""
-                        canOpenApp: { root.topo; return root.focusApp.hasApp(root.byId[slot.nid]) }
-                        onViewed: root.focusApp.view(root.byId[slot.nid])
-                        onExpired:   { if (!slot.leaving) root.timedOut(slot.nid) }
-                        onPinToggled: root.layout.setPinned(slot.nid, !slot.pinned)
-                        onResized: w => root.layout.setUserWidth(slot.nid, w)
-                    }
-                }
+                model: zones.root.rowList
+                delegate: ZoneSlot { daemon: zones.root; win: win; column: stack }
             }
 
             // "+N more" when a zone has more notifications than it shows
             Item {
                 id: more
                 readonly property int count: { root.topo; return root.layout.waiting(win.modelData) }
+                readonly property real finalH: count > 0 ? 30 : 0
+                property int last: 0             // what it says while it fades out
+                onCountChanged: if (count > 0) last = count
                 width: stack.width
-                height: count > 0 ? 30 : 0
-                visible: count > 0
+                height: finalH
+                Behavior on height { NumberAnimation { duration: root.motion.slow; easing.type: Easing.OutCubic } }
+                opacity: height / 30
+                visible: height > 0
                 Rectangle {
                     anchors {
                         right: win.atRight ? parent.right : undefined
@@ -292,7 +184,7 @@ Variants {
                     Text {
                         id: moreText
                         anchors.centerIn: parent
-                        text: "+" + more.count + " more waiting"
+                        text: "+" + more.last + " more waiting"
                         color: root.cfg.theme.subtext
                         font.pixelSize: 11
                     }

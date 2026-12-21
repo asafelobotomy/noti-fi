@@ -117,10 +117,11 @@ Item {
                 for (let i = 1; i < pts.length; i++) {
                     const x0 = xOf(pts[i].t - pts[i].dt), x1 = xOf(pts[i].t)
                     const f = Math.min(1, pts[i].v / root.maxV)
-                    // dark blue (idle) -> accent -> bright (fastest)
-                    ctx.fillStyle = Qt.rgba(0.10 + 0.9 * f * f, 0.16 + 0.75 * f, 0.30 + 0.55 * f, 1)
+                    // from the theme's line colour (idle) to its accent (fastest), so it reads on a light card as well as a dark one
+                    const a = root.grid, b = root.accent
+                    ctx.fillStyle = Qt.rgba(a.r + (b.r - a.r) * f, a.g + (b.g - a.g) * f, a.b + (b.b - a.b) * f, 1)
                     ctx.fillRect(x0, 1, Math.max(1, x1 - x0 + (i === root.hoverIdx ? 0 : 0.5)), h - 2)
-                    if (i === root.hoverIdx) { ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.strokeRect(x0 + 0.5, 1.5, Math.max(1, x1 - x0 - 1), h - 3) }
+                    if (i === root.hoverIdx) { ctx.strokeStyle = root.text; ctx.lineWidth = 1.5; ctx.strokeRect(x0 + 0.5, 1.5, Math.max(1, x1 - x0 - 1), h - 3) }
                 }
             }
         }

@@ -245,7 +245,7 @@ notify update --payload notifd   # deploy the checkout's daemon files instead of
   the newest five (scroll for the rest); with pills, **Open all** shows their full cards (`"theme": {"stackOpenPills": true}` starts that way).
 - **Spacing, text and motion:** `"theme": {"density": "compact"}` uses a smaller icon and less room around the text;
   `"bodyLines": 2` shows at most two lines of a notification's text (0 to 10, default 4; 0 shows the title only);
-  `"motion": "fade"` fades a popup in instead of sliding it (`"none"` shows it at once).
+  `"motion": "fade"` fades a popup in instead of sliding it (`"none"` turns every animation off, as uQ's Reduce motion does).
 - **Where a group's popups show:** `notify config set zones.personal.anchor bottom-right` (the nine places: `top-left`,
   `top-center`, `top-right`, `middle-left`, `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`). uQ Settings has a row per group.
 - **Inline reply:** notifications that offer a reply (chat apps) get a reply box. Click it, type, press Enter
