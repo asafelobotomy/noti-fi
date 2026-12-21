@@ -5,6 +5,7 @@ Rectangle {
     id: btn
     required property var theme
     property string text: ""
+    property int hoverMs: 100            // how long a hover colour takes to change (Motion.fast)
     signal clicked()
 
     implicitWidth: label.implicitWidth + 20
@@ -12,7 +13,7 @@ Rectangle {
     radius: Math.max(0, (theme.radius ?? 12) - 2)
     opacity: enabled ? 1 : 0.45
     color: area.containsMouse && enabled ? (theme.buttonHover ?? "#323646") : (theme.button ?? "#272a36")
-    Behavior on color { ColorAnimation { duration: 100 } }
+    Behavior on color { ColorAnimation { duration: btn.hoverMs } }
     border.width: activeFocus ? 2 : 1                   // reached with Tab: Enter or Space presses it
     border.color: activeFocus ? (theme.text ?? "#f2f3f7") : (theme.border ?? "#2c2f3a")
     Keys.onReturnPressed: if (enabled) btn.clicked()

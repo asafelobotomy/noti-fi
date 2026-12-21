@@ -161,8 +161,8 @@ Scope {
                         font.pixelSize: Math.max(6, (center.theme.fontSize ?? 12) - 1)
                     }
                 }
-                CenterButton { id: markBtn; activeFocusOnTab: true; anchors.verticalCenter: parent.verticalCenter; theme: center.theme; text: "Mark all read"; enabled: center.unread > 0; onClicked: center.shell.api.markRead(null) }
-                CenterButton { id: clearBtn; activeFocusOnTab: true; anchors.verticalCenter: parent.verticalCenter; theme: center.theme; text: "Clear all"; enabled: center.shell.history.length > 0; onClicked: center.shell.api.clearHistory() }
+                CenterButton { id: markBtn; activeFocusOnTab: true; anchors.verticalCenter: parent.verticalCenter; theme: center.theme; hoverMs: center.shell.motion.fast; text: "Mark all read"; enabled: center.unread > 0; onClicked: center.shell.api.markRead(null) }
+                CenterButton { id: clearBtn; activeFocusOnTab: true; anchors.verticalCenter: parent.verticalCenter; theme: center.theme; hoverMs: center.shell.motion.fast; text: "Clear all"; enabled: center.shell.history.length > 0; onClicked: center.shell.api.clearHistory() }
             }
 
             Text {
@@ -205,7 +205,7 @@ Scope {
                     Component {
                         id: appHead
                         CenterAppHead {
-                            row: line.row; theme: center.theme; current: line.current
+                            row: line.row; theme: center.theme; hoverMs: center.shell.motion.fast; current: line.current
                             onCollapse: center.toggleStack(line.row.stackKey)
                             onClear: center.clearStack(line.row.entries)
                         }
@@ -246,7 +246,7 @@ Scope {
                           CenterItem {
                             id: card
                             width: parent.width; height: parent.height
-                            entry: line.row.entry
+                            entry: line.row.entry; hoverMs: center.shell.motion.fast
                             accent: center.accent(line.row.zone)
                             theme: center.theme
                             now: center.now
