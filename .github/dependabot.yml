@@ -4,8 +4,8 @@ updates:
     directory: /
     schedule: {interval: weekly}
     groups:
-      # cxx's runtime and its generators (cxx-gen via cxx-qt-build, cxxbridge-*) must stay on the
-      # same version, or the bridge symbols (cxxbridge1$<ver>$...) fail to link
+      # cxx and its generators must move together, or the bridge symbols (cxxbridge1$<ver>$...)
+      # fail to link. cxx-gen is a direct build-dependency of notify-panel so that it is bumped here.
       cxx:
         patterns: ["cxx", "cxx-*", "cxxbridge-*"]
     cooldown:
