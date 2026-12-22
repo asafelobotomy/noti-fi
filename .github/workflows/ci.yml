@@ -23,7 +23,7 @@ jobs:
       - name: Install build tools and Qt
         run: |
           # quickshell, labwc, dbus and libnotify run the daemon suites headless; kirigami and qqc2-desktop-style are for the panel and its QML tests
-          pacman -Syu --noconfirm --needed base-devel git rust qt6-base qt6-declarative python kirigami qqc2-desktop-style quickshell labwc dbus libnotify sqlite
+          pacman -Syu --noconfirm --needed base-devel git rust qt6-base qt6-declarative python kirigami qqc2-desktop-style quickshell labwc dbus xorg-server-xvfb libnotify sqlite
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -52,6 +52,9 @@ jobs:
         run: scripts/check-loc.sh
       - name: Every click has a keyboard path
         run: scripts/check-uq-nav.sh
+      # uQ's uq-speed kit: the window opens fast, rests while idle, and quits.
+      - name: The panel opens fast, rests, quits
+        run: python3 scripts/check-uq-speed.py -- target/debug/notify-panel
       - name: Formatting (rustfmt.toml is the house style)
         run: cargo fmt --all --check
       - name: Clippy (warnings fail the build)
