@@ -7,6 +7,8 @@ import Quickshell.Hyprland
 //  - name: the focused monitor.
 //  - screencast: something is capturing the screen. Hyprland sends "screencast>>1,..." and ">>0,..."; a recorder that copies
 //    frame by frame (wf-recorder, OBS's wlr capture) flips it every frame, so it only goes off after 1.5 s without a frame.
+//    A single window (">>1,window") is left out: the desktop takes those itself for its previews (uQ's overview and Alt+Tab,
+//    taskbars), and an app sharing a window goes through the portal, which `notify share-watch` sees.
 //  - fullscreen: the focused window is full screen (not just maximised), read from `hyprctl activewindow` whenever focus or
 //    full-screen state changes.
 Scope {
@@ -19,7 +21,9 @@ Scope {
         target: Hyprland
         function onRawEvent(event) {
             if (event.name === "screencast") {
-                if (String(event.data).startsWith("1")) { watch.screencast = true; castOff.stop() }
+                const [on, owner] = String(event.data).split(",")
+                if (owner === "window" || owner === "1") return
+                if (on === "1") { watch.screencast = true; castOff.stop() }
                 else castOff.restart()
             } else if (event.name === "fullscreen" || event.name === "activewindow" || event.name === "workspace" || event.name === "focusedmon" || event.name === "closewindow") {
                 if (!probe.running) probe.running = true; else probe.again = true
