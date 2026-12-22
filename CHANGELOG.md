@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.4
+
+- Two of the libraries noti-fi is built on are updated (the tray icon and logging). Nothing looks or works differently.
+
 ## 0.33.3
 
 - **Scroll bars are thin and stay where you can see them.** Every list shows a thin scroll bar while there is more than fits, in uQ's colours and with room of its own, so it never covers a row. Settings › Look and layouts › Windows in uQ sets how wide it is and whether it hides until you scroll (uQ 0.3.112 or newer). The notification center has one now as well.
