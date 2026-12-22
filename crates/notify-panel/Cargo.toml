@@ -27,4 +27,6 @@ serde_json.workspace = true
 
 [build-dependencies]
 cxx-qt-build = "0.10"
+# Not used here: cxx-qt-build's generator, which must match cxx's version. Dependabot only bumps direct dependencies.
+cxx-gen = "0.7"
 
