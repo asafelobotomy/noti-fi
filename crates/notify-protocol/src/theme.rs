@@ -36,7 +36,7 @@ pub struct Theme {
     /// How many lines of a notification's text a popup shows, 0 to 10 (0 = the title only).
     #[serde(serialize_with = "ser_num")]
     pub body_lines: f64,
-    /// How a popup arrives: slide (in from its edge), fade, or none.
+    /// How a popup arrives: slide (in from its edge), fade, or none (no animation anywhere).
     pub motion: String,
     /// Corner radius of popups and the notification list, in pixels.
     #[serde(serialize_with = "ser_num")]

@@ -51,7 +51,7 @@ var APPEARANCE = [
         { key: "theme.density", label: "Spacing", icon: "format-line-spacing-normal", kind: "choice", labels: { comfortable: "Comfortable", compact: "Compact" }, hint: "Compact uses a smaller icon and less room around the text." },
         { key: "theme.bodyLines", label: "Lines of text", icon: "format-justify-left", kind: "number", from: 0, to: 10, step: 1, hint: "How much of a notification's text a popup shows. 0 shows the title only." }
     ] },
-    { id: "motion", title: "Motion and time left", icon: "chronometer", help: "How a popup arrives, and how it shows the time it has left.", rows: [
+    { id: "motion", title: "Motion and time left", icon: "chronometer", help: "How a popup arrives, and how it shows the time it has left. Appearing at once turns the other animations off too.", rows: [
         { key: "theme.motion", label: "A popup arrives by", icon: "media-playback-start", kind: "choice", labels: { slide: "Sliding in", fade: "Fading in", none: "Appearing at once" } },
         { key: "theme.timerStyle", label: "Show the time left as", icon: "chronometer", kind: "timer" }
     ] },

@@ -116,6 +116,7 @@ Scope {
     // Stacks. `expandedStacks` and `stackOffsets` are keyed by zone + stack key; both change only through the functions below.
     property var expandedStacks: ({})
     property var stackOffsets: ({})
+    property string toggling: ""                          // the stack being opened, closed or scrolled right now: its popups move for that reason (ZoneSlot.qml)
     property var fullStacks: ({})                         // an opened stack whose pills show their full cards (true/false; unset = theme.stackOpenPills)
     function listMax() { return 5 }                      // an opened stack shows its newest five; the mouse wheel scrolls through the rest
     function stackInfo(nid) {
@@ -137,6 +138,22 @@ Scope {
         const full = exp && (fullStacks[k] ?? (layout.shell.cfg.theme.stackOpenPills === true))
         return { idx: idx, count: count, expanded: exp, offset: off, listMax: maxList, key: k, full: full }
     }
+    // The first place of an opened stack carries its header, also when it is scrolled out of view or on its way out: the header
+    // passes to the next place only when nothing is left between the two, so it never moves.
+    function ownsHeader(nid) {
+        const i = rowIndex(nid)
+        if (i < 0) return false
+        const me = rows.get(i)
+        if (me.stackKey === "") return false
+        let live = 0, first = -1
+        for (let j = 0; j < rows.count; j++) {
+            const x = rows.get(j)
+            if (x.zone !== me.zone || x.stackKey !== me.stackKey) continue
+            if (first < 0) first = x.nid
+            if (!x.leaving) live++
+        }
+        return first === nid && live > 1 && expandedStacks[me.zone + "|" + me.stackKey] === true
+    }
     // forget the expanded / scrolled state of stacks that no longer exist
     function pruneStacks() {
         const live = {}
@@ -155,12 +172,14 @@ Scope {
     }
     function toggleStack(zone, stackKey) {
         const k = zone + "|" + stackKey
+        toggling = k
         const e = Object.assign({}, expandedStacks)
         if (e[k]) delete e[k]; else e[k] = true
         expandedStacks = e
         const o = Object.assign({}, stackOffsets); delete o[k]; stackOffsets = o
         const f = Object.assign({}, fullStacks); delete f[k]; fullStacks = f
         layout.shell.touch()
+        toggling = ""
     }
     // an opened stack of pills: show their full cards, or the pills again
     function toggleFull(zone, stackKey) {
@@ -178,12 +197,15 @@ Scope {
         for (let i = 0; i < rows.count; i++) { const x = rows.get(i); if (x.zone === zone && x.stackKey === stackKey && !x.leaving) n++ }
         const next = Math.max(0, Math.min((stackOffsets[k] || 0) + delta, Math.max(0, n - listMax())))
         if (next === (stackOffsets[k] || 0)) return
+        toggling = k
         const o = Object.assign({}, stackOffsets); o[k] = next; stackOffsets = o
         layout.shell.touch()
+        toggling = ""
     }
     function dismissStack(zone, stackKey) {
         const ids = []
         for (let i = 0; i < rows.count; i++) { const x = rows.get(i); if (x.zone === zone && x.stackKey === stackKey && !x.leaving) ids.push(x.nid) }
+        layout.shell.dropAll(ids)          // off the screen as one, before each is closed
         // closing a whole stack puts it away unread: it stays unread in the notification list
         for (const id of ids) { const n = layout.shell.byId[id]; if (n) { layout.shell.keepUnread[id] = true; try { n.dismiss() } catch (e) {} } }
     }

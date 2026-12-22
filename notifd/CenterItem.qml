@@ -10,6 +10,7 @@ Item {
     required property color accent
     required property var theme
     required property real now
+    property int hoverMs: 100            // how long a hover colour takes to change (Motion.fast)
     property var live: null              // the Notification while its app still holds it (see Kept.qml), else null
     property bool hideText: false        // the screen is being shared: no titles, text or buttons
     property bool current: false         // selected with the keyboard
@@ -61,6 +62,7 @@ Item {
         width: parent.width; height: parent.height - item.peek
         radius: item.cardRadius
         color: hover.hovered ? (item.theme.buttonHover ?? "#323646") : item.cardColor
+        Behavior on color { ColorAnimation { duration: item.hoverMs } }
         border.width: item.current ? 2 : 1
         border.color: item.current ? item.accent : item.unread ? Qt.rgba(item.accent.r, item.accent.g, item.accent.b, 0.55) : "transparent"
     }
@@ -127,7 +129,7 @@ Item {
                 model: item.buttons
                 delegate: CenterButton {
                     required property var modelData
-                    theme: item.theme
+                    theme: item.theme; hoverMs: item.hoverMs
                     text: modelData.text
                     onClicked: modelData.view ? item.viewed() : item.invoked(modelData.identifier)
                 }
@@ -135,16 +137,16 @@ Item {
         }
     }
 
-    Text {                // forget this one
-        anchors { top: parent.top; right: parent.right; topMargin: 6; rightMargin: 8 }
-        visible: hover.hovered
-        text: "✕"
+    PillGlyph {           // forget this one
+        anchors { top: parent.top; right: parent.right; topMargin: 10; rightMargin: 10 }
+        opacity: hover.hovered ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: item.hoverMs } }
         color: closeHover.hovered ? (item.theme.text ?? "#f2f3f7") : (item.theme.subtext ?? "#b9bccb")
-        font.pixelSize: item.fontSize + 2
         Accessible.role: Accessible.Button
         Accessible.name: item.stacked ? "Clear all " + item.stackCount + " from the list" : "Remove from the list"
         HoverHandler { id: closeHover }
         // uq-nav: Delete on the selected row removes it (CenterNav.qml)
-        MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: item.removed() }   // keeps the click from the card
+        MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: item.removed() }   // keeps the click from the card
     }
 }

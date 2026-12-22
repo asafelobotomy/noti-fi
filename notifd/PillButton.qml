@@ -16,7 +16,7 @@ Rectangle {
     implicitWidth: glyph !== "" ? Math.max(implicitHeight, 18) : label.implicitWidth + (small ? 12 : 16)
     radius: Math.min(height / 2, popup.controlRadius)
     color: on ? popup.accent : (hover.hovered ? popup.cButtonHover : popup.cButton)
-    Behavior on color { ColorAnimation { duration: 100 } }
+    Behavior on color { ColorAnimation { duration: btn.popup.hoverMs ?? 100 } }
     HoverHandler { id: hover }
     // uq-nav: Pin and Show less only change a popup on screen; the centre keeps every notification without them
     TapHandler { onTapped: btn.clicked() }

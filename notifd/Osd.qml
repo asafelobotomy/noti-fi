@@ -19,9 +19,29 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "notifd-osd"
     color: "transparent"
-    visible: screen !== null && (root.osdShown || fadeOut.running)     // stays up while it fades (not bound to the opacity: a loop)
-    Timer { id: fadeOut; interval: 200 }
-    Connections { target: osd.root; function onOsdShownChanged() { if (!osd.root.osdShown) fadeOut.restart() } }
+    visible: root.screens.osd !== null && up      // (not its own `screen`, which changes as it shows: a loop)
+    property bool up: false                     // on screen, until it has faded out
+    // it fades, and slides a little from the edge it is near; the pill and the level are at two ends of the screen, so one that
+    // replaces the other just takes its turn (fading the first out would show it at the other's end)
+    Ease { id: shownNow; onDone: if (value === 0) osd.up = false }
+    Connections {
+        target: osd.root
+        function onOsdShownChanged() {
+            if (osd.root.osdShown) { osd.up = true; shownNow.glide(1, osd.root.motion.base) }
+            else shownNow.glide(0, osd.root.motion.base, Easing.InCubic)
+        }
+    }
+    readonly property real slide: root.motion.slides ? 10 * (1 - shownNow.value) : 0
+    // the bar moves from one level to the next, but not up from the last one shown, nor from the volume to the brightness
+    property string barKind: ""
+    Ease { id: filled }
+    onLevelChanged: {
+        if (!root.osdShown) shownNow.snap(0)
+        const to = level ? Math.max(0, Math.min(1, level.value / level.max)) : 0
+        if (level && root.osdShown && level.kind === barKind) filled.glide(to, root.motion.fast)
+        else filled.snap(to)
+        barKind = level ? level.kind : ""
+    }
     mask: Region {}                             // click-through
 
     Rectangle {
@@ -33,8 +53,9 @@ PanelWindow {
         color: osd.theme.card
         border.width: 1
         border.color: osd.theme.border
-        opacity: root.osdShown && osd.level === null ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 160 } }
+        anchors.verticalCenterOffset: -osd.slide
+        visible: osd.level === null
+        opacity: shownNow.value
 
         Rectangle {
             width: 10; height: 10; radius: 5
@@ -71,15 +92,16 @@ PanelWindow {
         color: osd.theme.card
         border.width: 1
         border.color: osd.theme.border
-        opacity: root.osdShown && osd.level !== null ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 160 } }
+        anchors.verticalCenterOffset: osd.slide
+        visible: osd.level !== null
+        opacity: shownNow.value
 
         Image {
             id: icon
             anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
             width: 22; height: 22
             sourceSize: Qt.size(22, 22)
-            source: bar.icon !== "" ? Quickshell.iconPath(bar.icon, true) : ""
+            source: bar.icon === "" ? "" : Quickshell.iconPath(bar.icon, true) || (osd.level.kind === "brightness" ? Quickshell.iconPath("brightness-high", true) || Quickshell.iconPath("display-brightness-symbolic", true) : "")
         }
         Rectangle {          // the track
             id: track
@@ -88,11 +110,10 @@ PanelWindow {
             radius: 3
             color: osd.theme.button ?? "#272a36"
             Rectangle {
-                width: parent.width * bar.frac
+                width: parent.width * filled.value
                 height: parent.height
                 radius: 3
                 color: bar.muted ? (osd.theme.subtext ?? "#b9bccb") : root.osdColor
-                Behavior on width { NumberAnimation { duration: 80 } }
             }
         }
         Text {

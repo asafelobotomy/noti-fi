@@ -86,7 +86,19 @@ fn command(program: &str, url: &str, limit: &str, file: &Path) -> Command {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::os::unix::fs::PermissionsExt;
+
+    /// Write a script to run. A child process writes it, so this one never holds it open for
+    /// writing: another test thread's fork would inherit that descriptor, and running the script
+    /// meanwhile fails with ETXTBSY ("Text file busy").
+    fn write_script(path: &Path, body: &str) {
+        use std::io::Write;
+        let mut child =
+            Command::new("/bin/sh").args(["-c", "cat > \"$1\" && chmod 755 \"$1\"", "sh"]).arg(path).stdin(std::process::Stdio::piped()).spawn().unwrap();
+        let mut stdin = child.stdin.take().unwrap();
+        stdin.write_all(body.as_bytes()).unwrap();
+        drop(stdin);
+        assert!(child.wait().unwrap().success());
+    }
 
     #[test]
     fn hands_the_archive_to_hauler_curl() {
@@ -98,8 +110,7 @@ mod tests {
             "#!/bin/sh\nprintf '%s\\n' \"$@\" > '{}'\nwhile [ $# -gt 0 ]; do [ \"$1\" = --output ] && printf archive > \"$2\"; shift; done\n",
             args.display()
         );
-        std::fs::write(&fake, script).unwrap();
-        std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        write_script(&fake, &script);
         let fake = fake.to_str().unwrap();
         assert!(takes_curl(fake));
         assert_eq!(get(fake, "https://github.com/x.tar.gz", "300").unwrap(), b"archive");

@@ -7,6 +7,7 @@ Item {
     required property var row            // { app, count, stackKey, entries } (see CenterRows.qml)
     required property var theme
     property bool current: false         // selected with the keyboard: Enter closes the stack
+    property int hoverMs: 100            // how long a hover colour takes to change (Motion.fast)
     signal collapse()
     signal clear()
 
@@ -25,7 +26,7 @@ Item {
         id: buttons
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         spacing: 6
-        CenterButton { theme: head.theme; text: "Show less"; onClicked: head.collapse() }
-        CenterButton { theme: head.theme; text: "Clear"; Accessible.name: "Clear all " + head.row.count + " from " + head.row.app; onClicked: head.clear() }
+        CenterButton { theme: head.theme; hoverMs: head.hoverMs; text: "Show less"; onClicked: head.collapse() }
+        CenterButton { theme: head.theme; hoverMs: head.hoverMs; text: "Clear"; Accessible.name: "Clear all " + head.row.count + " from " + head.row.app; onClicked: head.clear() }
     }
 }
