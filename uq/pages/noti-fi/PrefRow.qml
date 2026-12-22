@@ -17,6 +17,8 @@ ColumnLayout {
     property var def
     /// The [[setting]] id this row answers Settings search with (the first row of a card).
     property string settingId: ""
+    /// The name Settings knows the row by when it marks a changed setting.
+    readonly property string changedKey: row.def.key
     readonly property var pref: row.host ? row.host.pref(row.def.key) : null
     readonly property var byKey: row.host ? row.host.prefs.byKey : ({})
     readonly property var zones: row.host && row.host.settings.ok ? row.host.settings.zones : []
@@ -58,6 +60,7 @@ ColumnLayout {
     spacing: 2
 
     SettingRow {
+        id: line
         settingId: row.settingId
         label: row.def.label
         iconName: row.def.icon || ""
@@ -94,8 +97,9 @@ ColumnLayout {
             icon.name: "edit-undo"
             text: "Reset"
             display: QQC2.AbstractButton.IconOnly
-            // always takes its room, so a row's control stays put when Reset comes and goes
-            readonly property bool wanted: Prefs.resettable(row.def, row.pref, row.byKey, row.theme)
+            // always takes its room, so a row's control stays put when Reset comes and goes; a uQ that marks changed
+            // settings has its own button on a marked row
+            readonly property bool wanted: line.marked !== true && Prefs.resettable(row.def, row.pref, row.byKey, row.theme)
             opacity: wanted ? 1 : 0
             enabled: wanted
             Accessible.ignored: !wanted
