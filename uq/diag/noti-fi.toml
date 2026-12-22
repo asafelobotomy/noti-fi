@@ -10,6 +10,8 @@ severity = "warn"
 title = "A notification event didn't reach its app"
 means = "notifd closed a notification or a button on it was pressed, but telling the app that sent it failed, so the app may not react."
 fix = "Usually nothing: the app may have quit. If an app never reacts to its notifications' buttons, restart notifd with `systemctl --user restart notifd`."
+restart = "notifd.service"
+button = "Restart notifications"
 
 [[code]]
 id = "NOTIFI-002"
@@ -17,6 +19,9 @@ severity = "warn"
 title = "Do Not Disturb requests are waiting for notifd"
 means = "An app asked to hold notifications (a video call or a game, say) but notifd isn't answering yet, so popups may still show. noti-fi keeps trying."
 fix = "If it doesn't settle within a minute, run `notify doctor`, then `systemctl --user restart notifd`."
+page = "noti-fi"
+restart = "notifd.service"
+button = "Restart notifications"
 
 [[code]]
 id = "NOTIFI-003"
@@ -24,6 +29,7 @@ severity = "warn"
 title = "A file copy's progress couldn't be shown"
 means = "An app (such as the file manager) reported a job, but noti-fi couldn't show its progress card. The copy itself carries on."
 fix = "Nothing to do for this job. If it happens every time, run `notify doctor`."
+command = "notify doctor"
 
 [[code]]
 id = "NOTIFI-004"
@@ -31,6 +37,7 @@ severity = "warn"
 title = "A job's button press didn't reach its app"
 means = "Pause, resume or cancel on a progress card couldn't be passed to the app running the job."
 fix = "Use the app's own window to pause or cancel it."
+page = "noti-fi"
 
 [[code]]
 id = "NOTIFI-005"
@@ -38,6 +45,8 @@ severity = "warn"
 title = "A finished job's folder couldn't be opened"
 means = "Opening the folder of a finished copy failed, usually because no file manager is set up for folders."
 fix = "Set a default app for folders (for example `xdg-mime default org.kde.dolphin.desktop inode/directory`), or open the folder yourself."
+page = "noti-fi"
+command = "xdg-mime default io.github.asafelobotomy.uqportal.desktop inode/directory"
 
 [[code]]
 id = "NOTIFI-006"
@@ -45,6 +54,9 @@ severity = "warn"
 title = "The job bridge couldn't tell systemd it started"
 means = "notifd-jobs started but systemd didn't hear that it was ready, so systemd may restart it after a while."
 fix = "Run `systemctl --user status notifd-jobs`. If it keeps restarting, run `notify update`."
+page = "noti-fi"
+run = ["notify", "update"]
+button = "Update its files"
 
 [[code]]
 id = "NOTIFI-007"
@@ -52,6 +64,9 @@ severity = "warn"
 title = "The job bridge can't follow some job updates"
 means = "noti-fi couldn't listen for one kind of job signal, so some progress cards may not update or close."
 fix = "Restart the bridge with `systemctl --user restart notifd-jobs`."
+page = "noti-fi"
+restart = "notifd-jobs.service"
+button = "Restart the job bridge"
 
 [[code]]
 id = "NOTIFI-008"
@@ -59,6 +74,7 @@ severity = "warn"
 title = "The panel couldn't check for another open panel"
 means = "noti-fi's settings panel couldn't see whether one was already open, so a second window may open."
 fix = "Close the extra window. If it keeps happening, check that XDG_RUNTIME_DIR is set in your session."
+page = "noti-fi"
 
 [[code]]
 id = "NOTIFI-009"
@@ -66,6 +82,9 @@ severity = "error"
 title = "A noti-fi service stopped on an error"
 means = "notifd or its job bridge (run by systemd) stopped with an error, so notifications or progress cards may be missing until it starts again."
 fix = "Run `notify doctor` to see what is wrong, then `systemctl --user restart notifd`. `notify restore` hands notifications back to your desktop if it won't start."
+page = "noti-fi"
+restart = "notifd.service"
+button = "Restart notifications"
 
 [[code]]
 id = "NOTIFI-010"
@@ -73,6 +92,8 @@ severity = "warn"
 title = "Your notification rules couldn't be read"
 means = "notifd found a mistake in rules.json and kept using the rules it had before."
 fix = "Open noti-fi's panel (or uQ Settings' Notifications page) and save the rules again, or run `notify rules` to see the mistake."
+page = "noti-fi"
+command = "notify rules"
 
 [[code]]
 id = "NOTIFI-011"
@@ -80,6 +101,7 @@ severity = "warn"
 title = "noti-fi's controls are off this session"
 means = "XDG_RUNTIME_DIR isn't set, so notifd can't open its control socket: notifications still show, but the panel and the notify command can't reach it."
 fix = "Log out and in. If it stays, your session isn't started by systemd-logind properly."
+page = "noti-fi"
 
 [[code]]
 id = "NOTIFI-012"
@@ -94,6 +116,8 @@ severity = "warn"
 title = "notifd couldn't save its state"
 means = "notifd couldn't write state.json, so Do Not Disturb and history won't survive a restart."
 fix = "Check that ~/.local/state/notifd is writable and the disk isn't full."
+page = "noti-fi"
+command = "sudo chown -R \"$USER\": ~/.local/state/notifd"
 
 [[code]]
 id = "NOTIFI-014"
@@ -101,6 +125,9 @@ severity = "error"
 title = "A notification couldn't be shown"
 means = "notifd failed to show a notification at all, even plainly. It is still in the history."
 fix = "Open the history to read it. If it keeps happening, copy a report from uQ Settings' Problems page."
+page = "noti-fi"
+restart = "notifd.service"
+button = "Restart notifications"
 
 [[code]]
 id = "NOTIFI-015"
@@ -115,3 +142,36 @@ severity = "warn"
 title = "notifd is running older daemon files"
 means = "noti-fi was updated, but notifd couldn't replace its own files with the new version's when it started, so it is still running the old ones."
 fix = "Run `notify update`. If that fails too, check that ~/.local/share/notifd is yours and writable."
+page = "noti-fi"
+run = ["notify", "update"]
+button = "Update its files"
+
+[[code]]
+id = "NOTIFI-017"
+severity = "warn"
+title = "Notifications may keep old colours"
+means = "noti-fi couldn't take out theme colours an older version had put in your rules, so notifications may not follow the desktop's theme."
+fix = "Check that ~/.config/notifd/rules.json belongs to you and isn't read-only, then restart notifd with `systemctl --user restart notifd`."
+page = "noti-fi"
+restart = "notifd.service"
+button = "Restart notifications"
+
+[[code]]
+id = "NOTIFI-018"
+severity = "warn"
+title = "uQ's bar is showing notifications instead of noti-fi"
+means = "noti-fi wasn't running for a moment, so uQ's bar took over showing notifications, and it can't hand that back while it runs."
+fix = "Restart the bar: it is back in a second, and noti-fi takes over at once. Your windows stay open. uQ does this by itself."
+restart = "uq-shell.service"
+button = "Restart the bar"
+auto = true
+
+[[code]]
+id = "NOTIFI-019"
+severity = "warn"
+title = "Another program is showing notifications"
+means = "Only one program can show notifications, and another one has that job. noti-fi is running and takes over as soon as the other one stops."
+fix = "Close or uninstall the program named in the message (often dunst, mako or swaync, started at login). `busctl --user status org.freedesktop.Notifications` shows more about it."
+page = "noti-fi"
+command = "busctl --user status org.freedesktop.Notifications"
+notify = true

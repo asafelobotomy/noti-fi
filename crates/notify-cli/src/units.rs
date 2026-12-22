@@ -35,8 +35,9 @@ Description=notifd notification daemon (owns org.freedesktop.Notifications)
 StartLimitBurst=5
 
 [Service]
-Type=dbus
-BusName=org.freedesktop.Notifications
+# notify, not dbus: while another program has the notification name, notifd waits for it instead of being given up on.
+Type=notify
+NotifyAccess=main
 ExecStart={exe} serve --payload {payload}
 Restart=always
 RestartSec=1

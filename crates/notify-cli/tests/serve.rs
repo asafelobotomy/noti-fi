@@ -34,6 +34,11 @@ impl Drop for Setup {
 }
 
 fn setup() -> Setup {
+    setup_after(|_| ()).0
+}
+
+/// `before` runs on the session bus (its address) before notifd starts; what it returns is kept.
+fn setup_after<T>(before: impl FnOnce(&str) -> T) -> (Setup, T) {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
     let dir = std::env::temp_dir().join(format!("notify-serve-{}-{nanos}", std::process::id()));
     let (payload, run, state) = (dir.join("payload"), dir.join("run"), dir.join("state"));
@@ -70,6 +75,7 @@ fn setup() -> Setup {
     let mut address = String::new();
     std::io::BufRead::read_line(&mut std::io::BufReader::new(bus.stdout.take().unwrap()), &mut address).unwrap();
     let address = address.trim().to_string();
+    let kept = before(&address);
     // our own runtime folder (for notifd's socket), so the display has to be named by its full path
     let real_run = std::env::var("XDG_RUNTIME_DIR").unwrap_or_default();
     let wayland = std::env::var("WAYLAND_DISPLAY").map(|w| if w.starts_with('/') { w } else { format!("{real_run}/{w}") }).unwrap_or_default();
@@ -87,7 +93,7 @@ fn setup() -> Setup {
         .process_group(0)
         .spawn()
         .expect("notify serve");
-    Setup { dir, bus, address, serve }
+    (Setup { dir, bus, address, serve }, kept)
 }
 
 fn connect(s: &Setup) -> Connection {
@@ -263,4 +269,33 @@ fn notify_serve_forwards_everything_and_answers_inhibit() {
         || said.clone(),
     );
     k.finish();
+}
+
+/// While another program shows notifications, notifd runs and waits, and takes over the moment that one stops.
+#[test]
+fn notify_serve_waits_for_another_notification_program() {
+    let (mut s, other) = setup_after(|address| {
+        let c = zbus::blocking::connection::Builder::address(address).unwrap().build().unwrap();
+        c.request_name_with_flags(NAME, zbus::fdo::RequestNameFlags::DoNotQueue.into()).unwrap();
+        c
+    });
+    let app = connect(&s);
+    let owner = || -> Option<String> {
+        let r = app.call_method(Some("org.freedesktop.DBus"), "/org/freedesktop/DBus", Some("org.freedesktop.DBus"), "GetNameOwner", &(NAME,)).ok()?;
+        r.body().deserialize().ok()
+    };
+    let queued = || -> usize {
+        app.call_method(Some("org.freedesktop.DBus"), "/org/freedesktop/DBus", Some("org.freedesktop.DBus"), "ListQueuedOwners", &(NAME,))
+            .ok()
+            .and_then(|r| r.body().deserialize::<Vec<String>>().ok())
+            .map_or(0, |v| v.len())
+    };
+    assert!(wait_until(30, || queued() == 2), "notifd did not queue for the name");
+    std::thread::sleep(Duration::from_secs(1));
+    assert!(s.serve.try_wait().unwrap().is_none(), "notify serve gave up");
+    let before = other.unique_name().unwrap().to_string();
+    assert_eq!(owner().as_deref(), Some(before.as_str()));
+    other.release_name(NAME).unwrap();
+    assert!(wait_until(5, || owner().is_some_and(|o| o != before)), "notifd did not take over");
+    assert!(notify(&app, "back", &[], 1000) > 0);
 }

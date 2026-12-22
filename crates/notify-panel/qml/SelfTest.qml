@@ -14,6 +14,7 @@ Item {
     Timer {
         running: root.wanted && !root.allowed
         interval: 100
+        // For whoever ran the test. uq-diag: passed on
         onTriggered: { console.error("SELFTEST refused: it changes your real settings. Run it with NOTIFY_PANEL_TEST=1 (and NOTIFD_RULES=<a copy> to save)."); Qt.quit() }
     }
     property int failures: 0
@@ -22,6 +23,7 @@ Item {
     // Calls every invokable the UI uses. A missing one (cxx-qt renames silently) is counted, not ignored.
     function call(name, ...params) {
         if (typeof model[name] !== "function") {
+            // uq-diag: passed on
             console.error("SELFTEST: PanelModel has no method '" + name + "'")
             failures++
             return

@@ -5,7 +5,7 @@ version = "1.2.0"
 files = ["crates/notify-panel/cpp/uqkdetheme.h", "crates/notify-panel/cpp/uqkdetheme.cpp"]
 
 [uq-diag]
-version = "1.0.1"
+version = "1.1.2"
 files = ["crates/notify-diag/src/uq_diag.rs"]
 codes = "uq/diag/noti-fi.toml"
 sources = ["crates", "notifd"]

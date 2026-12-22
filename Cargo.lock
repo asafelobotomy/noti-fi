@@ -963,6 +963,7 @@ version = "0.32.0"
 dependencies = [
  "anyhow",
  "notify-client",
+ "notify-diag",
  "serde",
  "serde_json",
  "tracing",
@@ -1024,6 +1025,7 @@ version = "0.32.0"
 dependencies = [
  "anyhow",
  "notify-apps",
+ "notify-diag",
  "notify-fs",
  "serde",
  "tracing",

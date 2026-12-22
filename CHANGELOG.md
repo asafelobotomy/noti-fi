@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Every problem this app can report has a way out in uQ's Settings › Problems (uQ 0.3.110): a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
+- noti-fi waits when another program shows notifications, and takes over when that one stops. It used to give up after five tries and stay off, for example when uQ's bar had stepped in while noti-fi restarted.
+- When it waits, uQ says which program is in the way and what to do about it.
+
 ## 0.32.0
 
 Every animation reviewed on 60 fps recordings, and the ones that were slow, broken or missing redone:
