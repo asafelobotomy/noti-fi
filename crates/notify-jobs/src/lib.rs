@@ -25,17 +25,7 @@ pub const KUISERVER: &str = "org.kde.kuiserver";
 
 /// Tell systemd we are ready (Type=notify), so plasmashell starts only after we hold the names.
 fn sd_ready() {
-    use std::os::unix::net::UnixDatagram;
-    let Some(sock) = std::env::var_os("NOTIFY_SOCKET") else { return };
-    let Ok(d) = UnixDatagram::unbound() else { return };
-    let s = sock.to_string_lossy();
-    let sent = if let Some(abs) = s.strip_prefix('@') {
-        use std::os::linux::net::SocketAddrExt;
-        std::os::unix::net::SocketAddr::from_abstract_name(abs.as_bytes()).and_then(|a| d.send_to_addr(b"READY=1", &a))
-    } else {
-        d.send_to(b"READY=1", &*s)
-    };
-    if let Err(e) = sent {
+    if let Err(e) = notify_diag::sd_ready() {
         tracing::warn!("[NOTIFI-006] could not tell systemd it is ready: {e}");
     }
 }

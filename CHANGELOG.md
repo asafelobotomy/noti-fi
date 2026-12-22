@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.2
+
+- Every problem this app can report has a way out in uQ's Settings › Problems: a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
+- noti-fi waits when another program shows notifications, and takes over when that one stops. It used to give up after five tries and stay off, for example when uQ's bar had stepped in while noti-fi restarted.
+- When it waits, uQ says which program is in the way and what to do about it.
+
 ## 0.33.1
 
 - **A preview of a window no longer counts as sharing your screen** on Hyprland. Pictures of windows in uQ's overview, Alt+Tab or a taskbar held notifications back for a moment. A window you really share through a browser or call still does.
