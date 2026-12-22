@@ -12,6 +12,8 @@ Scope {
 
     property var theme: ({})             // the theme keys taken from the tokens: card, border, text, ... (empty = none)
     property bool still: false           // the desktop is set to reduce motion (tokens' motion.reduce): see Motion.qml
+    property int scrollSize: 4           // uQ Settings' scroll bars (tokens' scrollbar): how thick the handle is,
+    property bool scrollHide: false      // and whether it hides while nothing scrolls. See CenterScrollBar.qml.
     property string lastText: ""
     readonly property string setting: { const t = shell.cfg.theme; return t && typeof t.tokens === "string" ? t.tokens : "auto" }
     readonly property string path: {
@@ -20,7 +22,7 @@ Scope {
         const state = Quickshell.env("XDG_STATE_HOME") || ((Quickshell.env("HOME") ?? "") + "/.local/state")
         return state + "/uq/theme/tokens.json"
     }
-    onPathChanged: { lastText = ""; still = false; if (path === "" && Object.keys(theme).length > 0) { theme = ({}); shell.reapply() } else file.reload() }
+    onPathChanged: { lastText = ""; still = false; scrollSize = 4; scrollHide = false; if (path === "" && Object.keys(theme).length > 0) { theme = ({}); shell.reapply() } else file.reload() }
 
     // uQ's token names -> notifd's theme keys; anything that is not a plain colour, size or name is ignored
     function map(t) {
@@ -44,6 +46,9 @@ Scope {
         if (parsed === null || typeof parsed !== "object") return
         lastText = text
         still = parsed.motion !== null && typeof parsed.motion === "object" && parsed.motion.reduce === true
+        const bar = parsed.scrollbar || {}
+        scrollSize = typeof bar.size === "number" && bar.size >= 2 && bar.size <= 20 ? bar.size : 4
+        scrollHide = bar.auto_hide === true
         theme = map(parsed)
         shell.reapply()
     }

@@ -12,6 +12,9 @@ const LIMIT: usize = 400;
 const SOURCE_EXTENSIONS: [&str; 4] = ["rs", "qml", "py", "sh"];
 const SKIP_DIRS: [&str; 5] = ["target", ".git", "shots", "node_modules", ".cache"];
 
+/// uQ's list of kit checksums, generated there and copied here unchanged: it grows by a line for every kit release.
+const GENERATED: [&str; 1] = ["scripts/check-uq-native.sh"];
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap()
 }
@@ -53,6 +56,9 @@ fn no_source_file_exceeds_400_lines_unless_it_is_baselined_and_not_growing() {
     let mut seen = Vec::new();
     for f in &files {
         let rel = f.strip_prefix(&root).unwrap().to_string_lossy().into_owned();
+        if GENERATED.contains(&rel.as_str()) {
+            continue;
+        }
         let lines = fs::read_to_string(f).map(|t| t.lines().count()).unwrap_or(0);
         seen.push(rel.clone());
         match (lines > LIMIT, base.get(&rel)) {

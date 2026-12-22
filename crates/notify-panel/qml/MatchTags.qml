@@ -131,10 +131,11 @@ ColumnLayout {
                 contentItem: ListView {
                     implicitHeight: Math.min(contentHeight, Kirigami.Units.gridUnit * 10)
                     clip: true
+                    QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
                     model: input.matches
                     delegate: QQC2.ItemDelegate {
                         required property string modelData
-                        width: ListView.view.width
+                        width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
                         focusPolicy: Qt.NoFocus
                         text: modelData
                         onClicked: { root.add(modelData); input.text = ""; input.forceActiveFocus() }
