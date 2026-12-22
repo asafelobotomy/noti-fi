@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.5
+
+- **The selected rule can be read.** Its text was light on light blue.
+- The picked choice in a row of buttons, such as a notification's corner or size, stands out from the others.
+
 ## 0.33.4
 
 - Two of the libraries noti-fi is built on are updated (the tray icon and logging). Nothing looks or works differently.
