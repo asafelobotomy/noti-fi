@@ -11,7 +11,7 @@ codes = "uq/diag/noti-fi.toml"
 sources = ["crates", "notifd"]
 
 [uq-loc]
-version = "1.0.0"
+version = "1.0.1"
 files = ["scripts/check-loc.sh"]
 
 [uq-fs]
@@ -35,5 +35,9 @@ version = "1.1.0"
 files = ["uq/pages/noti-fi/uq-page.js"]
 
 [uq-nav]
-version = "1.0.0"
+version = "1.0.1"
 files = ["crates/notify-panel/qml/UqTapArea.qml", "crates/notify-panel/qml/UqFocusRing.qml", "scripts/check-uq-nav.sh"]
+
+[uq-speed]
+version = "1.0.0"
+files = ["scripts/check-uq-speed.py"]
