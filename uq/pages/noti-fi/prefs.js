@@ -1,4 +1,5 @@
 .pragma library
+.import "uq-page.js" as UqPage
 // How the settings of the rules file are laid out on the page, and how each one is shown and sent: no Qt calls, so Node can test
 // it (tests/uq/prefs.test.mjs). A row is {key, label, kind, hint?, ...}; `kind` picks the control in PrefRow.qml:
 //   switch   on / off                         choice   one of the CLI's values, each with a plain name (`labels`)
@@ -261,4 +262,42 @@ function resettable(row, pref, byKey, theme) {
         return false;
     var rest = byKey && byKey["theme.tokens"] && follows(byKey["theme.tokens"].value) ? themeValue(pref.key, theme) : undefined;
     return JSON.stringify(pref.value) !== JSON.stringify(rest !== undefined ? rest : pref["default"]);
+}
+
+// ------------------------------------------------------------ changed settings
+
+/// What Reset puts a row back to, in words.
+function defaultWords(row, pref, byKey, theme, zones) {
+    var themes = byKey && byKey["theme.tokens"] && follows(byKey["theme.tokens"].value);
+    if (themes && themeValue(pref.key, theme) !== undefined)
+        return "From uQ's theme";
+    var d = pref["default"];
+    switch (row.kind) {
+    case "choice": case "group": case "screen":
+        return choiceText(row, d === null || d === undefined ? "" : d, zones);
+    case "follow":
+        return follows(d) ? "On" : "Off";
+    case "percent":
+        return percentOf(d) + "%";
+    case "seconds":
+        return secondsText(secondsToSpin(d)) + " seconds";
+    case "number":
+        return d + (row.unit ? " " + row.unit : "");
+    case "timer":
+        var on = TIMERS.filter(function (t) { return timerHas(d, t.id); }).map(function (t) { return t.label; });
+        return on.length > 0 ? on.join(", ") : "None";
+    }
+    return UqPage.defaultWords(d);
+}
+
+/// The settings the file sets to something else than their default, {key: the default in words}: Settings marks their rows.
+function changedRows(byKey, theme, zones) {
+    var out = {};
+    for (var i = 0; i < ALL.length; ++i)
+        for (var j = 0; j < ALL[i].rows.length; ++j) {
+            var row = ALL[i].rows[j], pref = byKey ? byKey[row.key] : null;
+            if (pref && resettable(row, pref, byKey, theme))
+                out[row.key] = defaultWords(row, pref, byKey, theme, zones);
+        }
+    return out;
 }

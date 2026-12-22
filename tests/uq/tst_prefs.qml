@@ -55,6 +55,16 @@ PageHarness {
             compare(sent().length, 0, "looking changes nothing");
         }
 
+        function test_changed_settings_are_listed_with_their_default() {
+            const page = root.pageLoader.item;
+            compare(page.changedSettings["theme.card"] !== undefined, root.named("reset-theme.card") === null || root.named("reset-theme.card").wanted);
+            verify(page.changedSettings["maxVisible"] !== undefined);
+            verify(page.changedSettings["width"] === undefined);
+            page.resetSetting("maxVisible");
+            tryVerify(() => root.runs("config-reset").length === 1);
+            compare(root.runs("config-reset")[0][2], ["maxVisible"]);
+        }
+
         function test_a_number_is_sent_once_it_settles() {
             root.tab("Popups");
             const width = root.named("number-width");

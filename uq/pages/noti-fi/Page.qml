@@ -24,6 +24,8 @@ SettingsPage {
     property var settings: ({ ok: false, message: "", zones: [], rules: [] })
     property var focusModes: ({ ok: false, active: "", modes: [] })
     property var prefs: ({ ok: false, message: "", detail: "", byKey: ({}) })
+    /// The settings that aren't at their default: Settings marks their rows and puts one back.
+    readonly property var changedSettings: Prefs.changedRows(page.prefs.byKey, page.ctx ? page.ctx.theme : null, page.settings.ok ? page.settings.zones : [])
     property var rulesCheck: ({ ok: false, message: "", errors: [], warnings: [] })
     /// Why the last page-wide change failed, shown until the next change. `problemDetail` is the program's own words for it.
     property string problem
@@ -140,6 +142,10 @@ SettingsPage {
     }
 
     // ------------------------------------------------------------ changing
+
+    function resetSetting(settingId) {
+        page.resetPref(settingId);
+    }
 
     /// Run one change. A failure shows why (under the row `noteKey`, else at the top) and puts every control back on the last
     /// value read; Cancel does nothing. `done(result)` runs after a change that worked.
