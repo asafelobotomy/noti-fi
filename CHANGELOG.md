@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.33.0
 
 - **Changed settings stand out.** On noti-fi's page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back.
 

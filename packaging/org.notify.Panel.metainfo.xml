@@ -16,6 +16,9 @@
   <categories><category>Settings</category></categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.33.0" date="2026-12-22">
+      <description><p>Settings that are not at their default are highlighted, with a button that puts the default back.</p></description>
+    </release>
     <release version="0.32.0" date="2026-12-21">
       <description><p>Popups, stacks, pills and the notification list open, move and close smoothly, and uQ's Reduce motion is followed.</p></description>
     </release>
