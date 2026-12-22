@@ -79,6 +79,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
+        QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
         model: root.rules
         currentIndex: page.selected
         delegate: QQC2.ItemDelegate {
@@ -91,7 +92,7 @@ ColumnLayout {
             required property bool decidesTimeout
             required property bool decidesSilent
             required property bool hasError
-            width: ListView.view.width
+            width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
             highlighted: ListView.isCurrentItem
             onClicked: page.selected = index
             contentItem: RowLayout {

@@ -132,7 +132,7 @@ ColumnLayout {
                 model: appPop.visible ? root.apps.filter(a => appSearch.text === "" || a.name.toLowerCase().indexOf(appSearch.text.toLowerCase()) >= 0) : []
                 delegate: QQC2.ItemDelegate {
                     required property var modelData
-                    width: ListView.view.width
+                    width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
                     text: Safe.label(modelData.name) + (modelData.routing && modelData.routing.zone && modelData.routing.zone !== root.groupId ? "   (now in " + modelData.routing.zone + ")" : "")
                     icon.name: modelData.icon !== "" ? modelData.icon : "application-x-executable"
                     onClicked: { root.model.appSet(modelData.match_field, modelData.match_value, modelData.name, "zone", root.groupId); appPop.close() }
@@ -157,10 +157,11 @@ ColumnLayout {
             ListView {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 clip: true
+                QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
                 model: sitePop.seen.filter(s => siteField.text === "" || s.toLowerCase().indexOf(siteField.text.toLowerCase()) >= 0)
                 delegate: QQC2.ItemDelegate {
                     required property string modelData
-                    width: ListView.view.width
+                    width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
                     text: modelData
                     icon.name: "internet-web-browser"
                     onClicked: { root.addWebsite(modelData); sitePop.close() }

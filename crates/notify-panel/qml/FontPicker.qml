@@ -35,7 +35,7 @@ QQC2.Button {
                 delegate: QQC2.ItemDelegate {
                     required property string modelData
                     required property int index
-                    width: ListView.view.width
+                    width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
                     text: modelData
                     font.family: index === 0 ? Kirigami.Theme.defaultFont.family : modelData
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15

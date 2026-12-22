@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Templates as T
 import Quickshell
 import Quickshell.Wayland
 
@@ -182,6 +183,12 @@ Scope {
                 clip: true
                 spacing: 6
                 boundsBehavior: Flickable.StopAtBounds
+                T.ScrollBar.vertical: CenterScrollBar {
+                    id: bar
+                    theme: center.theme
+                    thick: center.shell.tokens.scrollSize
+                    hides: center.shell.tokens.scrollHide
+                }
                 // by key, so a change of the history moves the rows it is about and leaves the others, the scroll position and the selection alone
                 model: ScriptModel { values: center.rows.map(r => r.key) }
                 add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: center.motion.slow; easing.type: Easing.OutCubic } }
@@ -200,7 +207,7 @@ Scope {
                     Connections { target: center; function onByKeyChanged() { const r = center.byKey[line.modelData]; if (r) line.row = r } }
                     Component.onCompleted: line.row = center.byKey[modelData]
                     readonly property bool current: ListView.isCurrentItem && panel.activeFocus
-                    width: ListView.view.width
+                    width: ListView.view.width - bar.room
                     sourceComponent: line.row.kind === "group" ? groupHead : line.row.kind === "app" ? appHead : itemCard
                     Component {
                         id: appHead

@@ -260,12 +260,13 @@ Kirigami.Page {
                 anchors.fill: parent
                 visible: page.view !== "grid"
                 clip: true
+                QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
                 model: listRows
                 spacing: page.view === "compact" ? 2 : Kirigami.Units.smallSpacing
                 delegate: Loader {
                     id: ld
                     required property var model
-                    width: ListView.view.width
+                    width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
                     sourceComponent: model.kind === "header" ? headerComp : rowComp
                     Component {
                         id: headerComp
@@ -310,12 +311,13 @@ Kirigami.Page {
                 anchors.fill: parent
                 visible: page.view === "grid"
                 clip: true
+                QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
                 model: page.view === "grid" ? page.groups : []
                 spacing: Kirigami.Units.smallSpacing
                 delegate: ColumnLayout {
                     id: grp
                     required property var modelData
-                    width: ListView.view.width
+                    width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
                     spacing: Kirigami.Units.smallSpacing
                     GroupHeader { group: grp.modelData }
                     Flow {
