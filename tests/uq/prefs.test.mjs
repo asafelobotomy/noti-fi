@@ -131,3 +131,27 @@ test("theme_values: a setting left to uQ's theme shows the theme's value, and Re
   assert.equal(prefs.resettable(row("theme.card"), { ...unset, set: true, value: "#282a36" }, c, theme), false);
   assert.equal(prefs.resettable({ key: "zones.chat.anchor", fixed: true }, { set: true, value: "top-left", default: "top-right" }, c, theme), false);
 });
+
+test("changedRows: what the file sets to something else, with what Reset gives in words", () => {
+  const c = config();
+  const theme = { colors: { surface: "#282a36" } };
+  for (const k of Object.keys(c)) c[k] = { ...c[k], set: false, value: c[k].default };
+  assert.deepEqual(plain(prefs.changedRows(c, theme, ZONES)), {});
+  const set = (key, value) => (c[key] = { ...c[key], set: true, value });
+  set("width", 500);
+  set("defaultTimeout", c["defaultTimeout"].default + 1000);
+  set("theme.popupStyle", "pill");
+  set("theme.opacity", 0.5);
+  set("theme.card", "#000000");
+  set("sound.enabled", !c["sound.enabled"].default);
+  set("theme.timerStyle", "circle,frame");
+  const out = plain(prefs.changedRows(c, theme, ZONES));
+  assert.deepEqual(Object.keys(out).sort(), ["defaultTimeout", "sound.enabled", "theme.card", "theme.opacity", "theme.popupStyle", "theme.timerStyle", "width"]);
+  assert.equal(out.width, "380 px");
+  assert.equal(out["theme.popupStyle"], "Full cards");
+  assert.equal(out["theme.opacity"], "100%");
+  assert.equal(out["theme.card"], "From uQ's theme");
+  assert.match(out.defaultTimeout, / seconds$/);
+  assert.match(out["sound.enabled"], /^(On|Off)$/);
+  assert.deepEqual(plain(prefs.changedRows({}, null, [])), {});
+});
