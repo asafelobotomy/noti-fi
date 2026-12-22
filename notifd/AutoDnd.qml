@@ -4,7 +4,7 @@ import Quickshell.Io
 
 // Automatic Do Not Disturb: watches for a full-screen window and for screen sharing, and sets shell.auto through shell.setAuto().
 // On Plasma: a KWin script (full screen) and KWin's capture streams in PipeWire (sharing). On Hyprland: its own events
-// (HyprlandWatch.qml); the PipeWire watch also runs there but only knows KWin's streams.
+// (HyprlandWatch.qml), and the portal's streams in PipeWire for a window shared through it.
 Scope {
     id: autoDnd
     required property var shell          // cfg, auto, setAuto(), screens.hypr
