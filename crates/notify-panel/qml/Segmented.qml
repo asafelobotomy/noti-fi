@@ -27,6 +27,7 @@ Item {
                 text: modelData.label
                 checkable: true
                 checked: root.value === String(modelData.value)
+                highlighted: checked // the accent, so the picked one stands out from the rest
                 onToggled: { root.picked(String(modelData.value)); checked = Qt.binding(() => root.value === String(b.modelData.value)) }
                 QQC2.ToolTip.visible: hovered && modelData.tip !== undefined
                 QQC2.ToolTip.text: modelData.tip !== undefined ? modelData.tip : ""

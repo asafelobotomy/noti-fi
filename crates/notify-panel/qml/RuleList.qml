@@ -95,14 +95,17 @@ ColumnLayout {
             width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
             highlighted: ListView.isCurrentItem
             onClicked: page.selected = index
+            // The selected row is filled with the accent, so its text takes the colour made for that.
+            readonly property color ink: highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+            Accessible.name: row.title + ". " + row.summary
             contentItem: RowLayout {
                 spacing: Kirigami.Units.smallSpacing
-                QQC2.Label { text: (row.index + 1) + "."; opacity: 0.6; Layout.alignment: Qt.AlignTop }
+                QQC2.Label { text: (row.index + 1) + "."; color: row.ink; opacity: 0.6; Layout.alignment: Qt.AlignTop }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
-                    QQC2.Label { Layout.fillWidth: true; elide: Text.ElideRight; font.bold: true; text: row.title; textFormat: Text.PlainText }
-                    QQC2.Label { Layout.fillWidth: true; elide: Text.ElideRight; opacity: 0.7; text: row.summary; textFormat: Text.PlainText }
+                    QQC2.Label { Layout.fillWidth: true; elide: Text.ElideRight; font.bold: true; color: row.ink; text: row.title; textFormat: Text.PlainText }
+                    QQC2.Label { Layout.fillWidth: true; elide: Text.ElideRight; color: row.ink; opacity: row.highlighted ? 0.9 : 0.7; text: row.summary; textFormat: Text.PlainText }
                 }
                 Kirigami.Icon {
                     visible: row.hasError
@@ -112,7 +115,7 @@ ColumnLayout {
                 }
                 QQC2.Label {
                     visible: row.matched
-                    color: Kirigami.Theme.positiveTextColor
+                    color: row.highlighted ? row.ink : Kirigami.Theme.positiveTextColor
                     font: Kirigami.Theme.smallFont
                     text: {
                         const d = []
