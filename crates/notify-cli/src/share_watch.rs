@@ -1,7 +1,8 @@
-//! `notify share-watch`: who is reading a KWin screen capture right now (notifd's AutoDnd.qml runs it).
+//! `notify share-watch`: who is reading a screen capture made by KWin or Hyprland's portal right now (notifd's AutoDnd.qml runs it).
 //!
 //! `pw-dump --monitor` prints the whole PipeWire graph as a JSON array, then one array of changes whenever something
-//! changes (a removed object has `"info": null`). A video stream produced by KWin means the screen is being captured; the
+//! changes (a removed object has `"info": null`). A video stream produced by KWin, or by
+//! xdg-desktop-portal-hyprland (named `xdph-streaming-N`), means the screen or a window is being captured; the
 //! programs reading it are found through the links from that stream to their nodes, and from those nodes to their clients.
 //! On every change that alters the answer, one JSON list of program names goes to stdout. A stream nobody reads is not a
 //! capture: KDE's remote-control sessions keep an idle one open.
@@ -45,7 +46,7 @@ impl Graph {
         }
     }
 
-    /// Programs reading one of KWin's screen captures, sorted.
+    /// Programs reading one of the desktop's screen captures, sorted.
     pub fn readers(&self) -> Vec<String> {
         let mut out = BTreeSet::new();
         for (id, o) in &self.objs {
@@ -57,7 +58,9 @@ impl Graph {
                 .collect::<Vec<_>>()
                 .join(" ")
                 .to_lowercase();
-            if o["type"] != "PipeWire:Interface:Node" || !class.starts_with("Stream/Output/Video") || !who.contains("kwin") {
+            let kwin = class.starts_with("Stream/Output/Video") && who.contains("kwin");
+            let hyprland = text(&p["node.name"]).starts_with("xdph-streaming");
+            if o["type"] != "PipeWire:Interface:Node" || !(kwin || hyprland) {
                 continue;
             }
             for l in self.objs.values() {
@@ -172,6 +175,17 @@ mod tests {
             serde_json::to_string_pretty(&gone).unwrap()
         );
         assert_eq!(collect(&input), vec![vec![], vec!["obs".to_string()], vec![]]);
+    }
+
+    #[test]
+    fn a_window_shared_through_hyprlands_portal_counts() {
+        let g = serde_json::json!([
+            {"id": 40, "type": "PipeWire:Interface:Node", "info": {"props": {"media.class": "Video/Source", "node.name": "xdph-streaming-1"}}},
+            {"id": 50, "type": "PipeWire:Interface:Client", "info": {"props": {"application.process.binary": "firefox"}}},
+            {"id": 41, "type": "PipeWire:Interface:Node", "info": {"props": {"media.class": "Stream/Input/Video", "client.id": 50}}},
+            {"id": 60, "type": "PipeWire:Interface:Link", "info": {"output-node-id": 40, "input-node-id": 41}},
+        ]);
+        assert_eq!(collect(&format!("{}\n", serde_json::to_string_pretty(&g).unwrap())), vec![vec!["firefox".to_string()]]);
     }
 
     #[test]
