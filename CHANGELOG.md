@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.1
+
+- **A preview of a window no longer counts as sharing your screen** on Hyprland. Pictures of windows in uQ's overview, Alt+Tab or a taskbar held notifications back for a moment. A window you really share through a browser or call still does.
+
 ## 0.33.0
 
 - **Changed settings stand out.** On noti-fi's page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back.
