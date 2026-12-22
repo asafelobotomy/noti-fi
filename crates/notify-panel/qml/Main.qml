@@ -147,6 +147,7 @@ Kirigami.ApplicationWindow {
     Timer {
         id: giveUp
         interval: 4000
+        // Only with --screenshot. uq-diag: passed on
         onTriggered: { console.error("screenshot: the grab did not complete"); Qt.quit() }
     }
     Connections {

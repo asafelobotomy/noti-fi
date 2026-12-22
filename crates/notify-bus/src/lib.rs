@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, Result, bail};
 use zbus::MatchRule;
 use zbus::blocking::{Connection, MessageIterator};
-use zbus::fdo::RequestNameFlags;
+use zbus::fdo::{RequestNameFlags, RequestNameReply};
 use zbus::message::Type as MessageType;
 
 use front::Front;
@@ -81,6 +81,39 @@ fn owner_on(conn: &Connection, name: &str) -> bool {
         .ok()
         .and_then(|r| r.body().deserialize::<bool>().ok())
         .unwrap_or(false)
+}
+
+/// A question about `arg` to the session bus itself.
+fn ask_bus<T: serde::de::DeserializeOwned + zbus::zvariant::Type>(conn: &Connection, method: &str, arg: &str) -> Option<T> {
+    let r = conn.call_method(Some("org.freedesktop.DBus"), "/org/freedesktop/DBus", Some("org.freedesktop.DBus"), method, &(arg,)).ok()?;
+    r.body().deserialize::<T>().ok()
+}
+
+/// The connection that owns the notification name.
+fn owner_name(session: &Connection) -> Option<String> {
+    ask_bus(session, "GetNameOwner", NAME)
+}
+
+/// The unit of uQ's bar, which shows notifications itself when noti-fi isn't there. Quickshell can't give the name back
+/// while it runs.
+const UQ_SHELL: &str = "uq-shell.service";
+
+/// Whether /proc/PID/cgroup's text puts the process in uQ's bar.
+fn in_uq_shell(cgroup: &str) -> bool {
+    cgroup.lines().any(|l| l.split('/').any(|p| p == UQ_SHELL))
+}
+
+/// Log who shows notifications in our place, under the code whose fix gets them back.
+fn say_who_owns(session: &Connection) {
+    let pid: Option<u32> = ask_bus(session, "GetConnectionUnixProcessID", NAME);
+    let read = |f: &str| pid.and_then(|p| std::fs::read_to_string(format!("/proc/{p}/{f}")).ok()).unwrap_or_default();
+    if in_uq_shell(&read("cgroup")) {
+        tracing::warn!("[NOTIFI-018] uQ's bar took over notifications while notifd wasn't running; waiting for it to let go");
+        return;
+    }
+    let name = read("comm");
+    let name = if name.trim().is_empty() { "another program" } else { name.trim() };
+    tracing::warn!("[NOTIFI-019] {name} shows notifications, so notifd waits until it stops");
 }
 
 /// Pass Quickshell's signals on to the apps on the session bus, unchanged.
@@ -259,10 +292,23 @@ pub fn serve(payload: &Path, qs: &Path) -> Result<()> {
     // queue if someone (Plasma) holds the name, and do not let it be taken from us (no AllowReplacement), as the job bridge does
     let reply = session.request_name_with_flags(NAME, RequestNameFlags::ReplaceExisting.into()).context("requesting org.freedesktop.Notifications")?;
     tracing::info!("{NAME}: {reply:?} (Quickshell runs on a private bus behind it)");
+    // In the queue the name comes to us as soon as its owner lets go, so wait there and say who has it. Failing instead
+    // had systemd start this five times and give up, with nobody left to take over.
+    let mut waiting = reply == RequestNameReply::InQueue;
+    if waiting {
+        say_who_owns(&session);
+    }
+    if let Err(e) = notify_diag::sd_ready() {
+        tracing::warn!("[NOTIFI-006] could not tell systemd it is ready: {e}");
+    }
     let _ = changed.send(()); // start notifd with an empty list (a restart forgets earlier inhibitions, as their apps' cookies are gone too)
 
     let mut bus = bus;
     loop {
+        if waiting && owner_name(&session).is_some_and(|o| session.unique_name().is_some_and(|me| me.as_str() == o)) {
+            waiting = false;
+            tracing::info!("{NAME}: ours now, notifications show through notifd again");
+        }
         if !alive(qs_child) {
             let wayland = std::env::var("WAYLAND_DISPLAY").ok();
             if !compositor_alive(wayland.as_deref(), &runtime_dir()?) {
@@ -282,7 +328,14 @@ pub fn serve(payload: &Path, qs: &Path) -> Result<()> {
 
 #[cfg(test)]
 mod session_tests {
-    use super::{compositor_alive, quiet_portal_rules};
+    use super::{compositor_alive, in_uq_shell, quiet_portal_rules};
+
+    #[test]
+    fn uqs_bar_is_told_apart_by_its_unit() {
+        assert!(in_uq_shell("0::/user.slice/user-1000.slice/user@1000.service/session.slice/uq-shell.service\n"));
+        assert!(!in_uq_shell("0::/user.slice/user-1000.slice/user@1000.service/app.slice/my-uq-shell.service.d\n"));
+        assert!(!in_uq_shell(""));
+    }
 
     #[test]
     fn the_portal_warning_is_added_to_rules_already_set() {

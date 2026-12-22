@@ -59,7 +59,7 @@ pub fn serve(ctx: &crate::ctx::Ctx) -> Result<()> {
                 removed.join(", ")
             ),
             Ok(_) => {}
-            Err(e) => tracing::warn!("could not remove the old stock theme colours from rules.json: {e:#}"),
+            Err(e) => tracing::warn!("[NOTIFI-017] could not remove the old stock theme colours from rules.json: {e:#}"),
         }
     }
     let qs = crate::sys::which("qs").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/usr/bin/qs"));
