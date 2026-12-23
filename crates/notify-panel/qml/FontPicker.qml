@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import "Safe.js" as Safe
 
 // A font chosen from the installed ones: a button showing the current font in its own face, opening a searchable list where each
 // name is drawn in its face. The list is built only when opened (a system can have hundreds of fonts). "" = inherit / system font.
@@ -36,7 +37,7 @@ QQC2.Button {
                     required property string modelData
                     required property int index
                     width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
-                    text: modelData
+                    text: Safe.label(modelData)
                     font.family: index === 0 ? Kirigami.Theme.defaultFont.family : modelData
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
                     highlighted: (index === 0 && root.value === "") || modelData === root.value

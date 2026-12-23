@@ -72,7 +72,7 @@ ColumnLayout {
     // like this = …
     RowLayout {
         Layout.fillWidth: true
-        QQC2.Label { text: "Like this means:"; opacity: 0.8 }
+        QQC2.Label { textFormat: Text.PlainText; text: "Like this means:"; opacity: 0.8 }
         Flow {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
@@ -84,7 +84,7 @@ ColumnLayout {
     RowLayout {
         visible: root.titleWords.length + root.textWords.length > 0
         Layout.fillWidth: true
-        QQC2.Label { text: "And mentions:"; opacity: 0.8; Layout.alignment: Qt.AlignTop }
+        QQC2.Label { textFormat: Text.PlainText; text: "And mentions:"; opacity: 0.8; Layout.alignment: Qt.AlignTop }
         Flow {
             Layout.fillWidth: true
             spacing: 4
@@ -114,7 +114,7 @@ ColumnLayout {
         enabled: root.anything
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
-        QQC2.Label { text: "Group"; font.bold: true }
+        QQC2.Label { textFormat: Text.PlainText; text: "Group"; font.bold: true }
         RowLayout {
             Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
@@ -133,7 +133,7 @@ ColumnLayout {
                 onPicked: v => root.model.ruleSetZone(root.ensureRule(), v)
             }
         }
-        QQC2.Label { Layout.topMargin: Kirigami.Units.smallSpacing; text: "Stays on screen"; font.bold: true }
+        QQC2.Label { Layout.topMargin: Kirigami.Units.smallSpacing; textFormat: Text.PlainText; text: "Stays on screen"; font.bold: true }
         DurationChips {
             Layout.fillWidth: true
             unsetLabel: "As now"

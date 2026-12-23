@@ -81,7 +81,7 @@ ColumnLayout {
                         Rectangle { visible: (pb.modelData.set.timerStyle || "").indexOf("line") >= 0; x: 4; anchors.bottom: parent.bottom; anchors.bottomMargin: 3; width: parent.width * 0.5; height: 2; color: root.accent || Kirigami.Theme.highlightColor }
                     }
                     }
-                    QQC2.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: pb.modelData.label; font: Kirigami.Theme.smallFont }
+                    QQC2.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; textFormat: Text.PlainText; text: pb.modelData.label; font: Kirigami.Theme.smallFont }
                 }
             }
         }
@@ -96,6 +96,7 @@ ColumnLayout {
             delegate: QQC2.Label {
                 required property string modelData
                 required property int index
+                textFormat: Text.PlainText
                 text: (index > 0 ? "›  " : "") + modelData
                 font.bold: index === root.levels.length - 1
                 opacity: index === root.levels.length - 1 ? 1 : 0.65
@@ -105,6 +106,7 @@ ColumnLayout {
         QQC2.Label {
             opacity: 0.7
             font: Kirigami.Theme.smallFont
+            textFormat: Text.PlainText
             text: root.changedHere.length ? "Changed here: " + root.changedHere.map(k => root.names[k]).join(", ") : "Nothing changed here"
         }
         QQC2.ToolButton {
@@ -148,7 +150,7 @@ ColumnLayout {
                 }
             }
             RowLayout {
-                QQC2.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.7; font: Kirigami.Theme.smallFont; text: compare.pressed ? "Showing it without this level's changes" : "Click a part of the popup to change it" }
+                QQC2.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.7; font: Kirigami.Theme.smallFont; textFormat: Text.PlainText; text: compare.pressed ? "Showing it without this level's changes" : "Click a part of the popup to change it" }
                 QQC2.Button {
                     id: compare
                     visible: root.changedHere.length > 0

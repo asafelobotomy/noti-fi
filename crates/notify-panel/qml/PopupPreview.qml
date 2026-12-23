@@ -73,13 +73,13 @@ Item {
             id: col
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: Kirigami.Units.largeSpacing }
             spacing: 2
-            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: root.title; font.bold: true; font.pixelSize: root.sizeV + 2; font.family: root.familyV; color: root.titleC }
-            Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: root.body; font.pixelSize: root.sizeV; font.family: root.familyV; color: root.textC }
+            Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: root.title; font.bold: true; font.pixelSize: root.sizeV + 2; font.family: root.familyV; color: root.titleC }
+            Text { Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: root.body; font.pixelSize: root.sizeV; font.family: root.familyV; color: root.textC }
             Rectangle {
                 Layout.topMargin: Kirigami.Units.smallSpacing
                 implicitWidth: replyLabel.implicitWidth + 16; implicitHeight: replyLabel.implicitHeight + 8
                 radius: Math.min(height / 2, Math.max(0, root.radiusV - 2)); color: root.buttonC
-                Text { id: replyLabel; anchors.centerIn: parent; text: "Reply"; font.pixelSize: root.sizeV; font.family: root.familyV; color: root.titleC }
+                Text { id: replyLabel; anchors.centerIn: parent; textFormat: Text.PlainText; text: "Reply"; font.pixelSize: root.sizeV; font.family: root.familyV; color: root.titleC }
             }
         }
 
@@ -140,6 +140,7 @@ Item {
         opacity: 0.75
         color: root.onDark ? "#d8dbe2" : Kirigami.Theme.textColor
         font: Kirigami.Theme.smallFont
+        textFormat: Text.PlainText
         text: (root.timeoutMs > 0 ? "Hides after " + (root.timeoutMs / 1000) + " s" : "Stays until dismissed") + " · " + Math.round(root.widthV) + " px wide" + (root.opacityV < 1 ? " · " + Math.round(root.opacityV * 100) + "% opaque" : "")
     }
 }

@@ -48,6 +48,7 @@ ColumnLayout {
                 Text {
                     id: modeText
                     anchors.centerIn: parent
+                    textFormat: Text.PlainText
                     text: modePill.modelData === "bars" ? "Bars" : modePill.modelData === "line" ? "Graph" : "Heatmap"
                     color: modePill.on ? g.cardColor : g.cText
                     font.pixelSize: Math.max(6, g.fontSize - 2)
@@ -66,6 +67,7 @@ ColumnLayout {
             Text {
                 id: toggleText
                 anchors.centerIn: parent
+                textFormat: Text.PlainText
                 text: g.open ? "Hide graph" : "Show graph"
                 color: g.cText
                 font.pixelSize: Math.max(6, g.fontSize - 2)

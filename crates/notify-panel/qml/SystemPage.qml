@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import "Json.js" as Json
+import "Safe.js" as Safe
 
 // Health checks (what `notify doctor` prints) and the install actions. Every action shows its plan first and only runs after a second, explicit click.
 Kirigami.ScrollablePage {
@@ -52,8 +53,8 @@ Kirigami.ScrollablePage {
     Kirigami.PromptDialog {
         id: confirm
         property var action: ({})
-        title: "Confirm: " + (action.label ?? "")
-        subtitle: action.warn ?? ""
+        title: "Confirm: " + Safe.label(action.label)
+        subtitle: Safe.label(action.warn)
         standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
         onAccepted: { page.model.systemRun(action.id, true); page.planned = "" }
     }
@@ -63,7 +64,7 @@ Kirigami.ScrollablePage {
 
         RowLayout {
             Layout.fillWidth: true
-            Kirigami.Heading { level: 3; text: "Health checks"; Layout.fillWidth: true }
+            Kirigami.Heading { level: 3; textFormat: Text.PlainText; text: "Health checks"; Layout.fillWidth: true }
             QQC2.Button {
                 text: page.busy === "doctor" ? "Checking..." : "Check again"
                 icon.name: "view-refresh"
@@ -76,6 +77,7 @@ Kirigami.ScrollablePage {
             visible: (page.sys.error ?? "") !== ""
             Layout.fillWidth: true
             QQC2.Label {
+                textFormat: Text.PlainText
                 text: page.sys.error ?? ""
                 color: Kirigami.Theme.negativeTextColor
                 wrapMode: Text.Wrap
@@ -90,6 +92,7 @@ Kirigami.ScrollablePage {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
                 QQC2.Label {
+                    textFormat: Text.PlainText
                     text: page.levelMark(modelData.level)
                     color: page.levelColor(modelData.level)
                     font.bold: true
@@ -123,7 +126,7 @@ Kirigami.ScrollablePage {
                 id: row
                 required property var modelData
                 Layout.fillWidth: true
-                QQC2.Label { text: row.modelData.label; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                QQC2.Label { textFormat: Text.PlainText; text: row.modelData.label; Layout.fillWidth: true; wrapMode: Text.Wrap }
                 QQC2.Button {
                     visible: row.modelData.id !== "update"
                     text: "Show plan"
@@ -146,6 +149,7 @@ Kirigami.ScrollablePage {
         QQC2.BusyIndicator { running: page.busy !== "" && page.busy !== "doctor"; visible: running }
         QQC2.Label {
             visible: (page.sys.output ?? "") !== ""
+            textFormat: Text.PlainText
             text: (page.sys.applied ? (page.sys.ok ? "Done: " : "Failed: ") : "Plan: ") + (page.sys.action ?? "")
             font.bold: true
         }

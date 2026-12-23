@@ -100,7 +100,7 @@ ColumnLayout {
             Accessible.name: row.title + ". " + row.summary
             contentItem: RowLayout {
                 spacing: Kirigami.Units.smallSpacing
-                QQC2.Label { text: (row.index + 1) + "."; color: row.ink; opacity: 0.6; Layout.alignment: Qt.AlignTop }
+                QQC2.Label { textFormat: Text.PlainText; text: (row.index + 1) + "."; color: row.ink; opacity: 0.6; Layout.alignment: Qt.AlignTop }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
@@ -117,6 +117,7 @@ ColumnLayout {
                     visible: row.matched
                     color: row.highlighted ? row.ink : Kirigami.Theme.positiveTextColor
                     font: Kirigami.Theme.smallFont
+                    textFormat: Text.PlainText
                     text: {
                         const d = []
                         if (row.decidesZone) d.push("zone")

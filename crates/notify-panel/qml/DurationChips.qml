@@ -38,6 +38,6 @@ ColumnLayout {
             onMoved: root.edited(String(stops[Math.round(value)] * 1000))
             Accessible.name: "Custom time in seconds"
         }
-        QQC2.Label { text: slider.stops[Math.round(slider.value)] + " s" }
+        QQC2.Label { textFormat: Text.PlainText; text: slider.stops[Math.round(slider.value)] + " s" }
     }
 }

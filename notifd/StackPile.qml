@@ -61,6 +61,7 @@ Item {
         Text {
             anchors { left: parent.left; leftMargin: 8; right: buttons.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
             readonly property var s: pile.place.sinfo
+            textFormat: Text.PlainText
             text: s.count > s.listMax ? (s.offset + 1) + "–" + Math.min(s.count, s.offset + s.listMax) + " of " + s.count + ", scroll for more" : s.count + " notifications"
             elide: Text.ElideRight
             color: pile.theme.subtext
@@ -80,6 +81,7 @@ Item {
                 delegate: Text {
                     required property var modelData
                     visible: modelData.on
+                    textFormat: Text.PlainText
                     text: modelData.text
                     color: tap.pressed ? Qt.darker(pile.accent, 1.3) : pile.accent
                     font.pixelSize: 11

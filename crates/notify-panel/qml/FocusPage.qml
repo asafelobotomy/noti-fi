@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import "Json.js" as Json
+import "Safe.js" as Safe
 
 // Focus modes: while one is on, only notifications at or above its minimum priority, or matching its allow list, are shown.
 // (Turning a mode on is on the Overview page; this page edits the modes themselves.)
@@ -78,16 +79,16 @@ Kirigami.Page {
                         Layout.rightMargin: Kirigami.Units.largeSpacing
                         contentItem: ColumnLayout {
                             spacing: Kirigami.Units.smallSpacing
-                            QQC2.Label { text: "Name"; font.bold: true }
+                            QQC2.Label { textFormat: Text.PlainText; text: "Name"; font.bold: true }
                             QQC2.TextField {
                                 id: labelField
                                 Layout.fillWidth: true
-                                placeholderText: card.modelData.name
+                                placeholderText: Safe.label(card.modelData.name)
                                 Binding on text { when: !labelField.activeFocus; value: card.modelData.label }
                                 onTextEdited: page.model.focusSet(card.modelData.name, "label", text)
                                 Accessible.name: "Focus mode name"
                             }
-                            QQC2.Label { Layout.topMargin: Kirigami.Units.smallSpacing; text: "Let through"; font.bold: true }
+                            QQC2.Label { Layout.topMargin: Kirigami.Units.smallSpacing; textFormat: Text.PlainText; text: "Let through"; font.bold: true }
                             QQC2.ComboBox {
                                 Layout.fillWidth: true
                                 model: page.levelNames
@@ -95,7 +96,7 @@ Kirigami.Page {
                                 onActivated: index => page.model.focusSet(card.modelData.name, "minPriority", page.levels[index])
                                 Accessible.name: "Minimum priority"
                             }
-                            QQC2.Label { Layout.topMargin: Kirigami.Units.smallSpacing; text: "Always allow"; font.bold: true }
+                            QQC2.Label { Layout.topMargin: Kirigami.Units.smallSpacing; textFormat: Text.PlainText; text: "Always allow"; font.bold: true }
                             QQC2.TextArea {
                                 id: allowField
                                 Layout.fillWidth: true

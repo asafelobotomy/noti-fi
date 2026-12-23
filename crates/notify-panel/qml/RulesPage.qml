@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import "Json.js" as Json
+import "Safe.js" as Safe
 
 // The rules editor. Everything here edits a DRAFT held by the Rust model; nothing reaches notifd until Save.
 // The daemon validates every edit and simulates the draft, so what the simulator says is what will happen.
@@ -155,7 +156,7 @@ Kirigami.Page {
             Layout.margins: visible ? Kirigami.Units.smallSpacing : 0
             visible: page.model !== undefined && page.model !== null && !page.model.draftValid && !page.model.checking && page.model.draftError !== ""
             type: Kirigami.MessageType.Error
-            text: page.model ? "Cannot save: " + page.model.draftError : ""
+            text: page.model ? "Cannot save: " + Safe.label(page.model.draftError) : ""
             actions: [UqCopyAction { copyText: page.model && page.model.draftError !== "" ? "Cannot save: " + page.model.draftError : "" }]
             showCloseButton: false
         }
@@ -175,7 +176,7 @@ Kirigami.Page {
             Layout.margins: visible ? Kirigami.Units.smallSpacing : 0
             visible: page.model !== undefined && page.model !== null && page.model.saveMessage !== ""
             type: page.model && page.model.conflict ? Kirigami.MessageType.Warning : Kirigami.MessageType.Positive
-            text: page.model ? page.model.saveMessage : ""
+            text: page.model ? Safe.label(page.model.saveMessage) : ""
         }
 
         GridLayout {
@@ -212,7 +213,7 @@ Kirigami.Page {
                         Layout.leftMargin: Kirigami.Units.largeSpacing
                         Layout.rightMargin: Kirigami.Units.largeSpacing
                         Layout.topMargin: Kirigami.Units.smallSpacing
-                        QQC2.Label { Layout.fillWidth: true; opacity: 0.7; font: Kirigami.Theme.smallFont; wrapMode: Text.Wrap; text: page.simOpen ? "What every rule would do with this sample notification:" : "" }
+                        QQC2.Label { Layout.fillWidth: true; opacity: 0.7; font: Kirigami.Theme.smallFont; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: page.simOpen ? "What every rule would do with this sample notification:" : "" }
                         QQC2.Button {
                             icon.name: "view-preview"
                             text: "Preview"
@@ -242,7 +243,7 @@ Kirigami.Page {
                         enabled: page.current !== null
                         spacing: Kirigami.Units.smallSpacing
 
-                        QQC2.Label { text: "Name"; font.bold: true }
+                        QQC2.Label { textFormat: Text.PlainText; text: "Name"; font.bold: true }
                         QQC2.TextField {
                             id: nameField
                             Layout.fillWidth: true
@@ -301,7 +302,7 @@ Kirigami.Page {
                                     visible: shown
                                     Layout.fillWidth: true
                                     spacing: 2
-                                    QQC2.Label { text: cond.modelData.label.replace(":", ""); font.bold: true }
+                                    QQC2.Label { textFormat: Text.PlainText; text: cond.modelData.label.replace(":", ""); font.bold: true }
                                     MatchTags {
                                         id: field
                                         Layout.fillWidth: true

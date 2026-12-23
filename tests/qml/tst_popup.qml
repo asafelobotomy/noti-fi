@@ -54,6 +54,15 @@ Item {
             compare(card.pictureSource("image://icon//tmp/scoped/icon.png"), "")
         }
 
+        // The body is StyledText: Qt acts on a tag even when it never ends, and fetches the picture an <img> names.
+        function test_body_keeps_no_open_tag() {
+            const img = "<img src=\"http://127.0.0.1:1/x\""
+            for (const body of ["hi " + img, "hi " + img + " ", "hi " + img + " /", "hi " + img + " <b>x</b>", "<" + "<b>" + img.slice(1) + ">", "hi " + img + ">"])
+                verify(!/<(?!\/?(b|i|u|br)>)/.test(card.safeBody(body)), body + " -> " + card.safeBody(body))
+            compare(card.safeBody("<b>1</b> < 2<br/>x"), "<b>1</b> &lt; 2<br>x")
+            compare(card.plainBody("<b>1</b> < 2 &amp; 3<br/>x"), "1 < 2 & 3 x")
+        }
+
         function test_tap_dismisses() {
             mouseClick(card, 200, 100)
             compare(host.dismissed, 1)

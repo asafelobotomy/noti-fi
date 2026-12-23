@@ -92,7 +92,7 @@ Kirigami.ScrollablePage {
         }
         Item { Layout.preferredHeight: Kirigami.Units.largeSpacing }
         Kirigami.Heading { Kirigami.FormData.isSection: true; level: 3; text: "Updates" }
-        QQC2.Label { Kirigami.FormData.label: "Installed:"; text: "noti-fi " + Qt.application.version }
+        QQC2.Label { Kirigami.FormData.label: "Installed:"; textFormat: Text.PlainText; text: "noti-fi " + Qt.application.version }
         RowLayout {
             Kirigami.FormData.label: "Latest:"
             spacing: Kirigami.Units.largeSpacing

@@ -135,7 +135,7 @@ Kirigami.Page {
                             onMoved: page.model.settingSet("theme.opacity", String(Math.round(value) / 100))
                             Accessible.name: "Popup background opacity"
                         }
-                        QQC2.Label { text: Math.round(opacitySlider.value) + "%"; opacity: 0.8 }
+                        QQC2.Label { textFormat: Text.PlainText; text: Math.round(opacitySlider.value) + "%"; opacity: 0.8 }
                     }
                     RowLayout {
                         Kirigami.FormData.label: "Show time left:"

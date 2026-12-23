@@ -55,6 +55,7 @@ Item {
                 opacity: root.failed ? 0.4 : 1
                 Text {
                     anchors.centerIn: parent
+                    textFormat: Text.PlainText
                     text: root.playing ? "❚❚" : "▶"
                     color: "#1a1a1a"
                     font.pixelSize: 11
@@ -86,6 +87,7 @@ Item {
             }
 
             Text {
+                textFormat: Text.PlainText
                 text: root.failed ? "cannot play" : root.fmt(player.position) + " / " + root.fmt(player.duration)
                 color: root.failed ? "#f87171" : root.sub
                 font.pixelSize: Math.max(6, root.fontSize - 1)

@@ -68,6 +68,7 @@ Kirigami.ScrollablePage {
             Layout.margins: Kirigami.Units.smallSpacing
             opacity: 0.7
             visible: page.online
+            textFormat: Text.PlainText
             text: page.model ? "Showing " + page.model.historyShown + " of " + page.model.historyTotal : ""
         }
         Kirigami.Separator { Layout.fillWidth: true }
@@ -114,7 +115,7 @@ Kirigami.ScrollablePage {
                         textFormat: Text.PlainText
                     }
                     QQC2.Label { opacity: 0.7; text: modelData.zone; textFormat: Text.PlainText }
-                    QQC2.Label { opacity: 0.7; text: Qt.formatTime(new Date(modelData.t), "hh:mm:ss") }
+                    QQC2.Label { opacity: 0.7; textFormat: Text.PlainText; text: Qt.formatTime(new Date(modelData.t), "hh:mm:ss") }
                 }
                 QQC2.Label {
                     visible: (page.showText || row.expanded) && modelData.body !== ""
