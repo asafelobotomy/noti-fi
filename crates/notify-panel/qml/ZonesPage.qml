@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import "Json.js" as Json
+import "Safe.js" as Safe
 
 // Where popups appear: the zones (a name, a corner, an accent colour) and the layout numbers. Edits a draft; Save writes it.
 Kirigami.Page {
@@ -141,14 +142,14 @@ Kirigami.Page {
                         Layout.rightMargin: Kirigami.Units.largeSpacing
                         contentItem: ColumnLayout {
                             spacing: Kirigami.Units.smallSpacing
-                            Kirigami.Heading { level: 4; text: "Group: " + (card.modelData.label || card.modelData.id) }
+                            Kirigami.Heading { level: 4; textFormat: Text.PlainText; text: "Group: " + (card.modelData.label || card.modelData.id) }
                             Kirigami.FormLayout {
                                 QQC2.TextField {
                                     id: labelField
                                     enabled: card.modelData.id !== "system"        // System is locked: it always exists, under its own name
                                     Kirigami.FormData.label: card.modelData.id === "system" ? "Name 🔒:" : "Name:"
                                     Layout.fillWidth: true
-                                    placeholderText: card.modelData.id
+                                    placeholderText: Safe.label(card.modelData.id)
                                     Binding on text { when: !labelField.activeFocus; value: card.modelData.label }
                                     onTextEdited: page.model.zoneSet(card.modelData.id, "label", text)
                                     onActiveFocusChanged: if (activeFocus) page.selectedId = card.modelData.id
@@ -157,6 +158,7 @@ Kirigami.Page {
                                 QQC2.Label {
                                     visible: card.modelData.anchor === "free"
                                     Kirigami.FormData.label: "Position:"
+                                    textFormat: Text.PlainText
                                     text: Math.round(card.modelData.x * 100) + "% from the left, " + Math.round(card.modelData.y * 100) + "% from the top"
                                     opacity: 0.8
                                 }
@@ -168,8 +170,8 @@ Kirigami.Page {
                                 }
                                 RowLayout {
                                     Kirigami.FormData.label: ""
-                                    QQC2.Label { visible: page.vals.defaultZone === card.modelData.id; text: "Default group: notifications no rule places go here"; color: Kirigami.Theme.positiveTextColor; Layout.fillWidth: true }
-                                    QQC2.Label { visible: card.modelData.id === "system"; text: "🔒 System always stays"; opacity: 0.7; Layout.fillWidth: page.vals.defaultZone !== card.modelData.id }
+                                    QQC2.Label { visible: page.vals.defaultZone === card.modelData.id; textFormat: Text.PlainText; text: "Default group: notifications no rule places go here"; color: Kirigami.Theme.positiveTextColor; Layout.fillWidth: true }
+                                    QQC2.Label { visible: card.modelData.id === "system"; textFormat: Text.PlainText; text: "🔒 System always stays"; opacity: 0.7; Layout.fillWidth: page.vals.defaultZone !== card.modelData.id }
                                     QQC2.Button {
                                         visible: card.modelData.id !== "system"
                                         icon.name: "edit-delete"; text: "Delete group"
@@ -215,6 +217,7 @@ Kirigami.Page {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     opacity: 0.7
+                    textFormat: Text.PlainText
                     text: page.selectedZone === null ? "Add a group to place it on the screen."
                         : page.selectedFree ? "Freeform: drag “" + (page.selectedZone.label || page.selectedZone.id) + "” anywhere on the screen."
                         : "Snap to grid: click a square, or drag “" + (page.selectedZone.label || page.selectedZone.id) + "”, and it lands on the nearest of nine places."
@@ -293,7 +296,7 @@ Kirigami.Page {
                                 onTextEdited: page.model.settingSet(numRow.modelData.path, text)
                                 Accessible.name: numRow.modelData.label
                             }
-                            QQC2.Label { visible: numRow.modelData.note !== ""; opacity: 0.7; text: numRow.modelData.note }
+                            QQC2.Label { visible: numRow.modelData.note !== ""; opacity: 0.7; textFormat: Text.PlainText; text: numRow.modelData.note }
                         }
                     }
                 }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "Safe.js" as Safe
 
 // The messages shared by every page that edits the draft: invalid, edited-elsewhere, save result, and the conflict dialog.
 ColumnLayout {
@@ -19,7 +20,7 @@ ColumnLayout {
         Layout.margins: visible ? Kirigami.Units.smallSpacing : 0
         visible: root.model !== undefined && root.model !== null && !root.model.draftValid && !root.model.checking && root.model.draftError !== ""
         type: Kirigami.MessageType.Error
-        text: root.model ? "Cannot save: " + root.model.draftError : ""
+        text: root.model ? "Cannot save: " + Safe.label(root.model.draftError) : ""
         actions: [UqCopyAction { copyText: root.model && root.model.draftError !== "" ? "Cannot save: " + root.model.draftError : "" }]
         showCloseButton: false
     }
@@ -39,7 +40,7 @@ ColumnLayout {
         Layout.margins: visible ? Kirigami.Units.smallSpacing : 0
         visible: root.model !== undefined && root.model !== null && root.model.saveMessage !== ""
         type: root.model && root.model.conflict ? Kirigami.MessageType.Warning : Kirigami.MessageType.Positive
-        text: root.model ? root.model.saveMessage : ""
+        text: root.model ? Safe.label(root.model.saveMessage) : ""
     }
     Kirigami.PromptDialog {
         id: conflict

@@ -36,7 +36,7 @@ ColumnLayout {
         Layout.fillWidth: true
         columnSpacing: Kirigami.Units.largeSpacing
         rowSpacing: Kirigami.Units.smallSpacing
-        QQC2.Label { text: "Stays on screen:"; Layout.alignment: Qt.AlignTop }
+        QQC2.Label { textFormat: Text.PlainText; text: "Stays on screen:"; Layout.alignment: Qt.AlignTop }
         DurationChips {
             Layout.columnSpan: 3
             Layout.fillWidth: true
@@ -80,6 +80,7 @@ ColumnLayout {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         opacity: 0.7
+        textFormat: Text.PlainText
         text: app.kindCount > 0
             ? "Each type can go to its own group, be muted, or look different from the app's other notifications."
             : "None yet. A kind (for example email.arrived or a web page's notification) is listed as soon as the app sends one."

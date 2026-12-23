@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import "Json.js" as Json
+import "Safe.js" as Safe
 
 Kirigami.ScrollablePage {
     id: page
@@ -37,7 +38,7 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             visible: page.model !== undefined && page.model !== null && page.model.state !== "connected" && page.model.state !== "connecting"
             type: page.model && page.model.state === "lost" ? Kirigami.MessageType.Warning : Kirigami.MessageType.Error
-            text: page.model ? page.model.stateMessage : ""
+            text: page.model ? Safe.label(page.model.stateMessage) : ""
             actions: [UqCopyAction { copyText: page.model ? page.model.stateMessage : "" }]
             showCloseButton: false
         }
@@ -46,7 +47,7 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             visible: page.model !== undefined && page.model !== null && page.model.updateState === "available"
             type: Kirigami.MessageType.Information
-            text: page.model ? page.model.updateMessage : ""
+            text: page.model ? Safe.label(page.model.updateMessage) : ""
             showCloseButton: true
             actions: [ Kirigami.Action { text: "Update…"; onTriggered: page.openPage("general") } ]
         }
@@ -69,6 +70,7 @@ Kirigami.ScrollablePage {
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
                         opacity: 0.7
+                        textFormat: Text.PlainText
                         text: page.model ? page.model.holdText : "Not connected"
                     }
                 }
@@ -103,6 +105,7 @@ Kirigami.ScrollablePage {
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
                         opacity: 0.7
+                        textFormat: Text.PlainText
                         text: page.model && page.model.focusMode !== ""
                             ? "On: only notifications that are important enough, or allowed by name, are shown. The rest wait in History."
                             : "Off. Choose a mode to let only important notifications through."
@@ -141,13 +144,14 @@ Kirigami.ScrollablePage {
                         radius: width / 2
                         color: modelData.accent
                     }
-                    QQC2.Label { Layout.fillWidth: true; text: modelData.label; font.bold: true }
+                    QQC2.Label { Layout.fillWidth: true; textFormat: Text.PlainText; text: modelData.label; font.bold: true }
                     QQC2.Label {
                         opacity: 0.7
+                        textFormat: Text.PlainText
                         text: modelData.count === 1 ? "1 popup" : modelData.count + " popups"
                         visible: modelData.count > 0
                     }
-                    QQC2.Label { text: "Mute"; opacity: 0.7 }
+                    QQC2.Label { textFormat: Text.PlainText; text: "Mute"; opacity: 0.7 }
                     QQC2.Switch {
                         enabled: page.online
                         checked: modelData.muted
@@ -162,6 +166,7 @@ Kirigami.ScrollablePage {
             Layout.topMargin: Kirigami.Units.largeSpacing
             opacity: 0.7
             visible: page.online
+            textFormat: Text.PlainText
             text: (page.model ? page.model.active : 0) + " on screen" + (page.model && page.model.queued > 0 ? ", " + page.model.queued + " waiting" : "")
                   + "   ·   notifd " + (page.model ? page.model.daemonVersion : "")
         }

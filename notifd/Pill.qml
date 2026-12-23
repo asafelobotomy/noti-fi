@@ -129,7 +129,7 @@ Rectangle {
                 x: titleLine.width + (titleLine.text !== "" ? 8 : 0)
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(0, room)
-                text: pill.card.notif && !pill.card.hideText ? pill.card.safeBody(pill.card.notif.body).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : ""
+                text: pill.card.notif && !pill.card.hideText ? pill.card.plainBody(pill.card.notif.body) : ""
                 visible: text !== "" && room >= Math.min(implicitWidth, 4 * pill.card.fontSize)
                 textFormat: Text.PlainText
                 color: pill.card.cSub

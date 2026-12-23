@@ -184,6 +184,7 @@ Variants {
                     Text {
                         id: moreText
                         anchors.centerIn: parent
+                        textFormat: Text.PlainText
                         text: "+" + more.last + " more waiting"
                         color: root.cfg.theme.subtext
                         font.pixelSize: 11

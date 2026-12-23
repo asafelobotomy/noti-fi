@@ -133,6 +133,7 @@ Item {
         font.pixelSize: root.fontSize
         font.family: root.fontFamily
         color: root.text
+        textFormat: Text.PlainText
         text: {
             const p = root.points
             if (p.length < 2) return ""
@@ -145,6 +146,7 @@ Item {
         font.pixelSize: root.fontSize
         font.family: root.fontFamily
         color: root.text
+        textFormat: Text.PlainText
         text: root.points.length > 1 ? root.timeText(root.span) + " elapsed" : ""
     }
 

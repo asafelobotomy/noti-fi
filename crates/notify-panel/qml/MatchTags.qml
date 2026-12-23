@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import "Safe.js" as Safe
 
 // One match field of a rule, edited as tags ("Signal", "Slack") with suggestions taken from history and the app list.
 // The daemon still stores a regular expression: tags are written as one (kind says how), and a pattern that is not a plain
@@ -137,7 +138,7 @@ ColumnLayout {
                         required property string modelData
                         width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
                         focusPolicy: Qt.NoFocus
-                        text: modelData
+                        text: Safe.label(modelData)
                         onClicked: { root.add(modelData); input.text = ""; input.forceActiveFocus() }
                     }
                 }

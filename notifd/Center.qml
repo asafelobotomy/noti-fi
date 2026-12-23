@@ -155,6 +155,7 @@ Scope {
                         font.weight: Font.DemiBold
                     }
                     Text {
+                        textFormat: Text.PlainText
                         text: center.unread > 0 ? center.unread + " unread" : (center.shell.history.length > 0 ? "All read" : "")
                         visible: text !== ""
                         color: center.theme.subtext ?? "#b9bccb"

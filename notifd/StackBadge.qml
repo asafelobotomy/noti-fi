@@ -19,6 +19,7 @@ Row {
         Text {
             id: countLabel
             anchors.centerIn: parent
+            textFormat: Text.PlainText
             text: badge.front.stackCount + "+"
             color: badge.front.cCard
             font.pixelSize: Math.max(6, badge.front.fontSize - 1)

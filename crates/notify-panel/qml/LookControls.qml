@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import "Safe.js" as Safe
 
 // The three tabs of the look editor: Look (size, width, font, opacity), Timing (the time-left indicator) and Behaviour (priority,
 // stacking, media, clicks, focus, group). Every setting is a choice; a setting not changed at this level shows what it inherits,
@@ -39,12 +40,13 @@ ColumnLayout {
             RowLayout {
                 id: head
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-                QQC2.Label { text: setting.label; font.bold: true }
+                QQC2.Label { textFormat: Text.PlainText; text: setting.label; font.bold: true }
                 QQC2.Label {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                     opacity: 0.6
                     font: Kirigami.Theme.smallFont
+                    textFormat: Text.PlainText
                     text: root.val(setting.key) === "" ? (setting.inherited !== "" ? "from " + root.inheritFrom + ": " + setting.inherited : "from " + root.inheritFrom) : "changed here"
                 }
                 QQC2.ToolButton {
@@ -53,7 +55,7 @@ ColumnLayout {
                     display: QQC2.AbstractButton.IconOnly
                     onClicked: root.edited(setting.key, "")
                     QQC2.ToolTip.visible: hovered
-                    QQC2.ToolTip.text: "Back to " + root.inheritFrom
+                    QQC2.ToolTip.text: "Back to " + Safe.label(root.inheritFrom)
                     Accessible.name: "Reset " + setting.label
                 }
             }
@@ -107,7 +109,7 @@ ColumnLayout {
                 onMoved: root.edited("opacity", String(Math.round(value) / 100))
                 Accessible.name: "Background opacity"
             }
-            QQC2.Label { text: Math.round(slider.value) + "%"; Layout.minimumWidth: Kirigami.Units.gridUnit * 2.5 }
+            QQC2.Label { textFormat: Text.PlainText; text: Math.round(slider.value) + "%"; Layout.minimumWidth: Kirigami.Units.gridUnit * 2.5 }
         }
     }
 

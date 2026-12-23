@@ -79,7 +79,13 @@ Rectangle {
             .replace(/<\s*(\/?)\s*(b|i|u)\s*>/gi, "\u0001$1$2\u0002")
             .replace(/<\s*br\s*\/?\s*>/gi, "\u0001br\u0002")
             .replace(/<[^>]*>/g, "")
+            .replace(/</g, "&lt;")       // a tag that never ends: Qt would still read it, and fetch the picture an <img> names
             .replace(/\u0001(\/?)(b|i|u|br)\u0002/g, "<$1$2>")
+    }
+    // The body as one run of plain text, for places that draw no markup.
+    function plainBody(s) {
+        const names = { lt: "<", gt: ">", quot: "\"", apos: "'", "#39": "'", amp: "&" }
+        return safeBody(s).replace(/<[^>]*>/g, " ").replace(/&(lt|gt|quot|apos|#39|amp);/g, (m, n) => names[n]).replace(/\s+/g, " ").trim()
     }
     // Only local files, Quickshell's own image providers and theme icon names are loaded.
     function iconSource(src) {
@@ -136,7 +142,7 @@ Rectangle {
 
     Accessible.role: Accessible.AlertMessage      // read out by screen readers
     Accessible.name: notif ? ((notif.appName || notif.desktopEntry || "Notification") + (hideText ? "" : ": " + notif.summary)) : "Notification"
-    Accessible.description: notif && !hideText ? card.safeBody(notif.body).replace(/<[^>]*>/g, "") : ""
+    Accessible.description: notif && !hideText ? card.plainBody(notif.body) : ""
     HoverHandler { id: hover }
     // uq-nav: popups never take the keyboard; the notification centre has every notification: Delete there dismisses it, Enter on a stack opens it
     TapHandler { enabled: card.active && !card.clickThrough; onTapped: {
@@ -244,6 +250,7 @@ Rectangle {
                 Text {
                     id: prioLabel
                     anchors.centerIn: parent
+                    textFormat: Text.PlainText
                     text: card.priority === "urgent" ? "Urgent" : "High"
                     color: "#1a1a1a"
                     font.pixelSize: Math.max(6, card.fontSize - 2)

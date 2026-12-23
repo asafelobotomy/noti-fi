@@ -33,6 +33,7 @@ Kirigami.AbstractCard {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 font.bold: true
+                textFormat: Text.PlainText
                 text: root.bad ? "One of the patterns is not a valid expression"
                     : root.recent.length === 0 ? "Nothing in History to try this against yet"
                     : root.active.length === 0 ? "No conditions yet: this rule would match every notification"
@@ -47,13 +48,14 @@ Kirigami.AbstractCard {
                 spacing: Kirigami.Units.smallSpacing
                 QQC2.Label { text: modelData.app; font.bold: true; elide: Text.ElideRight; Layout.maximumWidth: Kirigami.Units.gridUnit * 8; textFormat: Text.PlainText }
                 QQC2.Label { Layout.fillWidth: true; text: modelData.summary; elide: Text.ElideRight; opacity: 0.8; textFormat: Text.PlainText }
-                QQC2.Label { text: modelData.shown ? "shown in " + modelData.zone : "kept in history"; opacity: 0.6; font: Kirigami.Theme.smallFont }
+                QQC2.Label { textFormat: Text.PlainText; text: modelData.shown ? "shown in " + modelData.zone : "kept in history"; opacity: 0.6; font: Kirigami.Theme.smallFont }
             }
         }
         QQC2.Label {
             visible: root.hits.length > 4 && root.active.length > 0 && !root.bad
             opacity: 0.6
             font: Kirigami.Theme.smallFont
+            textFormat: Text.PlainText
             text: "and " + (root.hits.length - 4) + " more"
         }
         QQC2.Label {
@@ -62,6 +64,7 @@ Kirigami.AbstractCard {
             wrapMode: Text.Wrap
             opacity: 0.7
             font: Kirigami.Theme.smallFont
+            textFormat: Text.PlainText
             text: "Older notifications in History did not record the " + root.blind.join(", ").toLowerCase() + ", so they are not counted for " + (root.blind.length === 1 ? "that condition." : "those conditions.")
         }
     }

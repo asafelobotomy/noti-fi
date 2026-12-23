@@ -66,17 +66,19 @@ Kirigami.FormLayout {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     color: Kirigami.Theme.negativeTextColor
+                    textFormat: Text.PlainText
                     text: sim.result.error !== undefined ? "Cannot simulate: " + sim.result.error : ""
                 }
                 CopyButton { copyText: simError.text }
             }
-            QQC2.Label { visible: sim.result.zone !== undefined; text: "Group: " + sim.result.zone + "   (" + sim.result.zoneBy + ")"; font.bold: true }
-            QQC2.Label { visible: sim.result.timeout !== undefined; text: "Timeout: " + sim.result.timeout + "   (" + sim.result.timeoutBy + ")" }
-            QQC2.Label { visible: sim.result.outcome !== undefined; text: "Outcome: " + sim.result.outcome }
+            QQC2.Label { visible: sim.result.zone !== undefined; textFormat: Text.PlainText; text: "Group: " + sim.result.zone + "   (" + sim.result.zoneBy + ")"; font.bold: true }
+            QQC2.Label { visible: sim.result.timeout !== undefined; textFormat: Text.PlainText; text: "Timeout: " + sim.result.timeout + "   (" + sim.result.timeoutBy + ")" }
+            QQC2.Label { visible: sim.result.outcome !== undefined; textFormat: Text.PlainText; text: "Outcome: " + sim.result.outcome }
             QQC2.Label {
                 visible: sim.result.look !== undefined && sim.result.look.length > 0
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
                 text: sim.result.look ? "Look: " + sim.result.look.join(", ") : ""
             }
             QQC2.Label {
@@ -84,6 +86,7 @@ Kirigami.FormLayout {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 opacity: 0.7
+                textFormat: Text.PlainText
                 text: sim.result.matched && sim.result.matched.length ? "Matching rules: " + sim.result.matched.join(", ") : "No rule matches; the defaults apply."
             }
         }

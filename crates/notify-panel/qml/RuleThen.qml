@@ -13,7 +13,7 @@ ColumnLayout {
     Layout.preferredWidth: 1
     spacing: Kirigami.Units.smallSpacing
     Kirigami.Heading { level: 3; text: "Then" }
-    QQC2.Label { text: "Put in group"; font.bold: true }
+    QQC2.Label { textFormat: Text.PlainText; text: "Put in group"; font.bold: true }
     // a rule for a group changes how that group's notifications look and behave; it cannot move them to another
     QQC2.Label {
         visible: page.current !== null && page.current.mGroup !== ""
@@ -45,7 +45,7 @@ ColumnLayout {
         Accessible.name: "Put in group"
       }
     }
-    QQC2.Label { Layout.topMargin: Kirigami.Units.smallSpacing; text: "Stays on screen"; font.bold: true }
+    QQC2.Label { Layout.topMargin: Kirigami.Units.smallSpacing; textFormat: Text.PlainText; text: "Stays on screen"; font.bold: true }
     DurationChips {
         Layout.fillWidth: true
         unsetLabel: "Not set here"

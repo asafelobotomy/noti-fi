@@ -62,7 +62,7 @@ ColumnLayout {
         while (i > 0) i = root.model.ruleMove(i, -1)          // ahead of broader rules
     }
 
-    QQC2.Label { text: "Apps and websites in this group"; font.bold: true }
+    QQC2.Label { textFormat: Text.PlainText; text: "Apps and websites in this group"; font.bold: true }
     // the system's own sources: always here
     QQC2.Label {
         visible: root.groupId === "system"
@@ -97,7 +97,7 @@ ColumnLayout {
                         implicitWidth: Kirigami.Units.iconSizes.smallMedium; implicitHeight: implicitWidth
                         onClicked: chip.modelData.kind === "other" ? root.openRules() : root.remove(chip.modelData)
                         QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.text: chip.modelData.kind === "other" ? "This rule is more than a list: edit it on the Rules page" : "Take out of " + root.groupLabel
+                        QQC2.ToolTip.text: chip.modelData.kind === "other" ? "This rule is more than a list: edit it on the Rules page" : "Take out of " + Safe.label(root.groupLabel)
                         Accessible.name: (chip.modelData.kind === "other" ? "Open " : "Remove ") + chip.modelData.label
                     }
                 }
@@ -133,7 +133,7 @@ ColumnLayout {
                 delegate: QQC2.ItemDelegate {
                     required property var modelData
                     width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
-                    text: Safe.label(modelData.name) + (modelData.routing && modelData.routing.zone && modelData.routing.zone !== root.groupId ? "   (now in " + modelData.routing.zone + ")" : "")
+                    text: Safe.label(modelData.name) + (modelData.routing && modelData.routing.zone && modelData.routing.zone !== root.groupId ? "   (now in " + Safe.label(modelData.routing.zone) + ")" : "")
                     icon.name: modelData.icon !== "" ? modelData.icon : "application-x-executable"
                     onClicked: { root.model.appSet(modelData.match_field, modelData.match_value, modelData.name, "zone", root.groupId); appPop.close() }
                 }
@@ -153,7 +153,7 @@ ColumnLayout {
                 QQC2.TextField { id: siteField; Layout.fillWidth: true; placeholderText: "example.com"; onAccepted: { root.addWebsite(text); sitePop.close() } }
                 QQC2.Button { text: "Add"; enabled: siteField.text.trim() !== ""; onClicked: { root.addWebsite(siteField.text); sitePop.close() } }
             }
-            QQC2.Label { visible: sitePop.seen.length > 0; text: "Seen in your notifications:"; opacity: 0.7 }
+            QQC2.Label { visible: sitePop.seen.length > 0; textFormat: Text.PlainText; text: "Seen in your notifications:"; opacity: 0.7 }
             ListView {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 clip: true
@@ -162,7 +162,7 @@ ColumnLayout {
                 delegate: QQC2.ItemDelegate {
                     required property string modelData
                     width: ListView.view.width - (ListView.view.QQC2.ScrollBar.vertical.visible ? ListView.view.QQC2.ScrollBar.vertical.width : 0)
-                    text: modelData
+                    text: Safe.label(modelData)
                     icon.name: "internet-web-browser"
                     onClicked: { root.addWebsite(modelData); sitePop.close() }
                 }
