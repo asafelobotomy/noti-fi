@@ -10,7 +10,8 @@ use std::path::{Path, PathBuf};
 
 const LIMIT: usize = 400;
 const SOURCE_EXTENSIONS: [&str; 4] = ["rs", "qml", "py", "sh"];
-const SKIP_DIRS: [&str; 5] = ["target", ".git", "shots", "node_modules", ".cache"];
+/// `deps` is where the CirrusUX release pipeline puts its copy of uQ.
+const SKIP_DIRS: [&str; 6] = ["target", "deps", ".git", "shots", "node_modules", ".cache"];
 
 /// uQ's list of kit checksums, generated there and copied here unchanged: it grows by a line for every kit release.
 const GENERATED: [&str; 1] = ["scripts/check-uq-native.sh"];
