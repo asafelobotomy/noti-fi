@@ -1,0 +1,42 @@
+# Checks for a CirrusUX server that keeps this repository (CirrusUX docs/BUILDS.md).
+# Written from .github/workflows/ci.yml: each job there is a step here, run one
+# after another. Steps marked root install packages, so the server needs BUILD_ROOT=yes.
+#
+# Not here, because a plain build step can't do it or it has no counterpart:
+#  - build-and-test: needs a privileged container, so it is in .cirrus/machine.yml
+#  - hyprland-focus: loads a kernel module, so it is in .cirrus/machine.yml
+timeout: 60m   # the jobs' own limits add up to more; raise BUILD_MAX_MINUTES on the server to go higher
+cache: true
+git: true
+steps:
+  - name: uq
+    image: archlinux:latest
+    root: true
+    env:
+      UQ_TAG: v0.3.85
+      CARGO_HOME: /cache/cargo
+    commands:
+      - pacman -Syu --noconfirm --needed base-devel git rust qt6-base qt6-declarative nodejs
+      - |
+        # uqctl of that uQ release, built once and kept in the cache
+        [ -x "/cache/uq-$UQ_TAG/bin/uqctl" ] || cargo install --locked --git https://github.com/asafelobotomy/uq --tag "$UQ_TAG" uqctl --root "/cache/uq-$UQ_TAG"
+      - node --test 'tests/uq/*.test.mjs'
+      - |
+        QML_XHR_ALLOW_FILE_READ=1 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import tests/uq/stub -input tests/uq
+      - sh tests/uq/install_test.sh
+      - |
+        # uQ's check of the folder (the programs themselves are not installed here)
+        out=$("/cache/uq-$UQ_TAG/bin/uqctl" integrations check --no-programs uq/)
+        echo "$out"
+        case "$out" in ok:*) ;; *) echo "uqctl did not say ok" >&2; exit 1 ;; esac
+  - name: deny
+    image: rust:1
+    env:
+      CARGO_HOME: /cache/cargo
+      RUSTUP_HOME: /usr/local/rustup
+    commands:
+      - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
+      - |
+        # cargo-deny
+        cargo install --locked cargo-deny --root /cache/tools
+        /cache/tools/bin/cargo-deny check

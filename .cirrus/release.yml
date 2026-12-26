@@ -1,0 +1,87 @@
+# The release, for a CirrusUX server that keeps this repository (CirrusUX docs/BUILDS.md).
+# Written from .github/workflows/release.yml. A tag v* builds it; when it passes, the server
+# publishes what it kept as a GitHub release of the tag, with its own token, so no step here
+# holds one. It needs Copies to GitHub turned on for this repository, and BUILD_ROOT=yes.
+# aur/ and aur-bin/ are kept for you to push to the AUR by hand; they are not release files.
+#
+# To check before relying on it:
+#  - publish: downloaded an artifact into `dist`; here the files are where the earlier step left them
+#  - publish: still has the GitHub expression ${{ secrets.GITHUB_TOKEN }}
+#  - publish: the commands that made the release with `gh` are gone, since the server publishes what is kept; anything else they did (a tag, a pull request, release notes) is gone with them
+tags:
+  - v*
+timeout: 60m   # the jobs' own limits add up to more; raise BUILD_MAX_MINUTES on the server to go higher
+git: true
+sources:
+  - repo: uq
+    path: deps/uq
+artifacts:
+  - dist
+  - aur
+  - aur-bin
+release:
+  title: "noti-fi {tag}"
+  files:
+    - dist
+steps:
+  - name: build
+    image: archlinux:latest
+    # asked GitHub for a privileged container
+    privileged: true
+    commands:
+      - |
+        pacman -Syu --noconfirm --needed base-devel git rust qt6-base qt6-declarative python kirigami qqc2-desktop-style quickshell labwc dbus libnotify sqlite
+      - |
+        # Check the tag matches the version in the code
+        (
+        export TAG="$CIRRUS_REF"
+        want="${TAG#v}"
+        have=$(cargo metadata --no-deps --format-version 1 | python -c 'import json,sys; print(json.load(sys.stdin)["packages"][0]["version"])')
+        if [ "$want" != "$have" ]; then echo "tag $TAG does not match the crate version $have: bump Cargo.toml (and daemonVersion in notifd/shell.qml) first" >&2; exit 1; fi
+        echo "version=$have" >> /workspace/.cirrus-out
+        )
+      - |
+        # Test the parts that need no desktop
+        cargo test --locked -p notify-protocol -p notify-apps -p notify-panel-core -p notify-jobs -p notify-update -p notify-bus --lib
+        cargo test --locked -p notify-cli --test loc --test version --test qml --test lifecycle
+        cargo test --locked -p notify-jobs --test bridge
+      - cargo build --release --locked -p notify-cli -p notify-panel
+      - tests/ci-daemon.sh
+      - |
+        # Package
+        (
+        export VERSION="$(grep -m1 ^version= /workspace/.cirrus-out | cut -d= -f2-)"
+        packaging/build-tarball.sh "$VERSION" target
+        )
+      - |
+        # Source archive and AUR files
+        (
+        export VERSION="$(grep -m1 ^version= /workspace/.cirrus-out | cut -d= -f2-)"
+        git config --global --add safe.directory "/workspace"
+        src="noti-fi-$VERSION.tar.gz"
+        git archive --format=tar.gz --prefix="noti-fi-$VERSION/" -o "dist/$src" HEAD
+        ( cd dist && sha256sum "$src" > "$src.sha256" )
+        sum=$(cut -d' ' -f1 "dist/$src.sha256")
+        mkdir -p aur/noti-fi
+        sed "s/^sha256sums=('SKIP')$/sha256sums=('$sum')/" packaging/PKGBUILD > aur/noti-fi/PKGBUILD
+        grep -q "^sha256sums=('$sum')$" aur/noti-fi/PKGBUILD
+        grep -q "^pkgver=$VERSION$" aur/noti-fi/PKGBUILD || { echo "pkgver in packaging/PKGBUILD is not $VERSION" >&2; exit 1; }
+        useradd -m aurbuild
+        chown -R aurbuild aur
+        su aurbuild -c 'cd aur/noti-fi && makepkg --printsrcinfo > .SRCINFO'
+        )
+  - name: publish
+    image: ubuntu:24.04
+    root: true
+    commands:
+      - |
+        apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates python3 python3-pip python3-venv gh
+      - mkdir -p dist && cp -r ./*.tar.gz ./*.sha256 dist/
+  # noti-fi-bin, the prebuilt AUR package (uQ's shared aur-bin workflow, as a script)
+  - name: bin
+    image: archlinux:base-devel
+    root: true
+    env:
+      GITHUB_REPOSITORY: asafelobotomy/noti-fi
+    commands:
+      - bash deps/uq/packaging/aur-bin/cirrus-bin.sh noti-fi "$CIRRUS_REF"
