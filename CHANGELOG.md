@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.7
+
+- The files that build and check noti-fi are updated. Nothing changes in how it looks or works.
+
 ## 0.33.6
 
 - **A notification can't make its popup contact a web address.** Only complete picture tags were taken out of a notification's text. One that never ended was still read, and the picture it named was fetched. The app's window now shows names and sites from notifications as plain text everywhere too, tooltips and lists included.
