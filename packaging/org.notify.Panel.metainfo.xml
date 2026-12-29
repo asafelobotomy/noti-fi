@@ -16,6 +16,9 @@
   <categories><category>Settings</category></categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.33.8" date="2026-12-29">
+      <description><p>A malformed message from another program can no longer cut noti-fi off from D-Bus (security update of the zbus library).</p></description>
+    </release>
     <release version="0.33.7" date="2026-12-26">
       <description><p>The files that build and check noti-fi are updated. Nothing changes in how it looks or works.</p></description>
     </release>

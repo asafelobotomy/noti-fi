@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.8
+
+- A malformed message from another program can no longer cut noti-fi off from D-Bus (security update of the zbus library).
+
 ## 0.33.7
 
 - The files that build and check noti-fi are updated. Nothing changes in how it looks or works.
